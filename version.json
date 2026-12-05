@@ -1,10 +1,12 @@
 {
   "app": "Meridian",
-  "version": "2.0",
+  "version": "3.0.0",
   "date": "2026-12-05",
   "notes": [
-    "Klimatizace: vypnuté ovládání svítí modře, zapnuté zeleně",
-    "Klimatizace: ventilátor a proudění vzduchu v modré barvě",
-    "Diagnostika: stejné barvy ovládání – vypnuto modře, zapnuto zeleně"
+    "Kniha vozu: nová plocha vpravo – kniha jízd, tankování a servis",
+    "Kniha jízd: každá jízda od nastartování do zhasnutí se zapíše sama – čas, GPS, tachometr, km, spotřeba",
+    "Tankování a servis: záznam s automatickým stavem tachometru, skutečná spotřeba a připomenutí servisu",
+    "Export: vše do jednoho souboru Excel (.xlsx)",
+    "Navigace: plocha nahoře s vypínačem a oknem Mapy.com"
   ]
 }

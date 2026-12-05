@@ -519,6 +519,89 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 .hm-logo{position:absolute;left:0;right:0;top:250px;height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;opacity:.2;animation:lgIn 1.6s ease both}
 .hm-logo img:first-child{width:200px}.hm-logo img:last-child{width:340px}
 @keyframes lgIn{0%{opacity:0;transform:scale(.96)}100%{opacity:.2}}
+/* ===== 2.2: plocha Kniha vozu (vpravo) ===== */
+.bk{position:absolute;inset:0;overflow:hidden;color:#EEF2F6;pointer-events:none}
+.bk .ph,.bk .dock,.bk .hw.on{pointer-events:auto}
+.bk .hw{top:112px;height:772px}
+.bk-sum{position:absolute;left:84px;right:84px;top:300px;display:grid;gap:14px;transition:opacity .45s,transform .6s cubic-bezier(.2,.85,.2,1)}
+.bk.open .bk-sum{opacity:0;transform:scale(.95)}
+.bk-sum div{display:flex;align-items:center;gap:18px;padding:18px 22px;border-radius:24px;background:linear-gradient(160deg,rgba(46,62,82,.55),rgba(12,16,23,.5));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.bk-sum i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 12px var(--c)}
+.bk-sum span{flex:1;font-size:14px;letter-spacing:.08em;color:#AEB8C5}
+.bk-sum b{font-size:20px;font-weight:500}
+.bk-odo{position:absolute;left:0;right:0;top:220px;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.6);transition:opacity .45s}
+.bk.open .bk-odo{opacity:0}
+.bk-odo small{display:block;font-size:13px;letter-spacing:.14em;color:#AEB8C5}
+.bk-odo b{font-size:44px;font-weight:300;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.bk-odo b u{text-decoration:none;font-size:20px;color:#AEB8C5;margin-left:6px}
+.bk .dock{gap:34px}
+.bh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-right:86px}
+.bx{position:absolute;left:24px;right:24px;bottom:22px;display:flex;gap:12px}
+.bx button{flex:1;height:58px;border:0;border-radius:18px;cursor:pointer;font:500 16px Inter,sans-serif;color:#EEF2F6;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;gap:10px}
+.bx button svg{width:22px;height:22px}
+.bx button.x{color:#8DF0B5;box-shadow:inset 0 0 0 1.5px rgba(61,220,132,.6),0 0 14px rgba(61,220,132,.18)}
+.bx button.p{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent),0 0 14px color-mix(in srgb,var(--c) 22%,transparent)}
+.bl{position:absolute;left:24px;right:24px;top:var(--lt,190px);bottom:96px;overflow-y:auto;touch-action:pan-y;padding-right:4px;scrollbar-width:thin}
+.bl h4{position:sticky;top:0;z-index:1;margin:6px 0 8px;padding:6px 4px;font-size:12.5px;font-weight:600;letter-spacing:.12em;color:#AEB8C5;background:linear-gradient(rgba(20,27,36,.97),rgba(20,27,36,.9))}
+.br{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:13px 16px;margin-bottom:8px;border-radius:18px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.br b{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.br .r{text-align:right}
+.br small{font-size:12.5px;color:#9AA5B2;font-variant-numeric:tabular-nums}
+.br em{font-style:normal;color:#C9D2DD}
+.live{position:absolute;left:24px;right:24px;top:96px;height:80px;display:flex;align-items:center;gap:16px;padding:0 18px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(61,220,132,.14),rgba(61,220,132,.03));box-shadow:inset 0 0 0 1.5px rgba(61,220,132,.55),0 0 18px rgba(61,220,132,.15)}
+.live.off{background:linear-gradient(160deg,rgba(61,155,255,.12),rgba(61,155,255,.03));box-shadow:inset 0 0 0 1.5px rgba(61,155,255,.5)}
+.live .d{width:12px;height:12px;border-radius:50%;background:#3DDC84;box-shadow:0 0 10px #3DDC84;animation:lvp 1.6s ease-in-out infinite}
+.live.off .d{background:#3D9BFF;box-shadow:0 0 8px #3D9BFF;animation:none}
+@keyframes lvp{50%{opacity:.35}}
+.live div{flex:1}.live b{display:block;font-size:17px;font-weight:500}.live small{font-size:13px;color:#AEB8C5;font-variant-numeric:tabular-nums}
+.live button{height:50px;padding:0 16px;border:0;border-radius:16px;cursor:pointer;font:500 14px Inter,sans-serif;color:#A9D2FF;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(61,155,255,.55)}
+.bstat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.bstat div{padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.bstat small{display:block;font-size:11.5px;letter-spacing:.1em;color:#9AA5B2}.bstat b{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.bf{position:absolute;left:24px;right:24px;top:96px;bottom:96px;display:none;flex-direction:column;gap:14px;padding:20px;border-radius:24px;background:rgba(14,19,26,.97);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent);z-index:2}
+.bf.on{display:flex}
+.bf h3{font-size:20px;font-weight:500}
+.bf label{display:grid;gap:6px;font-size:13px;color:#AEB8C5;letter-spacing:.04em}
+.bf input,.bf select{width:100%;min-width:0;box-sizing:border-box;height:56px;border:0;border-radius:16px;padding:0 16px;font:400 20px Inter,sans-serif;color:#EEF2F6;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);outline:none}
+.bf input:focus,.bf select:focus{box-shadow:inset 0 0 0 1.5px var(--c)}
+.bf select option{background:#151B23}
+.bf .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bf .ck{display:flex;align-items:center;gap:12px;font-size:16px;color:#EEF2F6;letter-spacing:0}
+.bf .ck input{width:28px;height:28px;accent-color:#3DDC84}
+.bf .auto{font-size:12.5px;color:#8DF0B5}
+.nx{display:flex;align-items:center;gap:16px;margin-top:16px;padding:16px 18px;border-radius:20px;background:linear-gradient(160deg,rgba(61,155,255,.12),rgba(61,155,255,.03));box-shadow:inset 0 0 0 1.5px rgba(61,155,255,.45)}
+.nx.due{background:linear-gradient(160deg,rgba(255,176,32,.14),rgba(255,176,32,.03));box-shadow:inset 0 0 0 1.5px rgba(255,176,32,.6)}
+.nx svg{width:34px;height:34px;color:#A9D2FF;flex:none}.nx.due svg{color:#FFC86B}
+.nx b{display:block;font-size:17px;font-weight:500}.nx small{font-size:13px;color:#AEB8C5}
+/* ===== 2.1: plocha Navigace (nahoře) ===== */
+.nv{position:absolute;inset:0;color:#E9EEF2;overflow:hidden}
+.nv .ph{pointer-events:auto}
+.nv-em{position:absolute;left:0;right:0;top:300px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.85,.2,1);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.nv-em svg{width:120px;height:120px;color:rgba(169,210,255,.35);filter:drop-shadow(0 0 18px rgba(61,155,255,.25))}
+.nv-em b{font-size:26px;font-weight:500}.nv-em span{font-size:15px;color:#9AA5B2}
+.nv.on .nv-em{opacity:0;transform:scale(.94)}
+.nv-w{position:absolute;left:24px;right:24px;top:112px;height:730px;border-radius:30px;overflow:hidden;z-index:3;background:rgba(8,12,18,.92);
+  box-shadow:inset 0 0 0 1px rgba(61,155,255,.55),0 0 34px rgba(61,155,255,.22),0 30px 60px rgba(0,0,0,.45);
+  opacity:0;transform:perspective(1300px) rotateX(16deg) translateY(80px) scale(.94);transform-origin:50% 100%;pointer-events:none;
+  transition:opacity .5s ease,transform .65s cubic-bezier(.2,.85,.2,1)}
+.nv.on .nv-w{opacity:1;transform:none;pointer-events:auto}
+.nv-w .mp{opacity:1;-webkit-mask:none;mask:none}
+.nv-w .car-m{left:50%;top:66%}
+.nv-w .lbl{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;background:rgba(10,14,20,.7);font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.nv-w .lbl i{width:9px;height:9px;border-radius:50%;background:#3DDC84;box-shadow:0 0 8px #3DDC84}
+.nv-w .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,12,18,.94);font-size:16px;color:#A9D2FF;gap:12px;transition:opacity .5s ease .9s;pointer-events:none}
+.nv.on .nv-w .ld{opacity:0}
+.nv-w .ld::before{content:"";width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(61,155,255,.25);border-top-color:#3D9BFF;animation:nvsp .8s linear infinite}
+@keyframes nvsp{to{transform:rotate(360deg)}}
+.nv-w .nt{position:absolute;left:16px;right:16px;bottom:14px;font-size:12.5px;color:#9AA5B2;text-align:center;text-shadow:0 1px 6px #000}
+.nv-pw{position:absolute;left:50%;top:868px;width:104px;height:104px;margin-left:-52px;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:#FF8A80;background:radial-gradient(circle at 50% 40%,rgba(255,75,75,.16),rgba(255,75,75,.03));
+  box-shadow:inset 0 0 0 2px #FF4B4B,0 0 24px rgba(255,75,75,.45),inset 0 0 18px rgba(255,75,75,.22);transition:color .4s,box-shadow .4s,background .4s,transform .2s}
+.nv-pw:active{transform:scale(.95)}
+.nv-pw svg{width:40px;height:40px}
+.nv.on .nv-pw{color:#8DF0B5;background:radial-gradient(circle at 50% 40%,rgba(61,220,132,.18),rgba(61,220,132,.03));box-shadow:inset 0 0 0 2px #3DDC84,0 0 26px rgba(61,220,132,.5),inset 0 0 18px rgba(61,220,132,.25)}
+.nv-pl{position:absolute;left:0;right:0;top:982px;text-align:center;font-size:12px;letter-spacing:.12em;color:#9AA5B2}
 /* Průhledná okna nad Domů */
 .hw{position:absolute;left:24px;right:24px;top:196px;height:628px;border-radius:30px;padding:24px 26px;z-index:3;color:#EEF2F6;
   background:linear-gradient(160deg,rgba(46,62,82,.72),rgba(12,16,23,.66));-webkit-backdrop-filter:blur(5px) saturate(1.2);backdrop-filter:blur(5px) saturate(1.2);
@@ -606,7 +689,7 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 2.0</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 3.0.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -705,6 +788,69 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
   </nav>
 </div>
 </template>
+<template id="tplBook">
+<div class="bk">
+  <header class="ph"><div><h1>KNIHA VOZU</h1><p class="sub">Peugeot 407 SW · kniha jízd, tankování, servis</p></div></header>
+  <div class="bk-odo"><small>STAV TACHOMETRU</small><b><span class="bkOdo">—</span><u>km</u></b></div>
+  <div class="bk-sum">
+    <div style="--c:#4FA3FF"><i></i><span>DNES</span><b class="bkToday">—</b></div>
+    <div style="--c:#FFB020"><i></i><span>POSLEDNÍ TANKOVÁNÍ</span><b class="bkLastF">—</b></div>
+    <div style="--c:#B48CFF"><i></i><span>PŘÍŠTÍ SERVIS</span><b class="bkNextS">—</b></div>
+  </div>
+
+  <section class="hw" data-w="trips" style="--c:#4FA3FF"><button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+    <h2>Kniha jízd</h2><p class="sub bkTripsSub">—</p>
+    <div class="live"><i class="d"></i><div><b class="lvT">—</b><small class="lvS">—</small></div><button type="button" data-b="eng">—</button></div>
+    <div class="bl" style="--lt:192px" id="bkTrips"></div>
+    <div class="bx"><button class="x" type="button" data-b="xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8.5 12.5l5 5M13.5 12.5l-5 5"/></svg>Export do Excelu</button></div>
+  </section>
+
+  <section class="hw" data-w="fuel" style="--c:#FFB020"><button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+    <h2>Tankování</h2><p class="sub">Stav tachometru se zapíše sám</p>
+    <div class="bstat"><div><small>SKUTEČNÁ SPOTŘEBA</small><b class="fsAvg">—</b></div><div><small>CENA ZA LITR</small><b class="fsPrice">—</b></div><div><small>ZA 30 DNÍ</small><b class="fsMonth">—</b></div></div>
+    <div class="bl" style="--lt:196px" id="bkFuel"></div>
+    <div class="bx"><button class="p" type="button" data-b="addF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Přidat tankování</button><button class="x" type="button" data-b="xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8.5 12.5l5 5M13.5 12.5l-5 5"/></svg>Export do Excelu</button></div>
+    <form class="bf" data-f="fuel" autocomplete="off"><h3>Nové tankování</h3>
+      <p class="auto">Stav tachometru <b class="fOdo">—</b> km a poloha se zapíšou automaticky.</p>
+      <div class="two"><label>LITRY<input name="l" inputmode="decimal" required placeholder="např. 45,3"></label><label>CENA CELKEM (Kč)<input name="k" inputmode="decimal" required placeholder="např. 1 720"></label></div>
+      <label class="ck"><input type="checkbox" name="full" checked>Plná nádrž (pro výpočet spotřeby)</label>
+      <div class="bx" style="position:static;margin-top:auto"><button type="button" data-b="cancel">Zrušit</button><button class="x" type="submit">Uložit</button></div></form>
+  </section>
+
+  <section class="hw" data-w="srv" style="--c:#B48CFF"><button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+    <h2>Servis</h2><p class="sub">Servisní knížka vozu</p>
+    <div class="nx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b class="nxT">—</b><small class="nxS">—</small></div></div>
+    <div class="bl" style="--lt:206px" id="bkSrv"></div>
+    <div class="bx"><button class="p" type="button" data-b="addS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Přidat záznam</button><button class="x" type="button" data-b="xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8.5 12.5l5 5M13.5 12.5l-5 5"/></svg>Export do Excelu</button></div>
+    <form class="bf" data-f="srv" autocomplete="off"><h3>Nový záznam servisu</h3>
+      <p class="auto">Stav tachometru <b class="fOdo">—</b> km a datum se zapíšou automaticky.</p>
+      <label>ÚKON<select name="it"><option>Výměna oleje a filtru</option><option>Vzduchový filtr</option><option>Kabinový filtr</option><option>Palivový filtr</option><option>Brzdové destičky</option><option>Brzdová kapalina</option><option>Rozvody</option><option>Pneumatiky – přezutí</option><option>STK a emise</option><option>Jiná oprava</option></select></label>
+      <div class="two"><label>CENA (Kč)<input name="k" inputmode="decimal" placeholder="nepovinné"></label><label>PŘÍŠTĚ ZA (km)<input name="n" inputmode="numeric" placeholder="např. 15 000"></label></div>
+      <label>POZNÁMKA<input name="t" placeholder="nepovinné"></label>
+      <div class="bx" style="position:static;margin-top:auto"><button type="button" data-b="cancel">Zrušit</button><button class="x" type="submit">Uložit</button></div></form>
+  </section>
+
+  <nav class="dock" aria-label="Kniha vozu">
+    <button class="dk" type="button" data-b="open" data-w="trips" style="--c:#4FA3FF" aria-label="Kniha jízd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21a2 2 0 012-2h13v2H6"/><path d="M9 8h6M9 11.5h4"/></svg></button>
+    <button class="dk" type="button" data-b="open" data-w="fuel" style="--c:#FFB020" aria-label="Tankování"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 012-2h7a2 2 0 012 2v16M3 21h13M7 7h5v4H7z"/><path d="M15 10h2a2 2 0 012 2v5a1.5 1.5 0 003 0V9l-3-3"/></svg></button>
+    <button class="dk" type="button" data-b="open" data-w="srv" style="--c:#B48CFF" aria-label="Servis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3.5 17.3a1.8 1.8 0 002.5 2.5l5.8-5.8a4 4 0 005.2-5.4l-2.5 2.5-2.3-.4-.4-2.3z"/></svg></button>
+  </nav>
+</div>
+</template>
+<template id="tplNav">
+<div class="nv">
+  <header class="ph"><div><h1>NAVIGACE</h1><p class="sub">Mapy.com · <span class="nv-s">vypnuto</span></p></div></header>
+  <div class="nv-em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <b>Navigace je vypnutá</b><span>Zapni ji tlačítkem dole</span></div>
+  <div class="nv-w"><div class="mp" id="nvMap"><div class="mp-f"></div><div class="mp-t"></div></div>
+    <div class="car-m" id="nvCar"><svg viewBox="0 0 44 44"><path d="M22 4l14 34-14-8-14 8z" fill="#4FC3FF" stroke="#E8F7FF" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <span class="lbl"><i></i>Mapy.com</span>
+    <p class="nt">V sandboxu jen náhled mapy. V autě se tady spustí Mapy.com – ověříme v rádiu.</p>
+    <div class="ld">Spouštím Mapy.com…</div></div>
+  <button class="nv-pw" type="button" data-n="pw" aria-label="Zapnout / vypnout navigaci"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 5v10"/><path d="M9.5 8.8a10 10 0 1013 0"/></svg></button>
+  <div class="nv-pl">VYPNUTO</div>
+</div>
+</template>
 <template id="tplKlima">
 <div class="kl">
   <header class="ph"><div><h1>KLIMATIZACE</h1><p class="sub">Peugeot 407 SW · dvouzónová automatická</p></div>
@@ -751,9 +897,9 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 // Plochy v kříži: [x, y] v mřížce. Domů uprostřed, Nastavení úplně dole pod spodní plochou.
 const PAGES = [
   { id: 'home',     name: 'Domů',      x: 0,  y: 0, fixed: true, tpl: 'tplHome' },
-  { id: 'up',       name: 'Nahoře',    x: 0,  y: -1 },
+  { id: 'up',       name: 'Navigace',  x: 0,  y: -1, fixed: true, tpl: 'tplNav' },
   { id: 'left',     name: 'Diagnostika', x: -1, y: 0, res: 3, head: true },
-  { id: 'right',    name: 'Vpravo',    x: 1,  y: 0 },
+  { id: 'right',    name: 'Kniha vozu', x: 1,  y: 0, fixed: true, tpl: 'tplBook' },
   { id: 'down',     name: 'Klimatizace', x: 0, y: 1, fixed: true, tpl: 'tplKlima' },
   { id: 'settings', name: 'Nastavení', x: 0,  y: 2, set: true }
 ];
@@ -796,6 +942,8 @@ function place(dx = 0, dy = 0, anim = true) {
   wall.style.transform = `translate(${(-cur.x * W + dx) * 0.03}px, ${(-cur.y * H + dy) * 0.03}px)`;
 }
 function showCross(stay) {
+  // Na Navigaci a Knize vozu je dole ovládání – kříž se po příchodu nezobrazuje, aby ho nepřekryl
+  if (!stay && (cur.id === 'up' || cur.id === 'right')) { clearTimeout(hideT); cross.classList.remove('on'); return; }
   cross.classList.add('on');
   clearTimeout(hideT);
   if (!stay) hideT = setTimeout(() => cross.classList.remove('on'), 1600);
@@ -820,7 +968,7 @@ function go(p) {
 let sx = 0, sy = 0, st = 0, dragging = false, axis = null, downEl = null;
 screen.addEventListener('pointerdown', e => {
   if (!intro.classList.contains('out')) { finishIntro(); return; }
-  if (e.target.closest('#cross button, #editbar, #sheet') || (!editing && e.target.closest('[data-act], [data-ka], [data-h], .whl, .hw, .hm-sw'))) return;
+  if (e.target.closest('#cross button, #editbar, #sheet') || (!editing && e.target.closest('[data-act], [data-ka], [data-h], [data-n], [data-b], .whl, .hw, .hm-sw, .nv.on .nv-w'))) return;
   if (openW) { closeWidget(); return; }
   if (editing && editDown(e)) return;
   if (!editing && !cur.fixed) lpStart(e);
@@ -1454,7 +1602,7 @@ function refresh(only) {
 }
 function head() {
   for (const h of world.querySelectorAll('.ph')) {
-    h.querySelector('[data-k="can"]').classList.toggle('off', !D.can);
+    h.querySelector('[data-k="can"]')?.classList.toggle('off', !D.can);
     h.querySelector('[data-k="obd"]')?.classList.toggle('off', !D.obd);
     const wh = h.querySelector('.when'); if (wh) wh.textContent = SC.at ? 'poslední kontrola dnes ' + SC.at.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' }) : 'kontrola zatím neproběhla';
   }
@@ -1709,6 +1857,203 @@ HP.addEventListener('input', e => {
 // Klepnutí mimo okno ho zavře
 screen.addEventListener('pointerdown', e => { if (openW2 && cur.id === 'home' && !e.target.closest('.hw, .dock')) openH(null); }, true);
 globalThis.HOME = { close: () => openH(null), qs };
+// ===== 2.1: Navigace (plocha nahoře) – vypínač dole, po zapnutí okno přes volnou plochu s Mapy.com =====
+{
+const NP = world.querySelector('.page[data-id="up"] .nv');
+let navOn = false;
+function nav(on) {
+  navOn = on; NP.classList.toggle('on', on);
+  NP.querySelector('.nv-s').textContent = on ? 'zapnuto' : 'vypnuto';
+  NP.querySelector('.nv-pl').textContent = on ? 'ZAPNUTO' : 'VYPNUTO';
+  if (on) { cross.classList.remove('on'); ndraw(); }
+}
+function ndraw() { if (!navOn) return; const m = NP.querySelector('#nvMap'), w = m.clientWidth || 720, h = m.clientHeight || 730; mapDraw(m, NP.querySelector('#nvCar'), C.lat, C.lon, C.hdg, w / 2, h * .66, w, h); }
+NP.addEventListener('click', e => { if (e.target.closest('[data-n="pw"]')) nav(!navOn); });
+setInterval(ndraw, 500);
+}
+// ===== 2.2: Kniha vozu (plocha vpravo) – kniha jízd, tankování, servis, export do Excelu =====
+{
+const BP = world.querySelector('.page[data-id="right"] .bk'), $b = q => BP.querySelector(q);
+const KEY = 'meridian.kniha.v1';
+const n0 = (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
+const tm = d => new Date(d).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+const dt = d => new Date(d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
+const gps = (a, o) => a == null ? '—' : a.toFixed(5) + ', ' + o.toFixed(5);
+const esc2 = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Ukázková data (v autě se plní samo: jízdy z OBD/GPS, tachometr z CAN boxu nebo OBD)
+function seed() {
+  const now = Date.now(), day = 864e5, H = 36e5, B = { odo: 214380, trips: [], fuel: [], srv: [] };
+  let odo = 213820;
+  const P = [[50.2092, 15.8328], [50.2135, 15.8121], [50.1867, 15.8543], [50.0343, 15.7812]];
+  for (let d = 6; d >= 0; d--) for (const [h, a, b, km, avg] of [[7.2, 0, 1, 8.4, 6.8], [15.6, 1, 0, 8.9, 6.1], [17.4, 0, 2, 4.2, 7.4]].concat(d === 2 ? [[10, 0, 3, 31.5, 5.2], [13, 3, 0, 31.8, 5.4]] : [])) {
+    const t0 = now - d * day - (new Date().getHours() - h) * H; if (t0 > now - 2 * H) continue;
+    const mins = km / (d === 2 && km > 30 ? 62 : 32) * 60;
+    B.trips.push({ s: t0, e: t0 + mins * 6e4, a: P[a], b: P[b], o0: +odo.toFixed(1), o1: +(odo += km).toFixed(1), km, avg });
+  }
+  B.odo = +odo.toFixed(1);
+  B.fuel = [[24, 212460, 48.6, 1798, 1], [13, 213190, 44.2, 1640, 1], [4, 213890, 41.7, 1531, 1]].map(([d, o, l, k, f]) => ({ t: now - d * day, o, l, k, full: !!f, at: P[2] }));
+  B.srv = [[160, 205400, 'Výměna oleje a filtru', 3890, 15000, 'olej 5W-30'], [160, 205400, 'Vzduchový filtr', 420, 30000, ''], [95, 208900, 'Brzdové destičky', 2650, 0, 'přední'], [40, 212100, 'Pneumatiky – přezutí', 600, 0, 'zimní']]
+    .map(([d, o, it, k, n, t]) => ({ t: now - d * day, o, it, k, n, tx: t }));
+  return B;
+}
+let B; try { B = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { B = seed(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch {} };
+// --- Jízda = od nastartování do zhasnutí motoru ---
+let trip = null, last = performance.now();
+function engine(on) {
+  if (on && !trip) trip = { s: Date.now(), a: [C.lat, C.lon], o0: B.odo, km: 0, fuel: 0 };
+  else if (!on && trip) {
+    if (trip.km >= .05) B.trips.push({ s: trip.s, e: Date.now(), a: trip.a, b: [C.lat, C.lon], o0: +trip.o0.toFixed(1), o1: +B.odo.toFixed(1), km: +trip.km.toFixed(1), avg: trip.km ? +(trip.fuel / trip.km * 100).toFixed(1) : null });
+    trip = null; save();
+  }
+  draw();
+}
+setInterval(() => { // přičítání km z rychlosti (v autě z OBD / CAN boxu)
+  const t = performance.now(), dh = (t - last) / 36e5; last = t;
+  if (!trip || !C.obd) return;
+  const dk = (C.speed || 0) * dh; trip.km += dk; B.odo += dk;
+  trip.fuel += C.speed > 0 && C.inst ? C.inst * dk / 100 : .8 * dh; // volnoběh nafty ~0,8 l/h
+}, 500);
+// --- Výpočty ---
+function fuelStats() {
+  const f = B.fuel.slice().sort((a, b) => a.t - b.t);
+  // spotřeba mezi plnými: litry dotankované při dalším plném / ujeté km
+  const per = []; let pf = null; for (const x of f) if (x.full) { if (pf && x.o > pf.o) per.push({ x, km: x.o - pf.o, c: x.l / (x.o - pf.o) * 100 }); pf = x; }
+  return per;
+}
+function draw() {
+  const today = new Date().toDateString(), tt = B.trips.filter(t => new Date(t.s).toDateString() === today);
+  const tk = tt.reduce((s, t) => s + t.km, 0) + (trip ? trip.km : 0), tn = tt.length + (trip ? 1 : 0);
+  const jz = n => n === 1 ? 'jízda' : n >= 2 && n <= 4 ? 'jízdy' : 'jízd';
+  $b('.bkOdo').textContent = n0(B.odo);
+  $b('.bkToday').textContent = `${tn} ${jz(tn)} · ${n0(tk, 1)} km`;
+  const lf = B.fuel.slice().sort((a, b) => b.t - a.t)[0];
+  $b('.bkLastF').textContent = lf ? `${dt(lf.t)} · ${n0(lf.l, 1)} l` : '—';
+  const ns = nextSrv(); $b('.bkNextS').textContent = ns ? `${ns.it} · ${n0(Math.max(0, ns.at - B.odo))} km` : '—';
+  $b('.bkTripsSub').textContent = `Dnes ${tn} ${jz(tn)} · ${n0(tk, 1)} km · 1 jízda = nastartování až zhasnutí motoru`;
+  // živá jízda
+  const lv = $b('.live'); lv.classList.toggle('off', !trip);
+  $b('.lvT').textContent = trip ? 'Jízda probíhá · odjezd ' + tm(trip.s) : 'Motor je vypnutý';
+  $b('.lvS').textContent = trip ? `${n0(trip.km, 1)} km · Ø ${trip.km > .1 ? n0(trip.fuel / trip.km * 100, 1) : '—'} l/100 km · tachometr ${n0(B.odo, 1)} km` : 'Jízda se zapíše sama po nastartování';
+  $b('[data-b="eng"]').textContent = trip ? 'Ukázka: zhasnout' : 'Ukázka: nastartovat';
+  // seznam jízd po dnech
+  let h = '', lastD = '';
+  for (const t of B.trips.slice().sort((a, b) => b.s - a.s)) {
+    const d = dt(t.s); if (d !== lastD) { const dd = B.trips.filter(x => dt(x.s) === d); h += `<h4>${d.toUpperCase()} · ${dd.length} ${jz(dd.length)} · ${n0(dd.reduce((s, x) => s + x.km, 0), 1)} KM</h4>`; lastD = d; }
+    h += `<div class="br"><b>${tm(t.s)} → ${tm(t.e)}</b><b class="r">${n0(t.km, 1)} km</b>
+      <small>Start ${gps(...t.a)}<br>Cíl ${gps(...t.b)}</small><small class="r">Tachometr<br><em>${n0(t.o0)} → ${n0(t.o1)}</em><br>Ø ${t.avg == null ? '—' : n0(t.avg, 1) + ' l/100'}</small></div>`;
+  }
+  $b('#bkTrips').innerHTML = h || '<p class="sub">Zatím žádná jízda.</p>';
+  // tankování
+  const per = fuelStats(), pk = per.reduce((s, p) => s + p.c * p.km, 0), pkm = per.reduce((s, p) => s + p.km, 0), avg = pkm ? pk / pkm : null; // vážený průměr podle km
+  const fs = B.fuel.slice().sort((a, b) => b.t - a.t), m30 = fs.filter(x => Date.now() - x.t < 30 * 864e5).reduce((s, x) => s + x.k, 0);
+  $b('.fsAvg').textContent = avg ? n0(avg, 1) + ' l/100' : '—';
+  $b('.fsPrice').textContent = fs[0] ? n0(fs[0].k / fs[0].l, 2) + ' Kč' : '—';
+  $b('.fsMonth').textContent = n0(m30) + ' Kč';
+  $b('#bkFuel').innerHTML = fs.map(x => { const p = per.find(q => q.x === x); return `<div class="br"><b>${dt(x.t)} · ${n0(x.l, 1)} l</b><b class="r">${n0(x.k)} Kč</b>
+    <small>Tachometr ${n0(x.o)} km · ${n0(x.k / x.l, 2)} Kč/l${x.full ? ' · plná' : ''}</small><small class="r">${p ? 'spotřeba ' + n0(p.c, 1) + ' l/100' : ''}</small></div>`; }).join('') || '<p class="sub">Zatím žádné tankování.</p>';
+  // servis
+  const ss = B.srv.slice().sort((a, b) => b.t - a.t);
+  $b('#bkSrv').innerHTML = ss.map(x => `<div class="br"><b>${esc2(x.it)}</b><b class="r">${x.k ? n0(x.k) + ' Kč' : ''}</b>
+    <small>${dt(x.t)} · tachometr ${n0(x.o)} km${x.tx ? ' · ' + esc2(x.tx) : ''}</small><small class="r">${x.n ? 'příště v ' + n0(x.o + x.n) + ' km' : ''}</small></div>`).join('');
+  const nx = $b('.nx'); if (ns) { const left = ns.at - B.odo; nx.classList.toggle('due', left < 1500); $b('.nxT').textContent = `${ns.it} za ${n0(Math.max(0, left))} km`; $b('.nxS').textContent = `při ${n0(ns.at)} km · naposledy ${dt(ns.t)}`; }
+  else { $b('.nxT').textContent = 'Žádný plánovaný servis'; $b('.nxS').textContent = 'U záznamu vyplň „příště za km“'; }
+  for (const e of BP.querySelectorAll('.fOdo')) e.textContent = n0(B.odo);
+}
+function nextSrv() { // nejbližší úkon podle km (poslední záznam každého úkonu)
+  const lastBy = {}; for (const x of B.srv) if (x.n && (!lastBy[x.it] || lastBy[x.it].o < x.o)) lastBy[x.it] = x;
+  return Object.values(lastBy).map(x => ({ ...x, at: x.o + x.n })).sort((a, b) => a.at - b.at)[0];
+}
+// --- Export do Excelu (.xlsx – vlastní zápis bez knihoven) ---
+const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc32 = u => { let c = ~0; for (const b of u) c = crcT[(c ^ b) & 255] ^ (c >>> 8); return (~c) >>> 0; };
+function zip(files) { // ZIP bez komprese (stored)
+  const te = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const [name, txt] of files) {
+    const nm = te.encode(name), data = te.encode(txt), c = crc32(data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    parts.push(h, nm, data);
+    const z = new DataView(new ArrayBuffer(46)); z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint32(16, c, true); z.setUint32(20, data.length, true); z.setUint32(24, data.length, true); z.setUint16(28, nm.length, true); z.setUint32(42, off, true);
+    cen.push(z, nm); off += 30 + nm.length + data.length;
+  }
+  const cs = cen.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xe = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function sheet(rows, widths) {
+  const col = i => String.fromCharCode(65 + i);
+  const r = rows.map((row, ri) => `<row r="${ri + 1}">` + row.map((v, ci) => {
+    const ref = col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+    return typeof v === 'number' && isFinite(v) ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${st}><is><t>${xe(v ?? '')}</t></is></c>`;
+  }).join('') + '</row>').join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${r}</sheetData></worksheet>`;
+}
+function xlsx(first) {
+  const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+  const S = {
+    trips: ['Kniha jízd', [['Datum', 'Odjezd', 'Příjezd', 'Start GPS', 'Cíl GPS', 'Tachometr začátek (km)', 'Tachometr konec (km)', 'Vzdálenost (km)', 'Průměrná spotřeba (l/100 km)']]
+      .concat(B.trips.slice().sort((a, b) => a.s - b.s).map(t => [dt(t.s), tm(t.s), tm(t.e), gps(...t.a), gps(...t.b), r1(t.o0), r1(t.o1), r1(t.km), t.avg == null ? '' : r1(t.avg)])), [12, 9, 9, 22, 22, 14, 14, 12, 16]],
+    fuel: ['Tankování', [['Datum', 'Tachometr (km)', 'Litry', 'Cena celkem (Kč)', 'Cena za litr (Kč)', 'Plná nádrž', 'Spotřeba (l/100 km)']]
+      .concat((() => { const per = fuelStats(); return B.fuel.slice().sort((a, b) => a.t - b.t).map(x => { const p = per.find(q => q.x === x); return [dt(x.t), r1(x.o), r2(x.l), r2(x.k), r2(x.k / x.l), x.full ? 'ano' : 'ne', p ? r1(p.c) : '']; }); })()), [12, 14, 9, 15, 15, 11, 16]],
+    srv: ['Servis', [['Datum', 'Tachometr (km)', 'Úkon', 'Cena (Kč)', 'Příště za (km)', 'Příště při (km)', 'Poznámka']]
+      .concat(B.srv.slice().sort((a, b) => a.t - b.t).map(x => [dt(x.t), r1(x.o), x.it, x.k || '', x.n || '', x.n ? x.o + x.n : '', x.tx || ''])), [12, 14, 26, 11, 13, 13, 24]]
+  };
+  const order = [first, ...['trips', 'fuel', 'srv'].filter(k => k !== first)];
+  const NS = 'http://schemas.openxmlformats.org/', X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const files = [
+    ['[Content_Types].xml', X + `<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${order.map((k, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', X + `<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', X + `<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets>${order.map((k, i) => `<sheet name="${S[k][0]}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', X + `<Relationships xmlns="${NS}package/2006/relationships">${order.map((k, i) => `<Relationship Id="rId${i + 1}" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId9" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', X + `<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>`],
+    ...order.map((k, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheet(S[k][1], S[k][2])])
+  ];
+  const name = `Meridian-kniha-vozu-${new Date().toISOString().slice(0, 10)}.xlsx`, blob = zip(files);
+  if (DL) { DL.save({ filename: name, data: blob }).then(() => say('Uloženo: ' + name), er => say(er && er.code === 'declined' ? 'Export zrušen' : 'Export tady nejde uložit')); return; }
+  // V rádiu / sandboxu: běžné stažení souboru (v Android verzi uložení do Stažených nebo sdílení)
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  say('Uloženo: ' + name);
+}
+// Náhled v Claude: soubor se ukládá přes schválené stahování
+let DL = null; if (globalThis.claude && typeof globalThis.claude.use === 'function') globalThis.claude.use('downloads').then(d => { DL = d; }, () => {});
+globalThis.BOOK = { xlsx, get: () => B };
+// --- Okna ---
+let ow = null;
+function openB(w) {
+  ow = ow === w ? null : w;
+  for (const s2 of BP.querySelectorAll('.hw')) s2.classList.toggle('on', s2.dataset.w === ow);
+  for (const b of BP.querySelectorAll('.dk')) b.classList.toggle('on', b.dataset.w === ow);
+  for (const f of BP.querySelectorAll('.bf')) f.classList.remove('on');
+  BP.classList.toggle('open', !!ow); if (ow) { cross.classList.remove('on'); draw(); }
+}
+const num = v => parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+BP.addEventListener('click', e => {
+  const b = e.target.closest('[data-b], [data-h="close"]'); if (!b) return;
+  const a = b.dataset.b || 'close';
+  if (a === 'open') openB(b.dataset.w);
+  else if (a === 'close') openB(null);
+  else if (a === 'eng') engine(!trip);
+  else if (a === 'xlsx') xlsx(ow || 'trips');
+  else if (a === 'addF' || a === 'addS') { const f = $b(`.bf[data-f="${a === 'addF' ? 'fuel' : 'srv'}"]`); f.reset(); draw(); f.classList.add('on'); }
+  else if (a === 'cancel') b.closest('.bf').classList.remove('on');
+});
+BP.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f));
+  if (f.dataset.f === 'fuel') {
+    const l = num(v.l), k = num(v.k); if (!(l > 0 && l < 120) || !(k > 0)) { say('Zadej litry (do 120) a cenu'); return; }
+    B.fuel.push({ t: Date.now(), o: Math.round(B.odo), l, k, full: !!v.full, at: [C.lat, C.lon] });
+  } else {
+    const k = num(v.k), nn = num(v.n);
+    B.srv.push({ t: Date.now(), o: Math.round(B.odo), it: v.it, k: k > 0 ? k : 0, n: nn > 0 ? nn : 0, tx: (v.t || '').slice(0, 80) });
+  }
+  save(); f.classList.remove('on'); draw(); say('Uloženo');
+});
+screen.addEventListener('pointerdown', e => { if (ow && cur.id === 'right' && !e.target.closest('.hw, .dock')) openB(null); }, true);
+engine(true); // ukázka: motor běží od spuštění sandboxu
+setInterval(() => { if (trip || ow) draw(); }, 1000);
+}
 hupd(); qs(); setInterval(hupd, 500);
 }
 mark(); place();

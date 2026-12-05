@@ -9,6 +9,7 @@
 - Kniha jízd: jízda se zapíše sama od nastartování do zhasnutí motoru, tachometr se zadá v Nastavení
 - Počasí: skutečné počasí podle polohy vozu
 - Aplikace: v autě žádná ukázková data – co nejde zjistit, ukazuje „—“
+- Diagnostika: opraveny překrývající se popisky v Kontrole vozu
 
 ## 4.1.0 – 5. 12. 2026 (aplikace pro rádio)
 - Aplikace: Meridian jako samostatná aplikace pro rádio (celá obrazovka, funguje bez internetu)

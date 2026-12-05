@@ -64,6 +64,7 @@ class MainActivity : Activity() {
         hideBars()
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         Updater.onStart(this)
+        bridge.can.start()
     }
 
     /** Celá obrazovka 768 × 1024: lišty rádia se schovají, tahem od okraje se na chvíli ukážou. */

@@ -16,6 +16,8 @@ import org.json.JSONObject
 class Bridge(private val activity: Activity, private val web: WebView) {
     /** OBD adaptér (4.2.0). */
     val obd = Obd(activity) { type, data -> push(type, data) }
+    /** CAN box přes službu MCU rádia (4.3.0). */
+    val can = Can(activity) { type, data -> push(type, data) }
     private val audio = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     @JavascriptInterface
@@ -84,6 +86,14 @@ class Bridge(private val activity: Activity, private val web: WebView) {
 
     @JavascriptInterface
     fun obdClearDtc() = obd.clearDtc()
+
+    // ----- CAN box -----
+    /** Najde stav tachometru v datech CAN boxu podle čísla opsaného ze štítu. Vrací větu o výsledku. */
+    @JavascriptInterface
+    fun canLearnOdo(km: Int): String = can.learnOdo(km)
+
+    @JavascriptInterface
+    fun canForgetOdo() = can.forgetOdo()
 
     /** Událost do Meridianu, např. push("gps", "50.2,15.8,42,180"). */
     fun push(type: String, data: String) {

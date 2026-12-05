@@ -751,7 +751,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.2.0</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.3.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -1299,16 +1299,22 @@ let sim = 1, simT0 = performance.now();
 function realCar() {
   const now = Date.now(), G = globalThis.GPSFIX, O = globalThis.OBDL, g = G && now - G.t < 5000 ? G : null;
   const o = O && O.on && now - O.t < 6000 && (O.rpm != null || O.spd != null) ? O : null;
+  const K0 = globalThis.CANL, k = K0 && now - K0.t < 5000 && K0.lk && K0.age >= 0 && K0.age < 5000 ? K0 : null; // CAN box posílá data
+  const hx = c => 'Výstraha z auta – kód ' + c.toString(16).toUpperCase().padStart(2, '0') + ' (význam ověříme v autě)';
   Object.assign(D, {
     obd: !!o, can: false, zone: '', limit: null, // rychlostní limit zatím neznáme
     lat: g ? g.lat : D.realLat ?? 50.2092, lon: g ? g.lon : D.realLon ?? 15.8328, hdg: g && isFinite(g.hdg) ? g.hdg : D.realHdg ?? 0,
     speed: o && o.spd != null ? o.spd : g && g.kmh > 0 ? Math.round(g.kmh) : 0,
     rpm: o ? o.rpm ?? null : null, cool: o ? o.cool ?? null : null, intake: o ? o.iat ?? null : null, map: o ? o.map ?? null : null,
     load: o ? o.load ?? null : null, thr: o ? o.thr ?? null : null, volts: O && O.on && O.v != null && now - O.t < 6000 ? O.v : null,
-    inst: null, range: null, avg: null, trips: [],
-    doors: { fl: false, fr: false, rl: false, rr: false, tail: false, bonnet: false }, handbrake: false, lights: false,
-    gear: '', warnings: [], dtc: DT.codes || []
+    inst: k && k.inst != null ? k.inst : null, range: k && k.range != null ? k.range : null,
+    avg: k && k.trips && k.trips[0] && k.trips[0].avg != null ? k.trips[0].avg : null, trips: k && k.trips ? k.trips : [],
+    doors: k && k.doors ? k.doors : { fl: false, fr: false, rl: false, rr: false, tail: false, bonnet: false },
+    handbrake: k && k.hb != null ? k.hb : false, lights: k && k.lights != null ? k.lights : false,
+    gear: '', warnings: k && k.warn ? k.warn.map(hx) : [], dtc: DT.codes || [], odoCan: k && k.odo ? k.odo : null
   });
+  D.can = !!k;
+  if (D.volts == null && k && k.v != null) D.volts = k.v; // napětí z CAN boxu, když OBD mlčí
   D.realLat = D.lat; D.realLon = D.lon; D.realHdg = D.hdg;
 }
 function sample(back = 0) {
@@ -1854,7 +1860,7 @@ world.addEventListener('click', e => {
   } else if (a === 'trip' && w) { w.tab = +b.dataset.i; save(); TYPES.trip.upd(wg, w); }
   else if (a === 'chip') {
     const k = b.dataset.k;
-    if (NAT) say(k === 'obd' ? 'OBD adaptér: ' + ((globalThis.OBDL || {}).st || 'nepřipojen') : 'CAN box: ' + (D.can ? 'připojen' : 'nepřipojen'));
+    if (NAT) say(k === 'obd' ? 'OBD adaptér: ' + ((globalThis.OBDL || {}).st || 'nepřipojen') : 'CAN box: ' + (D.can ? 'připojen' : (globalThis.CANL || {}).lk ? 'spojeno s rádiem, data nechodí (zapalování?)' : 'nepřipojen'));
     else say(k === 'obd' ? (D.obd ? 'OBD adaptér: připojen (ukázková data)' : 'OBD adaptér: nepřipojen') : 'CAN box: připojen (ukázková data)');
   }
 });
@@ -2199,6 +2205,7 @@ function engine(on) {
 }
 setInterval(() => { // přičítání km z rychlosti (v autě z OBD / CAN boxu)
   const t = performance.now(), dh = (t - last) / 36e5; last = t;
+  if (C.odoCan && (C.odoCan > B.odo || B.odo - C.odoCan > 2)) { B.odo = C.odoCan; save(); } // tachometr z CAN boxu má přednost
   if (!trip || !C.obd) return;
   const dk = (C.speed || 0) * dh; trip.km += dk; B.odo += dk;
   trip.fuel += C.speed > 0 && C.inst ? C.inst * dk / 100 : .8 * dh; // volnoběh nafty ~0,8 l/h
@@ -2403,7 +2410,9 @@ const WIN = {
     ['h', 'ZÁZNAM'], ['t', 'tripAuto', 'Zapisovat jízdy automaticky', 'Jízda začne nastartováním a skončí zhasnutím motoru'],
     ['s', 'tripMin', 'Nejkratší jízda k zápisu', [[.1, '0,1 km'], [.3, '0,3 km'], [.5, '0,5 km'], [1, '1 km']], 'Kratší popojetí (např. přeparkování) se nezapíše'],
     ['t', 'tripPurpose', 'Ptát se na účel jízdy', 'Soukromá / služební – hodí se pro firemní knihu jízd'],
-    ...(globalThis.MeridianAndroid ? [['h', 'TACHOMETR'], ['i', 'odoIn', 'Stav tachometru (km)', 'Opiš z přístrojového štítu – dál se přičítá podle ujetých km']] : []),
+    ...(globalThis.MeridianAndroid ? [['h', 'TACHOMETR'], ['i', 'odoIn', 'Stav tachometru (km)', 'Opiš z přístrojového štítu – dál se přičítá podle ujetých km'],
+      ['b', 'Číst tachometr z CAN boxu', 'Najít', () => { const v = parseInt(String(SET.odoIn || '').replace(/\D/g, ''), 10); if (!(v > 0)) { say('Nejdřív zadej stav tachometru'); return; } say(globalThis.MeridianAndroid.canLearnOdo(v)); }],
+      ['v', 'Tachometr z CAN boxu', () => (globalThis.CANL || {}).odo ? Number(globalThis.CANL.odo).toLocaleString('cs-CZ') + ' km' : (globalThis.CANL || {}).odoLearned ? 'naučeno, čeká na data' : 'nenaučeno']] : []),
     ['h', 'DATA'], ['v', 'Dnes', () => jz(todayTrips())], ['v', 'Celkem v knize', () => jz(B().trips.length)],
     ['b', 'Export do Excelu', 'Uložit .xlsx', () => globalThis.BOOK.xlsx('trips')], ['b', 'Kniha jízd', 'Otevřít', () => openPg('right', 'trips')]]],
   fuel: ['Evidence tankování', 'Litry, cena a skutečná spotřeba', '#FFB020', [
@@ -2428,6 +2437,8 @@ const WIN = {
     ['s', 'coolWarn', 'Upozornit od teploty', [[100, '100 °C'], [105, '105 °C'], [110, '110 °C']], 'O 7 °C výš je to kritické přehřátí (červeně, častější zvuk)'],
     ['t', 'alarmSnd', 'Zvukové varování'], ['s', 'alarmVol', 'Hlasitost varování', [[.3, 'Tiché'], [.6, 'Střední'], [1, 'Hlasité']]],
     ['b', 'Zvuk varování', 'Vyzkoušet', () => globalThis.alarmTest()],
+    ...(globalThis.MeridianAndroid ? [['h', 'CAN BOX'], ['v', 'Stav', () => { const K = globalThis.CANL || {}; return C.can ? 'připojen · ' + K.frames + ' druhů dat' : K.lk ? 'spojeno s rádiem, data nechodí' : 'nepřipojen'; }],
+      ['n', 'Dveře, ruční brzda, světla, spotřeba, dojezd a výstrahy jdou z CAN boxu. Význam dat z CAN boxu u 407 ověříme v autě.']] : []),
     ['h', 'DATABÁZE KÓDŮ'], ['v', 'Kódů v databázi', () => (typeof DTC_DB !== 'undefined' ? Object.keys(DTC_DB).length : 0) + ' · offline · česky'], ['b', 'Vyhledat kód', 'Otevřít', () => { openPg('left'); setTimeout(() => globalThis.dtcOpen && globalThis.dtcOpen(''), 650); }],
     ['b', 'Diagnostika', 'Otevřít', () => openPg('left')]]],
   obd: ['Nastavení OBD', 'Adaptér Vgate iCar Pro (Bluetooth)', '#4FD8E0', [
@@ -2521,7 +2532,8 @@ const obdGo = () => { if (NAT) try { NAT.obdConnect(SET.obdName || '', Math.roun
 globalThis.OBDGO = obdGo;
 // Zprávy z aplikace pro rádio: poloha, tlačítko Domů a Zpět
 globalThis.meridianNative = (type, data) => {
-  if (type === 'obd') { try { globalThis.OBDL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
+  if (type === 'can') { try { globalThis.CANL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
+  else if (type === 'obd') { try { globalThis.OBDL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'dtc') { try { globalThis.obdDtc(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'perm') { if (SET.obdAuto) obdGo(); }
   else if (type === 'gps') { const [lat, lon, kmh, hdg] = String(data).split(',').map(Number); if (isFinite(lat) && isFinite(lon)) globalThis.GPSFIX = { lat, lon, kmh, hdg: isFinite(hdg) ? hdg : globalThis.CAR.hdg, t: Date.now() }; }

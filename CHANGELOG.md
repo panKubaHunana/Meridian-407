@@ -2,6 +2,13 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.3.0 – 5. 12. 2026 (CAN box)
+- CAN box: dveře, kapota, kufr, ruční brzda a světla ze skutečného auta
+- CAN box: okamžitá spotřeba, dojezd a palubní počítač
+- CAN box: výstrahy z auta v Diagnostice
+- Kniha jízd: tachometr přímo z CAN boxu (jednou se naučí podle štítu)
+- Klimatizace: zatím beze změny – ovládání přes CAN box u 407 není ověřené
+
 ## 4.2.0 – 5. 12. 2026 (OBD adaptér)
 - Diagnostika: živá data z OBD adaptéru (otáčky, rychlost, teploty, napětí)
 - Diagnostika: čtení a mazání chybových kódů z auta s českým popisem

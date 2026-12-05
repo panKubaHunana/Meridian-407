@@ -1,12 +1,11 @@
 {
   "app": "Meridian",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "date": "2026-12-05",
   "notes": [
-    "Diagnostika: živá data z OBD adaptéru (otáčky, rychlost, teploty, napětí)",
-    "Diagnostika: čtení a mazání chybových kódů z auta s českým popisem",
-    "Hlídání: teplota chladiva a dobíjení podle skutečných hodnot z OBD",
-    "Kniha jízd: jízda se zapíše sama od nastartování do zhasnutí motoru",
-    "Počasí: skutečné počasí podle polohy vozu"
+    "CAN box: dveře, kapota, kufr, ruční brzda a světla ze skutečného auta",
+    "CAN box: okamžitá spotřeba, dojezd a palubní počítač",
+    "CAN box: výstrahy z auta v Diagnostice",
+    "Kniha jízd: tachometr přímo z CAN boxu (jednou se naučí podle štítu)"
   ]
 }

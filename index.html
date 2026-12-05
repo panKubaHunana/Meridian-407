@@ -1991,7 +1991,7 @@ function hue(v, lim) {
 const ZN = { town: 'OBEC', rural: 'MIMO OBEC', motorway: 'DÁLNICE' };
 
 // --- Mapa: s klíčem dlaždice Mapy.com, bez klíče CARTO tmavá; bez signálu náhradní mřížka ---
-// Klíč Mapy.com vkládá do aplikace GitHub při sestavení (tajný údaj MAPY_API_KEY), v kódu ani v repu není.
+// Klíč Mapy.com se vkládá do aplikace při sestavení (android/app/build.gradle.kts, případně tajný údaj MAPY_API_KEY).
 const MAPY = (() => { try { return (NAT && NAT.mapyKey && NAT.mapyKey()) || ''; } catch (e) { return ''; } })();
 const Z = 15, TS = 256;
 function world2px(lat, lon) {

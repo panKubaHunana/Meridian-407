@@ -60,7 +60,7 @@ jobs:
           MAPY_API_KEY: ${{ secrets.MAPY_API_KEY }}
         run: |
           set -o pipefail
-          [ -n "$MAPY_API_KEY" ] && echo "Klíč Mapy.com: vložen" || echo "::warning::Chybí tajný údaj MAPY_API_KEY – mapa v aplikaci poběží z CARTO."
+          [ -n "$MAPY_API_KEY" ] && echo "Klíč Mapy.com: vložen" || echo "Klíč Mapy.com: výchozí z kódu (android/app/build.gradle.kts)"
           gradle --no-daemon :app:assembleRelease 2>&1 | tee /tmp/build.log || {
             grep -E '^e: |error:|What went wrong|FAILURE' -A3 /tmp/build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
             exit 1; }

@@ -1,9 +1,9 @@
 {
   "app": "Meridian",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "date": "2026-12-05",
   "notes": [
-    "Tankování: graf spotřeby v čase (plná na plnou) s čárou průměru",
-    "Tankování: upozornění, když spotřeba stoupne nad průměr (10/15/20 %, volba v Nastavení)"
+    "Diagnostika: offline databáze chybových kódů v češtině (939 kódů P0/P1) s vyhledáváním podle kódu i slova",
+    "Diagnostika: načtené kódy z auta se ukážou s českým popisem, klepnutím se otevře detail"
   ]
 }

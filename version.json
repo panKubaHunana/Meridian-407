@@ -1,12 +1,8 @@
 {
   "app": "Meridian",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "date": "2026-12-05",
   "notes": [
-    "Kniha vozu: nová plocha vpravo – kniha jízd, tankování a servis",
-    "Kniha jízd: každá jízda od nastartování do zhasnutí se zapíše sama – čas, GPS, tachometr, km, spotřeba",
-    "Tankování a servis: záznam s automatickým stavem tachometru, skutečná spotřeba a připomenutí servisu",
-    "Export: vše do jednoho souboru Excel (.xlsx)",
-    "Navigace: plocha nahoře s vypínačem a oknem Mapy.com"
+    "Domů: klepnutím do prázdné plochy se ukáže rychlý panel – hlasitost, jas a zjednodušená klimatizace (ventilátor, proudění, vyhřívání oken)"
   ]
 }

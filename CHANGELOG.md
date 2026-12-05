@@ -2,6 +2,11 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.3.2 – 5. 12. 2026 (oprava mapy)
+- Oprava: pád stránky v Safari na iPhonu po otevření okna Mapy.com
+- Mapa: o dvě třetiny méně dlaždic, při posunu se znovu používají
+- Mapa: barevný filtr na celé mapě místo na každé dlaždici (méně paměti)
+
 ## 4.3.1 – 5. 12. 2026 (mapa Mapy.com)
 - Navigace: mapa z Mapy.com (klíč převzatý z Dashe), v tmavém vzhledu
 - Navigace: logo a autorská práva Mapy.com přímo na mapě

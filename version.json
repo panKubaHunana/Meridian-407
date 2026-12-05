@@ -1,11 +1,10 @@
 {
   "app": "Meridian",
-  "version": "4.3.1",
+  "version": "4.3.2",
   "date": "2026-12-05",
   "notes": [
-    "Navigace: mapa z Mapy.com (klíč převzatý z Dashe), v tmavém vzhledu",
-    "Navigace: logo a autorská práva Mapy.com přímo na mapě",
-    "Nastavení › Chování aplikace: řádek Mapový podklad ukáže, zda je klíč vložen",
-    "Bez klíče nebo bez signálu se mapa dál kreslí jako dřív (CARTO)"
+    "Oprava: pád stránky v Safari na iPhonu po otevření okna Mapy.com",
+    "Mapa: o dvě třetiny méně dlaždic, při posunu se znovu používají",
+    "Mapa: barevný filtr na celé mapě místo na každé dlaždici (méně paměti)"
   ]
 }

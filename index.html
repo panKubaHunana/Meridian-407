@@ -386,10 +386,11 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
   background-image:linear-gradient(rgba(150,175,205,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(150,175,205,.16) 2px,transparent 2px),
   linear-gradient(rgba(150,175,205,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(150,175,205,.07) 1px,transparent 1px);
   background-size:384px 320px,448px 384px,96px 80px,112px 96px;transition:background-position .5s linear}
-.mp-t{position:absolute;left:0;top:0;transition:transform .5s linear}
-.mp-t img{position:absolute;width:256px;height:256px;filter:saturate(.6) brightness(1.15)}
+/* Filtr jen na celé vrstvě dlaždic (ne na každé dlaždici zvlášť) – šetří paměť, hlavně v Safari na iPhonu */
+.mp-t{position:absolute;left:0;top:0;transition:transform .5s linear;filter:saturate(.6) brightness(1.15)}
+.mp-t img{position:absolute;width:256px;height:256px}
 /* Mapy.com nemá tmavý podklad: základní mapu převrátíme do tmavé (jako v Dashi) */
-.mp.my .mp-t img{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.5)}
+.mp.my .mp-t{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.5)}
 .mp-a{position:absolute;right:10px;bottom:8px;display:none;align-items:center;gap:8px;font-size:11px;color:#AEB8C5;pointer-events:none}
 .mp-a img{height:18px}.mp.my .mp-a{display:flex}
 .car-m{position:absolute;left:900px;top:620px;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;transition:transform .5s linear}
@@ -755,7 +756,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.3.1</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.3.2</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -2003,15 +2004,22 @@ function mapDraw(box, car, lat, lon, hdg, ax, ay, w, h) {
   const tiles = box.querySelector('.mp-t'), key = Math.floor(ox / TS) + ':' + Math.floor(oy / TS);
   box.classList.toggle('my', !!MAPY);
   if (tiles.dataset.k !== key) {
-    tiles.dataset.k = key; tiles.textContent = '';
-    const bx = Math.floor(ox / TS), by = Math.floor(oy / TS);
-    for (let tx = Math.floor(ox / TS) - 1; tx <= Math.floor((ox + w) / TS) + 1; tx++) for (let ty = Math.floor(oy / TS) - 1; ty <= Math.floor((oy + h) / TS) + 1; ty++) {
-      const im = new Image(); im.alt = ''; im.style.left = (tx - bx) * TS + 'px'; im.style.top = (ty - by) * TS + 'px';
-      im.onerror = () => im.remove();
-      im.src = MAPY ? `https://api.mapy.com/v1/maptiles/basic/256/${Z}/${tx}/${ty}?apikey=${encodeURIComponent(MAPY)}`
-        : `https://${'abcd'[(tx + ty) % 4]}.basemaps.cartocdn.com/dark_all/${Z}/${tx}/${ty}@2x.png`;
-      tiles.appendChild(im);
+    // Dlaždice se znovu použijí: při posunu mapy se jen přesunou a dočtou chybějící (dřív se všechny mazaly a stahovaly znovu)
+    tiles.dataset.k = key;
+    const bx = Math.floor(ox / TS), by = Math.floor(oy / TS), have = tiles._m || (tiles._m = new Map()), want = new Set();
+    for (let tx = bx; tx <= Math.floor((ox + w) / TS); tx++) for (let ty = by; ty <= Math.floor((oy + h) / TS); ty++) {
+      const id = (MAPY ? 'm' : 'c') + tx + ':' + ty; want.add(id);
+      let im = have.get(id);
+      if (!im) {
+        im = new Image(); im.alt = ''; im.decoding = 'async';
+        im.onerror = () => { im.remove(); have.delete(id); };
+        im.src = MAPY ? `https://api.mapy.com/v1/maptiles/basic/256/${Z}/${tx}/${ty}?apikey=${encodeURIComponent(MAPY)}`
+          : `https://${'abcd'[((tx + ty) % 4 + 4) % 4]}.basemaps.cartocdn.com/dark_all/${Z}/${tx}/${ty}@2x.png`;
+        have.set(id, im); tiles.appendChild(im);
+      }
+      im.style.left = (tx - bx) * TS + 'px'; im.style.top = (ty - by) * TS + 'px';
     }
+    for (const [id, im] of have) if (!want.has(id)) { im.remove(); have.delete(id); }
   }
   const jump = tiles.dataset.j !== key; tiles.dataset.j = key; if (jump) tiles.style.transition = 'none';
   tiles.style.transform = `translate(${-(ox - Math.floor(ox / TS) * TS)}px, ${-(oy - Math.floor(oy / TS) * TS)}px)`;

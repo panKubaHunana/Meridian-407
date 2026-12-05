@@ -14,6 +14,8 @@ import org.json.JSONObject
  * do funkce window.meridianNative(typ, data).
  */
 class Bridge(private val activity: Activity, private val web: WebView) {
+    /** OBD adaptér (4.2.0). */
+    val obd = Obd(activity) { type, data -> push(type, data) }
     private val audio = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     @JavascriptInterface
@@ -65,6 +67,23 @@ class Bridge(private val activity: Activity, private val web: WebView) {
     /** Ruční kontrola aktualizace (Nastavení → Chování aplikace). */
     @JavascriptInterface
     fun checkUpdate() = Updater.check(activity, manual = true)
+
+    // ----- OBD adaptér -----
+    @JavascriptInterface
+    fun obdDevices(): String = obd.devices()
+
+    /** Připojit adaptér: [name] = název z Nastavení, [ms] = obnovení dat, [auto] = zkoušet znovu, dokud se auto nenastartuje. */
+    @JavascriptInterface
+    fun obdConnect(name: String, ms: Int, auto: Boolean) = obd.connect(name, ms, auto)
+
+    @JavascriptInterface
+    fun obdDisconnect() = obd.disconnect()
+
+    @JavascriptInterface
+    fun obdReadDtc() = obd.readDtc()
+
+    @JavascriptInterface
+    fun obdClearDtc() = obd.clearDtc()
 
     /** Událost do Meridianu, např. push("gps", "50.2,15.8,42,180"). */
     fun push(type: String, data: String) {

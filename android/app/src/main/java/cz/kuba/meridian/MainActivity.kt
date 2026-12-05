@@ -6,6 +6,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowInsets
@@ -26,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var bridge: Bridge
     private lateinit var gps: Gps
+    private var asked = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,8 +87,13 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
+        // Poloha (GPS) a od Androidu 12 i Bluetooth (OBD adaptér) – zeptat se najednou.
+        val need = mutableListOf<String>()
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) gps.start()
-        else requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQ_GPS)
+        else need.add(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)
+            need.add(Manifest.permission.BLUETOOTH_CONNECT)
+        if (need.isNotEmpty() && !asked) { asked = true; requestPermissions(need.toTypedArray(), REQ_GPS) }
         Updater.resumeAfterPermission(this)
     }
 
@@ -98,7 +105,8 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_GPS && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) gps.start()
+        if (requestCode == REQ_GPS && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) gps.start()
+        bridge.push("perm", "")
     }
 
     /** Tlačítko Domů, když už je Meridian vpředu: zpět na plochu Domů. */
@@ -114,6 +122,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        bridge.obd.disconnect()
         web.destroy()
         super.onDestroy()
     }

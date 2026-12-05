@@ -1,12 +1,12 @@
 {
   "app": "Meridian",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "date": "2026-12-05",
   "notes": [
-    "Aplikace: Meridian jako samostatná aplikace pro rádio (celá obrazovka, funguje bez internetu)",
-    "Domů: hlasitost a jas ovládají přímo rádio",
-    "Spodní lišta: telefon, mapy a YouTube Music otevírají aplikace v rádiu",
-    "Poloha: skutečná GPS z rádia místo ukázkové",
-    "Aktualizace: při startu nabídka nové verze s přehledem změn"
+    "Diagnostika: živá data z OBD adaptéru (otáčky, rychlost, teploty, napětí)",
+    "Diagnostika: čtení a mazání chybových kódů z auta s českým popisem",
+    "Hlídání: teplota chladiva a dobíjení podle skutečných hodnot z OBD",
+    "Kniha jízd: jízda se zapíše sama od nastartování do zhasnutí motoru",
+    "Počasí: skutečné počasí podle polohy vozu"
   ]
 }

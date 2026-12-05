@@ -2,6 +2,14 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.2.0 – 5. 12. 2026 (OBD adaptér)
+- Diagnostika: živá data z OBD adaptéru (otáčky, rychlost, teploty, napětí)
+- Diagnostika: čtení a mazání chybových kódů z auta s českým popisem
+- Hlídání: teplota chladiva a dobíjení podle skutečných hodnot z OBD
+- Kniha jízd: jízda se zapíše sama od nastartování do zhasnutí motoru, tachometr se zadá v Nastavení
+- Počasí: skutečné počasí podle polohy vozu
+- Aplikace: v autě žádná ukázková data – co nejde zjistit, ukazuje „—“
+
 ## 4.1.0 – 5. 12. 2026 (aplikace pro rádio)
 - Aplikace: Meridian jako samostatná aplikace pro rádio (celá obrazovka, funguje bez internetu)
 - Domů: hlasitost a jas ovládají přímo rádio

@@ -751,7 +751,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.1.0</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.2.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -762,7 +762,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 <template id="tplHome">
 <div class="hm">
   <div class="hm-top"><div class="hck"><b id="hmT">--:--</b><span id="hmD"></span></div>
-    <div class="hwn"><span class="wi" id="hmWi"></span><div><b id="hmTemp">3°</b><span id="hmWd">Polojasno</span><small>Hradec Králové</small></div></div></div>
+    <div class="hwn"><span class="wi" id="hmWi"></span><div><b id="hmTemp">3°</b><span id="hmWd">Polojasno</span><small id="hmWp">Hradec Králové</small></div></div></div>
   <div class="hm-logo" aria-hidden="true"><img src="assets/lion_a.png" alt=""><img src="assets/peugeot_a.png" alt=""></div>
   <div class="ic3 hm-st" hidden><span class="on" id="icG">GPS</span><span class="on" id="icO">OBD</span><span class="on" id="icC">CAN</span></div>
   <div class="hm-bars">
@@ -834,10 +834,10 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 
   <section class="hw" data-w="wx" style="--c:#FFC531">
     <button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
-    <h2>Počasí</h2><p class="sub">Hradec Králové · ukázková data</p>
-    <div class="wxn"><b>3°</b><span id="wxNowI" style="width:84px;height:84px;display:block"></span><div><b style="font-size:20px;font-weight:500">Polojasno</b><br><span class="sub">pocitově 0° · vítr 12 km/h</span></div></div>
+    <h2>Počasí</h2><p class="sub" id="wxSrc">Hradec Králové · ukázková data</p>
+    <div class="wxn"><b id="wxT">3°</b><span id="wxNowI" style="width:84px;height:84px;display:block"></span><div><b style="font-size:20px;font-weight:500" id="wxW">Polojasno</b><br><span class="sub" id="wxF">pocitově 0° · vítr 12 km/h</span></div></div>
     <div class="tl wxd" id="wxDays"></div>
-    <p class="note">V autě se počasí načte podle polohy vozu, stejně jako v Dashi.</p>
+    <p class="note" id="wxNote">V autě se počasí načte podle polohy vozu, stejně jako v Dashi.</p>
   </section>
 
   <div class="hq" aria-label="Rychlé ovládání">
@@ -1295,6 +1295,22 @@ bUndo.addEventListener('click', () => { if (!undo.length) return; layout = JSON.
 const D = globalThis.CAR = {}, HS = {}, HN = 60; // historie: 60 vzorků po 0,5 s = 30 s
 const SIMS = [['idle', 'stání'], ['drive', 'jízda'], ['fault', 'závada'], ['hot', 'přehřátí'], ['off', 'bez OBD']];
 let sim = 1, simT0 = performance.now();
+// Aplikace v rádiu: skutečná data – poloha z GPS, motor z OBD adaptéru (žádná simulace)
+function realCar() {
+  const now = Date.now(), G = globalThis.GPSFIX, O = globalThis.OBDL, g = G && now - G.t < 5000 ? G : null;
+  const o = O && O.on && now - O.t < 6000 && (O.rpm != null || O.spd != null) ? O : null;
+  Object.assign(D, {
+    obd: !!o, can: false, zone: '', limit: null, // rychlostní limit zatím neznáme
+    lat: g ? g.lat : D.realLat ?? 50.2092, lon: g ? g.lon : D.realLon ?? 15.8328, hdg: g && isFinite(g.hdg) ? g.hdg : D.realHdg ?? 0,
+    speed: o && o.spd != null ? o.spd : g && g.kmh > 0 ? Math.round(g.kmh) : 0,
+    rpm: o ? o.rpm ?? null : null, cool: o ? o.cool ?? null : null, intake: o ? o.iat ?? null : null, map: o ? o.map ?? null : null,
+    load: o ? o.load ?? null : null, thr: o ? o.thr ?? null : null, volts: O && O.on && O.v != null && now - O.t < 6000 ? O.v : null,
+    inst: null, range: null, avg: null, trips: [],
+    doors: { fl: false, fr: false, rl: false, rr: false, tail: false, bonnet: false }, handbrake: false, lights: false,
+    gear: '', warnings: [], dtc: DT.codes || []
+  });
+  D.realLat = D.lat; D.realLon = D.lon; D.realHdg = D.hdg;
+}
 function sample(back = 0) {
   const t = (performance.now() - simT0) / 1000 - back, m = SIMS[sim][0], drive = m === 'drive';
   const n = (a, f) => a * Math.sin(t * f);
@@ -1326,8 +1342,7 @@ function sample(back = 0) {
     warnings: m === 'fault' ? ['Porucha dobíjení – nízké napětí'] : [],
     dtc: m === 'fault' ? [['P0562', 'Nízké napětí palubní sítě', 'chg'], ['P0401', 'Nedostatečný průtok EGR', 'eng']] : []
   });
-  const G = globalThis.GPSFIX; // skutečná poloha z rádia (jen v aplikaci), platí 5 s
-  if (G && Date.now() - G.t < 5000) Object.assign(D, { lat: G.lat, lon: G.lon, hdg: G.hdg });
+  if (NAT) realCar();
   for (const k of ['rpm', 'speed', 'cool', 'intake', 'map', 'load', 'thr', 'volts', 'inst']) {
     const h = (HS[k] = HS[k] || []); h.push(D.obd || k === 'inst' ? D[k] : null); if (h.length > HN) h.shift();
   }
@@ -1599,7 +1614,8 @@ function alarmCheck() {
   if (SET.watch && D.obd) {
     if (D.cool >= cw + 7) L.push(['cool', 2, 'Přehřátí motoru – zastav a vypni motor', `Chladivo ${D.cool} °C · zkontroluj hladinu chladiva a ventilátor`, 3]);
     else if (D.cool >= cw) L.push(['cool', 1, 'Vysoká teplota chladiva', `Chladivo ${D.cool} °C · jeď klidněji, sleduj teplotu`, 5]);
-    if (run && D.volts < 13) L.push(['chg', 1, 'Alternátor nedobíjí', `Napětí ${fmt(D.volts)} V za chodu motoru (má být asi 13,5–14,8 V)`, 10]);
+    if (D.volts == null) { /* napětí neznámé */ }
+    else if (run && D.volts < 13) L.push(['chg', 1, 'Alternátor nedobíjí', `Napětí ${fmt(D.volts)} V za chodu motoru (má být asi 13,5–14,8 V)`, 10]);
     else if (run && D.volts > 15) L.push(['chg', 1, 'Přebíjení baterie', `Napětí ${fmt(D.volts)} V – vadný regulátor alternátoru?`, 10]);
     else if (!run && D.volts < 12) L.push(['bat', 1, 'Slabá baterie', `Napětí ${fmt(D.volts)} V s vypnutým motorem`, 10]);
   }
@@ -1805,6 +1821,12 @@ function head() {
 }
 function live() { sample(); refresh(); head(); }
 
+// Výsledek čtení / mazání chybových kódů z OBD adaptéru
+globalThis.obdDtc = j => {
+  if (!j.ok) { say(j.msg || 'Chybové kódy se nepodařilo načíst'); return; }
+  DT.at = new Date(); DT.codes = (j.codes || []).map(c => [c, dtcText(c) || 'Neznámý kód – podrobnosti v databázi', c[0] === 'P' ? 'eng' : 'body']);
+  refresh('dtc'); say(j.cleared ? 'Chybové kódy vymazány' : 'Kódy načteny: ' + DT.codes.length);
+};
 // --- Klepnutí na ovládací prvky ve widgetech a v hlavičce ---
 world.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || editing) return;
@@ -1814,13 +1836,16 @@ world.addEventListener('click', e => {
   else if (a === 'dtcdb') { dtcOpen(b.dataset.c || ''); return; }
   else if (a === 'read') {
     if (!D.obd) { say('OBD adaptér není připojen'); return; }
+    if (NAT) { say('Čtu chybové kódy z auta…'); NAT.obdReadDtc(); return; }
     DT.at = new Date(); DT.codes = D.dtc.slice(); refresh('dtc'); say('Kódy načteny: ' + DT.codes.length);
   } else if (a === 'clear') {
     if (!b.classList.contains('arm')) {
       b.classList.add('arm'); b.textContent = 'Opravdu vymazat?'; clearTimeout(armT);
       armT = setTimeout(() => { b.classList.remove('arm'); b.textContent = 'Vymazat'; }, 3000); return;
     }
-    b.classList.remove('arm'); DT.codes = []; DT.at = new Date(); refresh('dtc');
+    b.classList.remove('arm');
+    if (NAT) { say('Mažu chybové kódy…'); NAT.obdClearDtc(); return; }
+    DT.codes = []; DT.at = new Date(); refresh('dtc');
     say('Sandbox: v autě by se kódy vymazaly');
   } else if (a === 'mu') {
     const m = b.dataset.m; if (m === 'play') MU.play = !MU.play; else { MU.i = (MU.i + (m === 'next' ? 1 : MU.list.length - 1)) % MU.list.length; MU.pos = 0; }
@@ -1829,7 +1854,8 @@ world.addEventListener('click', e => {
   } else if (a === 'trip' && w) { w.tab = +b.dataset.i; save(); TYPES.trip.upd(wg, w); }
   else if (a === 'chip') {
     const k = b.dataset.k;
-    say(k === 'obd' ? (D.obd ? 'OBD adaptér: připojen (ukázková data)' : 'OBD adaptér: nepřipojen') : 'CAN box: připojen (ukázková data)');
+    if (NAT) say(k === 'obd' ? 'OBD adaptér: ' + ((globalThis.OBDL || {}).st || 'nepřipojen') : 'CAN box: ' + (D.can ? 'připojen' : 'nepřipojen'));
+    else say(k === 'obd' ? (D.obd ? 'OBD adaptér: připojen (ukázková data)' : 'OBD adaptér: nepřipojen') : 'CAN box: připojen (ukázková data)');
   }
 });
 // Po rozbalení widgetu hned vykreslit podrobnosti
@@ -1997,17 +2023,36 @@ function wxIcon(k) {
 }
 $h('#wxDays').innerHTML = WX.map((d, i) => `<div class="tile">${days[(new Date().getDay() + i + 1) % 7]}${wxIcon(d[2])}<b>${d[0]}°</b><small>${d[1]}°</small></div>`).join('');
 $h('#hmWi').innerHTML = wxIcon('part'); $h('#wxNowI').innerHTML = wxIcon('part');
+// V aplikaci: skutečné počasí podle polohy (Open-Meteo, bez klíče), obnova po 30 min
+if (NAT) {
+  const WN = c => c === 0 ? ['sun', 'Jasno'] : c <= 2 ? ['part', 'Polojasno'] : c === 3 ? ['cloud', 'Zataženo'] : c <= 48 ? ['cloud', 'Mlha'] : c <= 67 || (c >= 80 && c <= 82) ? ['rain', 'Déšť'] : c <= 77 || c === 85 || c === 86 ? ['snow', 'Sníh'] : ['storm', 'Bouřka'];
+  const wxSet = (t, w, p, f) => { $h('#hmTemp').textContent = t; $h('#hmWd').textContent = w; $h('#hmWp').textContent = p; $h('#wxT').textContent = t; $h('#wxW').textContent = w; $h('#wxF').textContent = f; };
+  wxSet('—', 'Načítám počasí', 'podle polohy vozu', ''); $h('#wxSrc').textContent = 'podle polohy vozu · Open-Meteo'; $h('#wxNote').textContent = 'Počasí se obnovuje každých 30 minut, když je rádio online.'; $h('#wxDays').innerHTML = '';
+  let wxAt = 0;
+  const wxLoad = () => {
+    const G = globalThis.GPSFIX; if (!G || Date.now() - wxAt < 30 * 6e4) return; wxAt = Date.now();
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${G.lat.toFixed(2)}&longitude=${G.lon.toFixed(2)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6`)
+      .then(r => r.json()).then(j => {
+        const c = j.current, [k, w] = WN(c.weather_code), d = j.daily;
+        wxSet(Math.round(c.temperature_2m) + '°', w, 'podle polohy vozu', `pocitově ${Math.round(c.apparent_temperature)}° · vítr ${Math.round(c.wind_speed_10m)} km/h`);
+        $h('#hmWi').innerHTML = wxIcon(k); $h('#wxNowI').innerHTML = wxIcon(k);
+        $h('#wxDays').innerHTML = d.time.slice(1, 6).map((t, i) => `<div class="tile">${days[new Date(t).getDay()]}${wxIcon(WN(d.weather_code[i + 1])[0])}<b>${Math.round(d.temperature_2m_max[i + 1])}°</b><small>${Math.round(d.temperature_2m_min[i + 1])}°</small></div>`).join('');
+      }).catch(() => { wxAt = Date.now() - 25 * 6e4; if ($h('#hmTemp').textContent === '—') wxSet('—', 'Počasí není k dispozici', 'bez internetu', ''); });
+  };
+  setInterval(wxLoad, 5000);
+}
 function hupd() {
   const n = new Date();
   $h('#hmT').textContent = n.toLocaleTimeString('cs-CZ', SET.secs ? { hour: 'numeric', minute: '2-digit', second: '2-digit' } : { hour: 'numeric', minute: '2-digit' });
   { const d = n.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' }); $h('#hmD').textContent = d.charAt(0).toUpperCase() + d.slice(1); }
-  const v = C.speed || 0, lim = C.limit || 50, hh = hue(v, lim), col = `hsl(${hh.toFixed(0)},88%,56%)`;
+  const v = C.speed || 0, lim = C.limit || 0, hh = hue(v, lim), col = `hsl(${hh.toFixed(0)},88%,56%)`;
   $h('#icO').classList.toggle('on', !!C.obd); $h('#icC').classList.toggle('on', !!C.can);
-  $h('#hmCons').textContent = C.inst == null ? 'stojí' : C.inst.toFixed(1).replace('.', ',') + ' l/100 km';
+  $h('#hmCons').textContent = C.inst == null ? (v > 0 ? '—' : 'stojí') : C.inst.toFixed(1).replace('.', ',') + ' l/100 km';
   $h('#hmConsB').style.width = (C.inst == null ? 4 : Math.min(100, C.inst / 15 * 100)) + '%';
-  $h('#hmRange').textContent = C.range + ' km'; $h('#hmRangeB').style.width = Math.min(100, C.range / 900 * 100) + '%';
+  $h('#hmRange').textContent = C.range == null ? '—' : C.range + ' km'; $h('#hmRangeB').style.width = Math.min(100, (C.range || 0) / 900 * 100) + '%';
   $h('#hmSpd').textContent = Math.round(v); $h('#hmLim').textContent = lim; $h('#hmZone').textContent = ZN[C.zone] || 'OBEC';
-  $h('#hmSpd').style.color = v > lim * 1.03 ? col : '';
+  $h('#hmLim').style.display = $h('#hmZone').style.display = lim ? '' : 'none';
+  $h('#hmSpd').style.color = lim && v > lim * 1.03 ? col : '';
   if (openW2 === 'maps') { const pm = $h('#pipMap'), pw = pm.clientWidth || 668, ph = pm.clientHeight || 400; mapDraw(pm, $h('#pipCar'), C.lat, C.lon, C.hdg, pw / 2, ph * .6, pw, ph); }
 }
 
@@ -2139,7 +2184,8 @@ function seed() {
     .map(([d, o, it, k, n, t]) => ({ t: now - d * day, o, it, k, n, tx: t }));
   return B;
 }
-let B; try { B = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { B = seed(); }
+const fresh = () => globalThis.MeridianAndroid ? { odo: 0, trips: [], fuel: [], srv: [] } : seed(); // v autě bez ukázkových dat
+let B; try { B = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { B = fresh(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch {} };
 // --- Jízda = od nastartování do zhasnutí motoru ---
 let trip = null, last = performance.now();
@@ -2287,7 +2333,7 @@ function xlsx(first) {
 }
 // Náhled v Claude: soubor se ukládá přes schválené stahování
 let DL = null; if (globalThis.claude && typeof globalThis.claude.use === 'function') globalThis.claude.use('downloads').then(d => { DL = d; }, () => {});
-globalThis.BOOK = { trend: () => fuelTrend(), xlsx, get: () => B, next: () => nextSrv(), open: w => openB(w), trip: () => trip };
+globalThis.BOOK = { setOdo: v => { B.odo = v; save(); draw(); }, trend: () => fuelTrend(), xlsx, get: () => B, next: () => nextSrv(), open: w => openB(w), trip: () => trip };
 // --- Okna ---
 let ow = null;
 function openB(w) {
@@ -2320,7 +2366,15 @@ BP.addEventListener('submit', e => {
   save(); f.classList.remove('on'); draw(); const tw = f.dataset.f === 'fuel' && fuelTrend(); say(tw && tw.warn ? `Uloženo · spotřeba +${n0(tw.pct, 0)} % proti průměru` : 'Uloženo');
 });
 screen.addEventListener('pointerdown', e => { if (ow && cur.id === 'right' && !e.target.closest('.hw, .dock')) openB(null); }, true);
-engine(true); // ukázka: motor běží od spuštění sandboxu
+if (!globalThis.MeridianAndroid) engine(true); // ukázka: motor běží od spuštění sandboxu
+else { // v autě: nastartováno = otáčky nad 400 aspoň 3 s, zhasnuto = bez otáček 10 s
+  let on0 = 0, off0 = 0;
+  setInterval(() => {
+    if (!SET.tripAuto) return; const run = C.obd && C.rpm > 400, now = Date.now();
+    if (run) { off0 = 0; on0 = on0 || now; if (!trip && now - on0 >= 3000) engine(true); }
+    else { on0 = 0; off0 = off0 || now; if (trip && now - off0 >= 10000) engine(false); }
+  }, 1000);
+}
 setInterval(() => { if (trip || ow) draw(); }, 1000);
 }
 // ===== 3.1.0: Nastavení – 9 mini widgetů, po klepnutí průhledné okno =====
@@ -2349,6 +2403,7 @@ const WIN = {
     ['h', 'ZÁZNAM'], ['t', 'tripAuto', 'Zapisovat jízdy automaticky', 'Jízda začne nastartováním a skončí zhasnutím motoru'],
     ['s', 'tripMin', 'Nejkratší jízda k zápisu', [[.1, '0,1 km'], [.3, '0,3 km'], [.5, '0,5 km'], [1, '1 km']], 'Kratší popojetí (např. přeparkování) se nezapíše'],
     ['t', 'tripPurpose', 'Ptát se na účel jízdy', 'Soukromá / služební – hodí se pro firemní knihu jízd'],
+    ...(globalThis.MeridianAndroid ? [['h', 'TACHOMETR'], ['i', 'odoIn', 'Stav tachometru (km)', 'Opiš z přístrojového štítu – dál se přičítá podle ujetých km']] : []),
     ['h', 'DATA'], ['v', 'Dnes', () => jz(todayTrips())], ['v', 'Celkem v knize', () => jz(B().trips.length)],
     ['b', 'Export do Excelu', 'Uložit .xlsx', () => globalThis.BOOK.xlsx('trips')], ['b', 'Kniha jízd', 'Otevřít', () => openPg('right', 'trips')]]],
   fuel: ['Evidence tankování', 'Litry, cena a skutečná spotřeba', '#FFB020', [
@@ -2380,7 +2435,12 @@ const WIN = {
     ['t', 'obdAuto', 'Připojit automaticky po nastartování'],
     ['s', 'obdProto', 'Protokol', Object.entries(PRN), 'Peugeot 407 – automaticky (adaptér protokol pozná sám)'],
     ['s', 'obdInt', 'Obnovení dat', [[.5, '0,5 s'], [1, '1 s'], [2, '2 s']]],
-    ['h', 'STAV'], ['v', 'Spojení', () => C.obd ? 'připojeno (ukázka)' : 'nepřipojeno'], ['n', 'V sandboxu se k adaptéru nepřipojíš – data jsou ze simulace.']]],
+    ...(globalThis.MeridianAndroid ? [['h', 'STAV'], ['v', 'Spojení', () => (globalThis.OBDL || {}).st || 'nepřipojeno'],
+      ['v', 'Spárovaná zařízení', () => { try { return JSON.parse(globalThis.MeridianAndroid.obdDevices()).join(', ') || 'žádná'; } catch (e) { return '—'; } }],
+      ['b', 'Adaptér', 'Připojit', () => { globalThis.OBDGO(); say('Připojuji OBD adaptér…'); }],
+      ['b', 'Adaptér', 'Odpojit', () => { globalThis.MeridianAndroid.obdDisconnect(); say('OBD adaptér odpojen'); }],
+      ['n', 'Adaptér nejdřív spáruj v nastavení Bluetooth rádia (PIN z návodu). Změnu názvu nebo obnovení použiješ tlačítkem Připojit.']]
+      : [['h', 'STAV'], ['v', 'Spojení', () => C.obd ? 'připojeno (ukázka)' : 'nepřipojeno'], ['n', 'V sandboxu se k adaptéru nepřipojíš – data jsou ze simulace.']])]],
   fx: ['Nastavení vzhledu', 'Animace, efekty a hodiny', '#FFD66B', [
     ['h', 'PŘECHODY'], ['t', 'anim', 'Plynulé animace', 'Prolínání ploch a oken'], ['t', 'fx3d', 'Lehký 3D efekt oken', 'Okna se při otevření sklopí do prostoru'],
     ['h', 'SPUŠTĚNÍ'], ['t', 'intro', 'Úvodní animace (lev → PEUGEOT → MERIDIAN)'],
@@ -2407,7 +2467,7 @@ function summary() {
     srv: n ? `${n.it}<br>za ${nf(Math.max(0, n.at - B().odo))} km` : 'Bez plánu',
     look: `${BGN[SET.bg]} · okna ${WAN[SET.wa].toLowerCase()}`,
     diag: `Kontrola po startu ${ZV(SET.diagAuto)}`,
-    obd: `${SET.obdName || '—'} · ${C.obd ? 'připojeno' : 'nepřipojeno'}`,
+    obd: `${SET.obdName || '—'} · ${C.obd ? 'připojeno' : 'nepřipojeno'}`, // v aplikaci = skutečný stav
     fx: `Animace ${ZV(SET.anim)} · 3D ${ZV(SET.fx3d)}`,
     beh: `Start s rádiem · otevřít ${PGN[SET.startPage]}`,
     wdg: `${[SET.wx, SET.bars, SET.logo].filter(Boolean).length} prvky na Domů · panel ${SET.hqMs} s`
@@ -2449,15 +2509,22 @@ SP.addEventListener('click', e => {
   saveSet(); applySet();
 });
 SP.addEventListener('input', e => { const k = e.target.dataset.si; if (k) { SET[k] = e.target.value.slice(0, 120); saveSet(); } });
+SP.addEventListener('change', e => { if (e.target.dataset.si === 'odoIn') { const v = parseInt(String(e.target.value).replace(/\D/g, ''), 10); if (v > 0 && v < 2e6) { globalThis.BOOK.setOdo(v); say('Tachometr nastaven na ' + v.toLocaleString('cs-CZ') + ' km'); } } });
 screen.addEventListener('pointerdown', e => { if (cw && cur.id === 'settings' && !e.target.closest('.sw2, .mw')) openS(null); }, true);
 applySet(); summary(); setInterval(() => { if (cur.id === 'settings' && !cw) summary(); }, 2000);
 globalThis.SETUI = { open: openS };
 }
 hupd(); qs(); setInterval(hupd, 500);
 }
+// OBD adaptér v aplikaci: připojit podle Nastavení (automaticky = zkoušet znovu, dokud se auto nenastartuje)
+const obdGo = () => { if (NAT) try { NAT.obdConnect(SET.obdName || '', Math.round(SET.obdInt * 1000), !!SET.obdAuto); } catch (e) { /* starší aplikace */ } };
+globalThis.OBDGO = obdGo;
 // Zprávy z aplikace pro rádio: poloha, tlačítko Domů a Zpět
 globalThis.meridianNative = (type, data) => {
-  if (type === 'gps') { const [lat, lon, kmh, hdg] = String(data).split(',').map(Number); if (isFinite(lat) && isFinite(lon)) globalThis.GPSFIX = { lat, lon, kmh, hdg: isFinite(hdg) ? hdg : globalThis.CAR.hdg, t: Date.now() }; }
+  if (type === 'obd') { try { globalThis.OBDL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
+  else if (type === 'dtc') { try { globalThis.obdDtc(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
+  else if (type === 'perm') { if (SET.obdAuto) obdGo(); }
+  else if (type === 'gps') { const [lat, lon, kmh, hdg] = String(data).split(',').map(Number); if (isFinite(lat) && isFinite(lon)) globalThis.GPSFIX = { lat, lon, kmh, hdg: isFinite(hdg) ? hdg : globalThis.CAR.hdg, t: Date.now() }; }
   else if (type === 'home') { if (editing) setEdit(false); go(PAGES.find(p => p.id === 'home')); globalThis.HOME.close(); }
   else if (type === 'back') {
     if (editing) setEdit(false);
@@ -2466,6 +2533,7 @@ globalThis.meridianNative = (type, data) => {
   }
 };
 mark(); place();
+if (NAT && SET.obdAuto) setTimeout(obdGo, 1500);
 if (SET.intro) playIntro(); else finishIntro();
 // Offline režim jen pro složku meridian/
 // Offline režim: jen na GitHub Pages (sandbox i Meridian-407) a při lokálním testu; v aplikaci pro rádio jsou soubory přímo v APK

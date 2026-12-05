@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Počasí, mapa a kontrola aktualizací na GitHubu. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- OBD adaptér přes Bluetooth (4.2.0) -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Aktualizace z GitHubu: stažení nové verze a instalace přes starou. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

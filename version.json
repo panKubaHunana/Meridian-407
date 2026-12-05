@@ -1,9 +1,12 @@
 {
   "app": "Meridian",
-  "version": "3.2.2",
+  "version": "4.0.0",
   "date": "2026-12-05",
   "notes": [
-    "Diagnostika: offline databáze chybových kódů v češtině (939 kódů P0/P1) s vyhledáváním podle kódu i slova",
-    "Diagnostika: načtené kódy z auta se ukážou s českým popisem, klepnutím se otevře detail"
+    "Diagnostika: hlídání teploty chladiva a napětí baterie – výstražný pruh a zvukové varování",
+    "Diagnostika: offline databáze chybových kódů v češtině s vyhledáváním",
+    "Tankování: graf spotřeby a upozornění na nárůst spotřeby",
+    "Offline režim: aplikace funguje bez internetu i z GitHubu Meridian-407",
+    "Celkově: kontrola a vyčištění kódu před nasazením do auta"
   ]
 }

@@ -170,9 +170,6 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 .mt.warn .v,.mt.warn .l{color:#FF9B57}
 .mt .vis{position:absolute;right:14px;top:16px;width:44cqw;height:40cqh}
 .mt .vis svg{display:block;width:100%;height:100%;overflow:visible}
-.k-none .vis{display:none}
-.k-cell .vis{top:38px;width:34cqw;height:30cqh}
-.k-ring .vis,.k-arc .vis{top:12px;height:48cqh}
 @container (max-height:125px){.mt .l{display:none}.mt .v{bottom:14px}.k-cell .vis{top:36px}}
 @container (max-width:200px){.k-cell .vis,.k-spark .vis{display:none}}
 .cell{position:relative;width:100%;height:100%;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);padding:5px}
@@ -249,6 +246,16 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 @container (max-height:170px){.dt ul{display:none}}
 .dt li{cursor:pointer}.dt .dbb{position:absolute;right:12px;top:8px;width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;color:#A9D2FF;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(61,155,255,.5)}
 .dt .dbb svg{width:22px;height:22px;display:block;margin:auto;pointer-events:none}.dt .when{right:66px}
+/* 3.2.3: hlídání teploty chladiva a napětí – výstražný pruh */
+#alrt{position:absolute;left:24px;right:24px;top:18px;z-index:30;display:flex;align-items:center;gap:16px;padding:14px 16px 14px 20px;border-radius:24px;color:#fff;
+  background:linear-gradient(160deg,rgba(120,70,10,.92),rgba(40,24,6,.9));box-shadow:inset 0 0 0 1.5px rgba(255,176,32,.8),0 0 30px rgba(255,176,32,.35),0 20px 40px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transform:translateY(-130%);transition:opacity .4s,transform .55s cubic-bezier(.2,.85,.2,1);pointer-events:none}
+#alrt.on{opacity:1;transform:none;pointer-events:auto}
+#alrt.crit{background:linear-gradient(160deg,rgba(130,20,20,.94),rgba(45,8,8,.92));box-shadow:inset 0 0 0 1.5px rgba(255,80,80,.9),0 0 34px rgba(255,60,60,.45),0 20px 40px rgba(0,0,0,.45);animation:alp 1.2s ease-in-out infinite}
+@keyframes alp{50%{box-shadow:inset 0 0 0 1.5px rgba(255,80,80,.9),0 0 54px rgba(255,60,60,.7),0 20px 40px rgba(0,0,0,.45)}}
+#alrt .ai{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12)}#alrt .ai svg{width:30px;height:30px}
+#alrt div{flex:1;min-width:0}#alrt b{display:block;font-size:19px;font-weight:600}#alrt small{display:block;font-size:14px;color:#F3DCC0;margin-top:2px}
+#alrt button{height:56px;padding:0 18px;border:0;border-radius:18px;cursor:pointer;font:500 15px Inter,sans-serif;color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 /* 3.2.2: offline databáze chybových kódů */
 #dtcw{top:112px;height:772px;display:flex;flex-direction:column}
 #dtcw .sr2{display:flex;gap:10px;margin:18px 0 12px}
@@ -372,11 +379,6 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 /* ===== 1.5: Domů (pevné rozložení) ===== */
 .hm{position:absolute;inset:0;overflow:hidden;color:#EEF2F6;pointer-events:none}
 .hm .dock,.hm .hm-sw{pointer-events:auto}.hm .hw.on{pointer-events:auto}
-.hm-rc{position:absolute;right:0;top:0;width:128px;height:832px;opacity:0;transition:opacity .35s;background:repeating-linear-gradient(135deg,rgba(0,0,0,.35) 0 10px,rgba(0,0,0,.2) 10px 20px)}
-#screen.edit .hm-rc{opacity:1}
-.mpw{position:absolute;inset:0;pointer-events:none;perspective:760px;perspective-origin:62% 0%;
-  -webkit-mask:linear-gradient(180deg,transparent 4%,#000 24%,#000 62%,transparent 86%),radial-gradient(circle at 238px 420px,transparent 150px,#000 330px);-webkit-mask-composite:source-in;
-  mask:linear-gradient(180deg,transparent 4%,#000 24%,#000 62%,transparent 86%) intersect,radial-gradient(circle at 238px 420px,transparent 150px,#000 330px)}
 .mp{position:absolute;inset:0;overflow:hidden}
 .mp-f{position:absolute;inset:0;background-color:rgba(10,14,20,.25);
   background-image:linear-gradient(rgba(150,175,205,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(150,175,205,.16) 2px,transparent 2px),
@@ -387,40 +389,20 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 .car-m{position:absolute;left:900px;top:620px;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;transition:transform .5s linear}
 .car-m::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,190,255,.35),transparent)}
 .car-m svg{position:relative;width:44px;height:44px;filter:drop-shadow(0 0 8px rgba(80,200,255,.9))}
-.hm-card{position:absolute;border-radius:22px;color:#EEF2F6;
-  background:linear-gradient(160deg,rgba(46,56,68,.62),rgba(12,16,21,.70));-webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.38)}
-.hm-clk{left:24px;top:18px;width:568px;height:112px;padding:18px 28px}
-.hm-clk .t{font-size:58px;font-weight:200;line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.hm-clk .d{margin-top:6px;font-size:15px;color:#AEB8C2}
-.hm-wx{position:absolute;right:0;top:18px;bottom:18px;width:240px;padding-left:26px;border-left:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:16px}
-.hm-wx svg{width:52px;height:52px;flex:none;color:#E3EAF1}
-.hm-wx b{display:block;font-size:38px;font-weight:200;line-height:1}
-.hm-wx span{display:block;margin-top:6px;font-size:16px;color:#DCE3EA}
-.hm-wx small{display:block;margin-top:2px;font-size:13px;color:#8E99A6}
 .hm-sw{right:14px;top:84px;width:100px;height:720px;padding:16px 6px;display:flex;justify-content:space-around;--c:#4FB8F0;transition:background .4s,box-shadow .4s,opacity .4s,-webkit-backdrop-filter .4s,backdrop-filter .4s}
 .hm-sw:not(.act){background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);-webkit-backdrop-filter:none;backdrop-filter:none;opacity:.55}
 .hm-sw .rg{margin:0;flex-direction:column-reverse;gap:12px;height:100%;width:42px}
 .hm-sw .rg input{flex:1;width:28px;height:auto;writing-mode:vertical-lr;direction:rtl}
 .hm-sw .rg b{width:auto;text-align:center;font-size:12px;white-space:nowrap}
 .hm-sw .rg svg{width:22px;height:22px}
-.hm-time b{display:block;font-size:54px;font-weight:200;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
-.hm-time span{font-size:15px;color:#AEB8C5}
 /* Kruhové budíky (předloha: tenký svítící okraj, tmavý pás, čísla po obvodu) */
 .ring{position:absolute;pointer-events:none}
 .ring svg{display:block;overflow:visible}
-.ring .lb{fill:rgba(225,231,237,.6);font:200 30px Inter,sans-serif;text-anchor:middle;dominant-baseline:central}
 .ring .rim{transition:stroke .8s,filter .8s}
 .ring .arc{transition:stroke-dashoffset .5s cubic-bezier(.3,.7,.3,1),stroke .8s}
 .hm-st{position:absolute;right:6px;top:18px;gap:4px!important;display:flex;gap:10px}
 .hm-st span{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(225,231,237,.45);display:flex;align-items:center;justify-content:center;color:rgba(225,231,237,.75);font:600 10px Inter,sans-serif;letter-spacing:.02em}
 .hm-st span.on{border-color:#7CF3EC;color:#7CF3EC}
-.sp-read{position:absolute;left:28px;width:420px;top:372px;display:flex;justify-content:center;align-items:baseline;gap:6px;text-shadow:0 2px 18px rgba(0,0,0,.7)}
-.sp-read b{font-size:78px;font-weight:200;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-.sp-read small{font-size:17px;color:#C9D2DD}
-.sp-zone{position:absolute;left:28px;width:420px;top:462px;justify-content:center;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:.12em;color:rgba(200,208,216,.6)}
-.sp-zone i{width:30px;height:30px;border-radius:50%;border:3px solid #E5484D;background:#fff;color:#111;font:700 12px/24px Inter,sans-serif;font-style:normal;text-align:center;letter-spacing:0}
-.sp-src{font-size:12px;color:#7F8B97;letter-spacing:.06em;font-weight:500}
 .hm-bars{position:absolute;left:24px;right:24px;top:842px;display:grid;grid-template-columns:262px 1fr 1fr;gap:30px;align-items:end;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .hm-bars div{position:relative;font-size:13px;letter-spacing:.1em;color:#AEB8C5}
 .hm-bars b{float:right;font-size:15px;font-weight:500;color:#EEF2F6;letter-spacing:0}
@@ -435,51 +417,8 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 .dk svg{position:relative;z-index:1;width:36px;height:36px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
 .dk.on{transform:translateY(-6px)}
 .dk.on::before{opacity:1;box-shadow:0 0 22px var(--c),inset 0 0 14px color-mix(in srgb,var(--c) 50%,transparent)}
-/* 1.5 Domů: stav vozu – liniová kresba 407 SW s popisky (předloha: Tesla „General“) */
-.vs{position:absolute;inset:0;pointer-events:none}
-.vs::before{content:"";position:absolute;left:30px;top:250px;width:600px;height:520px;background:radial-gradient(closest-side,rgba(0,0,0,.42),transparent);pointer-events:none}
-.vs .car{position:absolute;left:235px;top:300px;width:190px;height:418px;overflow:visible}
-.vs .car .ln{fill:none;stroke:#EEF2F6;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.vs .car .ln.f{stroke-width:1.3;stroke:rgba(238,242,246,.55)}
-.vs .car .body{fill:url(#vsBody)}
-.vs .car .hl{fill:rgba(255,255,255,.06);stroke:#EEF2F6;stroke-width:1.6;transition:fill .6s,filter .6s}
-.vs .car .tl{fill:rgba(229,72,77,.08);stroke:#EEF2F6;stroke-width:1.6;transition:fill .6s,filter .6s}
-.vs.lon .car .hl{fill:#FFF3CF;filter:drop-shadow(0 0 6px #FFE7A0) drop-shadow(0 0 16px rgba(255,220,140,.8))}
-.vs.lon .car .tl{fill:#E5484D;filter:drop-shadow(0 0 6px #E5484D)}
-.vs .ds{transition:fill .6s,opacity .6s}
-.vs .co{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  background:rgba(12,16,21,.72);box-shadow:inset 0 0 0 2.5px #2ED3C9,0 0 14px rgba(46,211,201,.35);color:#7CF3EC;transition:box-shadow .5s,color .5s,transform .5s cubic-bezier(.2,.85,.2,1)}
-.vs .co svg{width:20px;height:20px}
-.vs .co.op{box-shadow:inset 0 0 0 2.5px #E5484D,0 0 18px rgba(229,72,77,.6);color:#FF8A8D;transform:scale(1.08)}
-.vs .co .i2{display:none}.vs .co.op .i1{display:none}.vs .co.op .i2{display:block}
-.vs .lb{position:absolute;font-size:13px;line-height:1.35;color:#EEF2F6;font-weight:500;text-shadow:0 2px 8px rgba(0,0,0,.7)}
-.vs .lb small{display:block;font-size:12px;font-weight:400;color:#9AA6B2;transition:color .5s}
-.vs .lb.op small{color:#FF8A8D}
-.vs .ld{position:absolute;height:1.5px;background:#2ED3C9;transition:background .5s;opacity:.8}
-.vs .ld.op{background:#E5484D}
-.vs .roof{position:absolute;left:287px;top:500px;width:86px;height:92px;border:1.5px solid rgba(46,211,201,.8);background:rgba(46,211,201,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-size:11px;font-weight:700;letter-spacing:.1em;color:#EEF2F6;text-align:center;transition:background .5s,border-color .5s}
-.vs .roof small{font-size:10px;font-weight:500;letter-spacing:.02em;color:#AEB8C2;padding:0 4px}
-.vs .roof.op{border-color:#E5484D;background:rgba(229,72,77,.22)}
-.vs .zb{position:absolute;left:34px;top:156px;width:150px;height:150px;border-radius:50%;border:2px solid rgba(238,242,246,.85);overflow:hidden;background:rgba(10,13,17,.55)}
-.vs .zb svg{width:100%;height:100%}
-.vs .zb .hz{fill:none;stroke:#EEF2F6;stroke-width:2.2;stroke-linecap:round;transition:stroke .6s,filter .6s}
-.vs.lon .zb .hz.g{stroke:#FFF3CF;filter:drop-shadow(0 0 5px #FFE7A0)}
-.vs .zl{position:absolute;left:176px;top:272px;width:86px;height:1.5px;background:rgba(238,242,246,.85);transform-origin:0 0;transform:rotate(36deg)}
-.vs .lt{position:absolute;left:236px;top:150px;width:390px}
-.vs .lt h3{font-size:18px;font-weight:600;color:#F3F6F8}.vs .lt h3 span{margin-left:8px;font-size:12px;font-weight:400;color:#8E99A6}
-.vs .seg{margin-top:12px;display:flex;padding:4px;border-radius:24px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-.vs .seg span{flex:1;height:36px;display:flex;align-items:center;justify-content:center;border-radius:18px;font-size:13px;font-style:italic;color:#AEB8C2;transition:background .5s,box-shadow .5s,color .5s}
-.vs .seg span.on{background:rgba(46,211,201,.22);box-shadow:inset 0 0 0 1.5px #2ED3C9;color:#F3F6F8;font-style:normal;font-weight:600}
-.vs .chips{margin-top:10px;display:flex;gap:10px}
-.vs .chips span{height:34px;padding:0 16px;display:flex;align-items:center;border-radius:17px;font-size:12.5px;color:#AEB8C2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:box-shadow .5s,color .5s,background .5s}
-.vs .chips span.on{color:#F3F6F8;background:rgba(46,211,201,.14);box-shadow:inset 0 0 0 1.5px #2ED3C9}
-.vs .chips span.wr{color:#F3F6F8;background:rgba(229,72,77,.16);box-shadow:inset 0 0 0 1.5px #E5484D}
-.vs .co,.vs .lb,.vs .ld,.vs .roof,.vs .zb,.vs .zl,.vs .lt{animation:vsIn .8s cubic-bezier(.2,.85,.2,1) both}
-.vs .car{animation:vsCar 1s cubic-bezier(.2,.85,.2,1) both}
 @keyframes vsIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1}}
-@keyframes vsCar{0%{opacity:0;transform:perspective(900px) rotateX(18deg) scale(.94)}100%{opacity:1;transform:none}}
-.vs .co{animation-name:vsCo}@keyframes vsCo{0%{opacity:0;transform:scale(.6)}100%{opacity:1}}
+@keyframes vsCar{0%{opacity:0;transform:perspective(900px) rotateX(18deg) scale(.94)}100%{opacity:1;transform:none}}@keyframes vsCo{0%{opacity:0;transform:scale(.6)}100%{opacity:1}}
 .hm-st span{width:36px!important;height:36px!important}
 .hm-spd{display:flex;align-items:baseline;gap:6px;color:#EEF2F6!important;letter-spacing:0!important}
 .hm-spd b{float:none!important;font-size:40px!important;font-weight:200!important;line-height:1;font-variant-numeric:tabular-nums}
@@ -650,7 +589,6 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 .bk-odo b{font-size:44px;font-weight:300;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .bk-odo b u{text-decoration:none;font-size:20px;color:#AEB8C5;margin-left:6px}
 .bk .dock{gap:34px}
-.bh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-right:86px}
 .bx{position:absolute;left:24px;right:24px;bottom:22px;display:flex;gap:12px}
 .bx button{flex:1;height:58px;border:0;border-radius:18px;cursor:pointer;font:500 16px Inter,sans-serif;color:#EEF2F6;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;gap:10px}
 .bx button svg{width:22px;height:22px}
@@ -781,6 +719,7 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 <div id="stage">
   <div id="holder">
     <div id="screen" aria-label="Obrazovka rádia 768 × 1024">
+      <div id="alrt" role="alert"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.5"/></svg></span><div><b class="alT">—</b><small class="alS">—</small></div><button type="button" class="alM">Ztlumit 10 min</button></div>
       <div id="wall"></div>
       <div id="world"></div>
       <div id="gridov"><div class="res" id="gres"></div><div id="ghost"></div></div>
@@ -810,7 +749,7 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 3.2.2</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.0.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -1047,7 +986,7 @@ const PAGES = [
 ];
 // Nastavení Meridianu (plocha Nastavení) – uložené v prohlížeči / v rádiu
 const SET_DEF = { bg: 'kov', wa: 'std', font: 'std', anim: true, fx3d: true, intro: true, secs: false, hqMs: 3, logo: true, wx: true, bars: true, hqKl: true,
-  tripAuto: true, tripMin: .3, tripPurpose: false, fuelAsk: true, fuelPrice: 'l', fuelWarn: 15, svcWarn: 1500, svcDate: true, diagAuto: true, diagWarn: true, dtcLang: 'cs',
+  tripAuto: true, tripMin: .3, tripPurpose: false, fuelAsk: true, fuelPrice: 'l', fuelWarn: 15, svcWarn: 1500, svcDate: true, diagAuto: true, diagWarn: true, watch: true, coolWarn: 105, alarmSnd: true, alarmVol: .6,
   obdName: 'Android-Vlink', obdAuto: true, obdProto: 'auto', obdInt: 1, start: true, startPage: 'home', bars0: true, winAuto: 0, homeAddr: '', workAddr: '', upd: true };
 const SET = globalThis.SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(localStorage.getItem('meridian.set.v1')) || {}; } catch { return {}; } })());
 const W = 768, H = 1024, CELL = 25; // rozestup buněk kříže v px
@@ -1101,14 +1040,14 @@ function mark() {
     const q = PAGES.find(x => x.id === s.dataset.id), dx = q.x - cur.x, dy = q.y - cur.y;
     s.classList.toggle('cur', !dx && !dy); s.style.setProperty('--ry', (-Math.sign(dx) * 16) + 'deg'); s.style.setProperty('--rx', (Math.sign(dy) * 12) + 'deg');
   }
-  if (cur.id !== 'home' && globalThis.HOME) HOME.close();
+  if (cur.id !== 'home' && globalThis.HOME) globalThis.HOME.close();
   where.textContent = cur.name;
 }
 function go(p) {
-  if (typeof dtcClose === 'function') dtcClose();
+  if (globalThis.dtcClose) globalThis.dtcClose();
   if (!p) return;
   if (openW) closeWidget();
-  cur = p; if (p.id !== 'home') globalThis.HOME && HOME.hq && HOME.hq(false); mark(); place(); gres.style.height = (cur.res || 0) * 32 + 'px'; if (!editing) showCross(false); else { sel = null; renderAll(); }
+  cur = p; if (p.id !== 'home' && globalThis.HOME) globalThis.HOME.hq(false); mark(); place(); gres.style.height = (cur.res || 0) * 32 + 'px'; if (!editing) showCross(false); else { sel = null; renderAll(); }
   document.getElementById('ename').textContent = cur.name;
 }
 
@@ -1350,7 +1289,7 @@ bUndo.addEventListener('click', () => { if (!undo.length) return; layout = JSON.
 {
 // --- Data vozu. V sandboxu simulace, v autě OBD adaptér (ELM327) a CAN box rádia. ---
 const D = globalThis.CAR = {}, HS = {}, HN = 60; // historie: 60 vzorků po 0,5 s = 30 s
-const SIMS = [['idle', 'stání'], ['drive', 'jízda'], ['fault', 'závada'], ['off', 'bez OBD']];
+const SIMS = [['idle', 'stání'], ['drive', 'jízda'], ['fault', 'závada'], ['hot', 'přehřátí'], ['off', 'bez OBD']];
 let sim = 1, simT0 = performance.now();
 function sample(back = 0) {
   const t = (performance.now() - simT0) / 1000 - back, m = SIMS[sim][0], drive = m === 'drive';
@@ -1368,7 +1307,7 @@ function sample(back = 0) {
     obd: m !== 'off', can: true, zone: drive ? ZT[zi][0] : 'town', limit: drive ? ZT[zi][1] : 50, lat, lon, hdg,
     rpm: drive ? Math.round(speed * 25.5 + n(60, 1.7)) : Math.round(820 + n(18, 1.3) + n(8, 3.1)),
     speed,
-    cool: drive ? Math.round(90 + n(1.5, .1)) : 88,
+    cool: m === 'hot' ? Math.round(Math.min(114, 98 + Math.max(0, t) * .6)) : drive ? Math.round(90 + n(1.5, .1)) : 88,
     intake: drive ? Math.round(27 + n(2, .05)) : 24,
     map: drive ? Math.round(68 + n(16, .6)) : Math.round(33 + n(1.5, 2)),
     load: drive ? Math.round(46 + n(14, .5)) : Math.round(19 + n(1.5, 1.6)),
@@ -1398,7 +1337,7 @@ const DOORS = { fl: 'přední levé dveře', fr: 'přední pravé dveře', rl: '
 
 // --- Stav systémů pro kontrolu: ok / warn / na (bez dat) ---
 function status(k) {
-  if (k === 'eng') return !D.obd ? 'na' : (D.cool > 105 || D.dtc.some(c => c[2] === 'eng')) ? 'warn' : 'ok';
+  if (k === 'eng') return !D.obd ? 'na' : (D.cool >= (globalThis.SET ? SET.coolWarn : 105) || D.dtc.some(c => c[2] === 'eng')) ? 'warn' : 'ok';
   if (k === 'chg') return !D.obd ? 'na' : (D.rpm > 500 ? D.volts < 13.3 : D.volts < 12.2) ? 'warn' : 'ok';
   if (k === 'door') return !D.can ? 'na' : Object.values(D.doors).some(Boolean) ? 'warn' : 'ok';
   if (k === 'warn') return !D.can ? 'na' : D.warnings.length ? 'warn' : 'ok';
@@ -1631,6 +1570,47 @@ function dtcUpd(el) {
   if (!clr.classList.contains('arm')) clr.textContent = 'Vymazat';
 }
 let armT = 0;
+// --- 3.2.3: hlídání teploty chladiva a napětí baterie (zvuk + výstražný pruh) ---
+// Hranice: chladivo od SET.coolWarn (výchozí 105 °C), kritické o 7 °C výš. Napětí za chodu motoru má být asi 13,5–14,8 V,
+// pod 13,0 V alternátor nedobíjí, nad 15,0 V přebíjí; s vypnutým motorem pod 12,0 V je baterie slabá.
+const AL = { since: {}, cur: null, muteTo: 0, lastSnd: 0 }, alrt = document.getElementById('alrt');
+let AC = null;
+const acUnlock = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch {} };
+document.addEventListener('pointerdown', acUnlock, { capture: true });
+function beep(crit) {
+  if (!SET.alarmSnd) return; acUnlock(); if (!AC) return;
+  const n = crit ? 3 : 2, t0 = AC.currentTime + .05;
+  for (let i = 0; i < n; i++) {
+    const o = AC.createOscillator(), g = AC.createGain(), t = t0 + i * (crit ? .22 : .34);
+    o.type = 'sine'; o.frequency.value = crit ? 1046 : 880;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35 * SET.alarmVol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + (crit ? .18 : .26));
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .3);
+  }
+}
+globalThis.alarmTest = () => beep(false);
+function alarmCheck() {
+  const now = Date.now(), run = D.rpm > 400, cw = SET.coolWarn, L = [];
+  if (SET.watch && D.obd) {
+    if (D.cool >= cw + 7) L.push(['cool', 2, 'Přehřátí motoru – zastav a vypni motor', `Chladivo ${D.cool} °C · zkontroluj hladinu chladiva a ventilátor`, 3]);
+    else if (D.cool >= cw) L.push(['cool', 1, 'Vysoká teplota chladiva', `Chladivo ${D.cool} °C · jeď klidněji, sleduj teplotu`, 5]);
+    if (run && D.volts < 13) L.push(['chg', 1, 'Alternátor nedobíjí', `Napětí ${fmt(D.volts)} V za chodu motoru (má být asi 13,5–14,8 V)`, 10]);
+    else if (run && D.volts > 15) L.push(['chg', 1, 'Přebíjení baterie', `Napětí ${fmt(D.volts)} V – vadný regulátor alternátoru?`, 10]);
+    else if (!run && D.volts < 12) L.push(['bat', 1, 'Slabá baterie', `Napětí ${fmt(D.volts)} V s vypnutým motorem`, 10]);
+  }
+  // podmínka musí trvat několik sekund (žádné planá poplachy)
+  for (const k of ['cool', 'chg', 'bat']) if (!L.some(x => x[0] === k)) delete AL.since[k]; else AL.since[k] = AL.since[k] || now;
+  const act = L.filter(x => now - AL.since[x[0]] >= x[4] * 1000).sort((a, b) => b[1] - a[1])[0] || null;
+  if (!act) { AL.cur = null; alrt.classList.remove('on', 'crit'); return; }
+  const crit = act[1] === 2, nw = !AL.cur || AL.cur[0] !== act[0] || AL.cur[1] !== act[1];
+  AL.cur = act; alrt.querySelector('.alT').textContent = act[2]; alrt.querySelector('.alS').textContent = act[3];
+  if (now < AL.muteTo && !crit) { alrt.classList.remove('on', 'crit'); return; } // ztlumeno (kritické přehřátí se ukáže vždy)
+  alrt.classList.toggle('crit', crit); alrt.classList.add('on');
+  if (nw || now - AL.lastSnd > (crit ? 15e3 : 60e3)) { AL.lastSnd = now; beep(crit); }
+}
+alrt.addEventListener('pointerdown', e => e.stopPropagation());
+alrt.querySelector('.alM').addEventListener('click', () => { AL.muteTo = Date.now() + 6e5; AL.lastSnd = Date.now(); if (!alrt.classList.contains('crit')) alrt.classList.remove('on'); say('Výstraha ztlumena na 10 minut'); });
+setInterval(alarmCheck, 1000);
+
 // --- 3.2.2: okno Databáze chybových kódů (přes plochu Diagnostika) ---
 let DW = null, dwF = 'all';
 function dtcOpen(code) {
@@ -1656,6 +1636,7 @@ function dtcOpen(code) {
   cross.classList.remove('on'); DW.classList.add('on');
 }
 globalThis.dtcOpen = dtcOpen;
+globalThis.dtcClose = () => dtcClose();
 function dtcClose() { if (DW) { DW.classList.remove('on'); DW.querySelector('input').blur(); } }
 function dwDraw(q) {
   q = String(q || '').trim(); const Q = q.toUpperCase(), ql = q.toLowerCase(), list = DW.querySelector('.dl');
@@ -1952,7 +1933,7 @@ for (const w of root.querySelectorAll('.whl')) {
   w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
 }
 draw();
-globalThis.KLIMA = { K, act: k => ACT[k](), draw: () => { draw(); globalThis.HOME && HOME.qs(); } };
+globalThis.KLIMA = { K, act: k => ACT[k](), draw: () => { draw(); if (globalThis.HOME) globalThis.HOME.qs(); } };
 }
 document.getElementById('bKlima').addEventListener('click', () => { if (!intro.classList.contains('out')) finishIntro(); if (editing) setEdit(false); go(PAGES.find(p => p.id === 'down')); });
 // ===== 1.5: Domů =====
@@ -1960,9 +1941,6 @@ document.getElementById('bKlima').addEventListener('click', () => { if (!intro.c
 const HP = world.querySelector('.page[data-id="home"]');
 const $h = s => HP.querySelector(s);
 const C = globalThis.CAR;
-// --- Tachometr a kruh s počasím ve stylu předlohy ---
-const A0 = 135, SW = 270, VMAX = 240;
-const ang = v => A0 + Math.max(0, Math.min(VMAX, v)) / VMAX * SW;
 // Barva podle rychlosti vůči limitu (zelená → žlutá → červená)
 function hue(v, lim) {
   const r = v / lim;
@@ -1996,7 +1974,6 @@ function mapDraw(box, car, lat, lon, hdg, ax, ay, w, h) {
   car.style.transform = `rotate(${hdg}deg)`;
 }
 
-const VDN = { bonnet: 'kapota', fl: 'přední levé', fr: 'přední pravé', rl: 'zadní levé', rr: 'zadní pravé', tail: 'kufr' };
 // --- Obnova ---
 const days = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'], WX = [[4, -1, 'sun'], [6, 1, 'part'], [2, -3, 'rain'], [1, -4, 'snow'], [5, 0, 'storm']];
 // Barevné ikony počasí: slunce žluté, mraky šedé, déšť modrý, sníh bílý, bouřka s fialovým bleskem, mlha šedá
@@ -2012,7 +1989,6 @@ function wxIcon(k) {
     storm: cloud(-4, '#8A96A6') + `<path d="M34 44l-7 10h6l-4 9 10-12h-6l4-7z" fill="${WXC.bolt}"/>` }[k] || cloud(2);
   return `<svg viewBox="0 0 64 64" fill="none">${g}</svg>`;
 }
-const CLOUD = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34h22a8 8 0 000-16 11 11 0 00-21-2 9 9 0 00-1 18z"/></svg>';
 $h('#wxDays').innerHTML = WX.map((d, i) => `<div class="tile">${days[(new Date().getDay() + i + 1) % 7]}${wxIcon(d[2])}<b>${d[0]}°</b><small>${d[1]}°</small></div>`).join('');
 $h('#hmWi').innerHTML = wxIcon('part'); $h('#wxNowI').innerHTML = wxIcon('part');
 function hupd() {
@@ -2038,7 +2014,7 @@ function openH(w) {
   if (openW2) hqShow(false);
   if (openW2) { cross.classList.remove('on'); hupd(); qs(); }
 }
-let vol = 14, playing = true;
+let playing = true;
 HP.addEventListener('click', e => {
   const b = e.target.closest('[data-h]'); if (!b) return;
   const a = b.dataset.h;
@@ -2065,7 +2041,7 @@ function qs() {
 const RNG = { vol: [0, 30], bri: [10, 100] }, val = { vol: 14, bri: 80 }, HQ = $h('.hq');
 function setV(k, v) {
   const [a, b] = RNG[k]; v = Math.round(Math.max(a, Math.min(b, v))); val[k] = v;
-  if (k === 'vol') vol = v; else screen.style.filter = v >= 100 ? '' : `brightness(${(.45 + v / 100 * .55).toFixed(2)})`;
+  if (k !== 'vol') screen.style.filter = v >= 100 ? '' : `brightness(${(.45 + v / 100 * .55).toFixed(2)})`;
   for (const r of HP.querySelectorAll(`[data-${k}]`)) { r.value = v; r.nextElementSibling.textContent = k === 'vol' ? v : v + ' %'; }
   const t = HQ.querySelector(`[data-q="${k}"]`), pc = ((v - a) / (b - a) * 100) + '%';
   t.querySelector('i').style.width = pc; t.querySelector('u').style.left = pc; t.setAttribute('aria-valuenow', v);
@@ -2384,6 +2360,10 @@ const WIN = {
   diag: ['Diagnostika vozidla', 'Kontrola vozu a chybové kódy', '#3DDC84', [
     ['h', 'KONTROLA'], ['t', 'diagAuto', 'Kontrola po nastartování', 'Projde motor, dobíjení, dveře a výstrahy'],
     ['t', 'diagWarn', 'Upozornit na výstrahy a chybové kódy', 'Při jízdě jen nenápadné upozornění'],
+    ['h', 'HLÍDÁNÍ MOTORU A BATERIE'], ['t', 'watch', 'Hlídat teplotu chladiva a napětí', 'Výstražný pruh nahoře na každé ploše'],
+    ['s', 'coolWarn', 'Upozornit od teploty', [[100, '100 °C'], [105, '105 °C'], [110, '110 °C']], 'O 7 °C výš je to kritické přehřátí (červeně, častější zvuk)'],
+    ['t', 'alarmSnd', 'Zvukové varování'], ['s', 'alarmVol', 'Hlasitost varování', [[.3, 'Tiché'], [.6, 'Střední'], [1, 'Hlasité']]],
+    ['b', 'Zvuk varování', 'Vyzkoušet', () => globalThis.alarmTest()],
     ['h', 'DATABÁZE KÓDŮ'], ['v', 'Kódů v databázi', () => (typeof DTC_DB !== 'undefined' ? Object.keys(DTC_DB).length : 0) + ' · offline · česky'], ['b', 'Vyhledat kód', 'Otevřít', () => { openPg('left'); setTimeout(() => globalThis.dtcOpen && globalThis.dtcOpen(''), 650); }],
     ['b', 'Diagnostika', 'Otevřít', () => openPg('left')]]],
   obd: ['Nastavení OBD', 'Adaptér Vgate iCar Pro (Bluetooth)', '#4FD8E0', [
@@ -2469,7 +2449,8 @@ hupd(); qs(); setInterval(hupd, 500);
 mark(); place();
 if (SET.intro) playIntro(); else finishIntro();
 // Offline režim jen pro složku meridian/
-if ('serviceWorker' in navigator && location.protocol === 'https:' && location.pathname.includes('/meridian/')) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+// Offline režim: jen na GitHub Pages (sandbox i Meridian-407) a při lokálním testu; v aplikaci pro rádio jsou soubory přímo v APK
+if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
 }
 </script>
 </body>

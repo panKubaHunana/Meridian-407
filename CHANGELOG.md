@@ -2,6 +2,10 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.3.3 – 5. 12. 2026 (mapa i na mobilu)
+- Mapa: i v prohlížeči a na mobilu z Mapy.com (CARTO bez klíče už nefunguje)
+- Nastavení › Chování aplikace: Mapový podklad ukazuje Mapy.com
+
 ## 4.3.2 – 5. 12. 2026 (oprava mapy)
 - Oprava: pád stránky v Safari na iPhonu po otevření okna Mapy.com
 - Mapa: o dvě třetiny méně dlaždic, při posunu se znovu používají

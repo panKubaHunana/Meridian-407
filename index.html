@@ -756,7 +756,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.3.2</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.3.3</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -1991,9 +1991,11 @@ function hue(v, lim) {
 }
 const ZN = { town: 'OBEC', rural: 'MIMO OBEC', motorway: 'DÁLNICE' };
 
-// --- Mapa: s klíčem dlaždice Mapy.com, bez klíče CARTO tmavá; bez signálu náhradní mřížka ---
-// Klíč Mapy.com se vkládá do aplikace při sestavení (android/app/build.gradle.kts, případně tajný údaj MAPY_API_KEY).
-const MAPY = (() => { try { return (NAT && NAT.mapyKey && NAT.mapyKey()) || ''; } catch (e) { return ''; } })();
+// --- Mapa: dlaždice Mapy.com (klíč výše), bez klíče CARTO; bez signálu náhradní mřížka ---
+// Klíč Mapy.com (Jakub, 5. 12. 2026): v aplikaci ho dodá Android (build.gradle.kts / tajný údaj MAPY_API_KEY),
+// v prohlížeči se použije tento. CARTO od prosince 2026 bez vlastního klíče vrací jen dlaždice „API KEY REQUIRED“.
+const MAPY_WEB = 'EJoKiz3eu_fugtm6Axw7BadX6SBl2EvIEFhiy5cWwDQ';
+const MAPY = (() => { try { return (NAT && NAT.mapyKey && NAT.mapyKey()) || MAPY_WEB; } catch (e) { return MAPY_WEB; } })();
 const Z = 15, TS = 256;
 function world2px(lat, lon) {
   const n = TS * Math.pow(2, Z), r = lat * Math.PI / 180;
@@ -2478,7 +2480,7 @@ const WIN = {
     ['t', 'bars0', 'Skrýt lišty rádia', 'Na Androidu 14 ověříme v rádiu'],
     ['s', 'winAuto', 'Zavřít okna samy po', [[0, 'Nikdy'], [10, '10 s'], [30, '30 s']]],
     ['h', 'NAVIGACE'], ['i', 'homeAddr', 'Domů', 'Adresa pro rychlou navigaci'], ['i', 'workAddr', 'Práce'],
-    ['v', 'Mapový podklad', () => MAPY ? 'Mapy.com (klíč vložen)' : NAT ? 'CARTO – klíč Mapy.com chybí' : 'CARTO (náhled)'],
+    ['v', 'Mapový podklad', () => MAPY ? 'Mapy.com (klíč vložen)' : 'bez klíče Mapy.com'],
     ['h', 'AKTUALIZACE'], ['t', 'upd', 'Nabízet nové verze se změnami'], ['v', 'Verze', () => VER]]],
   wdg: ['Widgety', 'Co je vidět na Domů', '#8C9BFF', [
     ['h', 'DOMŮ'], ['t', 'wx', 'Počasí vedle hodin'], ['t', 'bars', 'Pás rychlost · spotřeba · dojezd'], ['t', 'logo', 'Logo Peugeot v pozadí'],

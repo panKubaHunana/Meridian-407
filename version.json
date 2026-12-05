@@ -1,10 +1,9 @@
 {
   "app": "Meridian",
-  "version": "4.3.2",
+  "version": "4.3.3",
   "date": "2026-12-05",
   "notes": [
-    "Oprava: pád stránky v Safari na iPhonu po otevření okna Mapy.com",
-    "Mapa: o dvě třetiny méně dlaždic, při posunu se znovu používají",
-    "Mapa: barevný filtr na celé mapě místo na každé dlaždici (méně paměti)"
+    "Mapa: i v prohlížeči a na mobilu z Mapy.com (CARTO bez klíče už nefunguje)",
+    "Nastavení › Chování aplikace: Mapový podklad ukazuje Mapy.com"
   ]
 }

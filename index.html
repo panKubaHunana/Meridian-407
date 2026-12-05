@@ -389,9 +389,9 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 /* Filtr jen na celé vrstvě dlaždic (ne na každé dlaždici zvlášť) – šetří paměť, hlavně v Safari na iPhonu */
 .mp-t{position:absolute;left:0;top:0;transition:transform .5s linear;filter:saturate(.6) brightness(1.15)}
 .mp-t img{position:absolute;width:256px;height:256px}
-/* Mapy.com nemá tmavý podklad: základní mapu převrátíme do tmavé (jako v Dashi) */
-.mp.my .mp-t{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.5)}
-.mp-a{position:absolute;right:10px;bottom:8px;display:none;align-items:center;gap:8px;font-size:11px;color:#AEB8C5;pointer-events:none}
+/* Mapy.com v původních barvách (Jakub 5. 12. 2026: převrácená tmavá nevypadala jako Mapy.com) */
+.mp.my .mp-t{filter:none}
+.mp-a{position:absolute;right:10px;bottom:8px;display:none;align-items:center;gap:8px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.82);font-size:11px;color:#333;pointer-events:none}
 .mp-a img{height:18px}.mp.my .mp-a{display:flex}
 .car-m{position:absolute;left:900px;top:620px;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;transition:transform .5s linear}
 .car-m::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,190,255,.35),transparent)}
@@ -660,6 +660,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .nv.on .nv-w .ld{opacity:0}
 .nv-w .ld::before{content:"";width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(61,155,255,.25);border-top-color:#3D9BFF;animation:nvsp .8s linear infinite}
 @keyframes nvsp{to{transform:rotate(360deg)}}
+.nv-w .mp.my~.nt{display:none}
 .nv-w .nt{position:absolute;left:16px;right:16px;bottom:14px;font-size:12.5px;color:#9AA5B2;text-align:center;text-shadow:0 1px 6px #000}
 .nv-pw{position:absolute;left:50%;top:868px;width:104px;height:104px;margin-left:-52px;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;
   color:#FF8A80;background:radial-gradient(circle at 50% 40%,rgba(255,75,75,.16),rgba(255,75,75,.03));
@@ -756,7 +757,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.3.3</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.3.4</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>

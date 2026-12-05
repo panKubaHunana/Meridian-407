@@ -2,6 +2,11 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.3.4 – 5. 12. 2026 (původní vzhled Mapy.com)
+- Mapa: Mapy.com v původních barvách (bez převrácení do tmavé)
+- Mapa: logo a © Mapy.com na světlém štítku, čitelné na mapě
+- Navigace: pryč popisek o sandboxu, když je mapa Mapy.com
+
 ## 4.3.3 – 5. 12. 2026 (mapa i na mobilu)
 - Mapa: i v prohlížeči a na mobilu z Mapy.com (CARTO bez klíče už nefunguje)
 - Nastavení › Chování aplikace: Mapový podklad ukazuje Mapy.com

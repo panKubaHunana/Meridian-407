@@ -1,9 +1,10 @@
 {
   "app": "Meridian",
-  "version": "4.3.3",
+  "version": "4.3.4",
   "date": "2026-12-05",
   "notes": [
-    "Mapa: i v prohlížeči a na mobilu z Mapy.com (CARTO bez klíče už nefunguje)",
-    "Nastavení › Chování aplikace: Mapový podklad ukazuje Mapy.com"
+    "Mapa: Mapy.com v původních barvách (bez převrácení do tmavé)",
+    "Mapa: logo a © Mapy.com na světlém štítku, čitelné na mapě",
+    "Navigace: pryč popisek o sandboxu, když je mapa Mapy.com"
   ]
 }

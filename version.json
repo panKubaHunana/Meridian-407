@@ -1,0 +1,10 @@
+{
+  "app": "Meridian",
+  "version": "2.0",
+  "date": "2026-12-05",
+  "notes": [
+    "Klimatizace: vypnuté ovládání svítí modře, zapnuté zeleně",
+    "Klimatizace: ventilátor a proudění vzduchu v modré barvě",
+    "Diagnostika: stejné barvy ovládání – vypnuto modře, zapnuto zeleně"
+  ]
+}

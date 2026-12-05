@@ -2,6 +2,14 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.1.0 – 5. 12. 2026 (aplikace pro rádio)
+- Aplikace: Meridian jako samostatná aplikace pro rádio (celá obrazovka, funguje bez internetu)
+- Domů: hlasitost a jas ovládají přímo rádio
+- Spodní lišta: telefon, mapy a YouTube Music otevírají aplikace v rádiu
+- Poloha: skutečná GPS z rádia místo ukázkové
+- Aktualizace: při startu nabídka nové verze s přehledem změn
+- Data z auta (OBD, CAN box) zatím ukázková – přijdou ve 4.2.0 a 4.3.0
+
 ## 4.0.0 – 5. 12. 2026 (ostrá verze, připravená pro aplikaci do rádia)
 - Diagnostika: hlídání teploty chladiva a napětí baterie – výstražný pruh na každé ploše a zvukové varování
 - Nastavení: hranice teploty, zvuk a hlasitost varování

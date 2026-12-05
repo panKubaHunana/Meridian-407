@@ -1,0 +1,74 @@
+package cz.kuba.meridian
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.media.AudioManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import org.json.JSONObject
+
+/**
+ * Most mezi Meridianem (JavaScript, objekt window.MeridianAndroid) a rádiem.
+ * Metody s @JavascriptInterface volá Meridian; [push] posílá události opačným směrem
+ * do funkce window.meridianNative(typ, data).
+ */
+class Bridge(private val activity: Activity, private val web: WebView) {
+    private val audio = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    @JavascriptInterface
+    fun info(): String = JSONObject()
+        .put("version", Updater.currentVersion(activity))
+        .put("volume", volume())
+        .put("volumeMax", audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
+        .toString()
+
+    /** Hlasitost rádia (hudba / navigace), 0 až volumeMax. */
+    @JavascriptInterface
+    fun volume(): Int = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+
+    @JavascriptInterface
+    fun setVolume(v: Int) {
+        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, v.coerceIn(0, max), 0)
+    }
+
+    /** Jas obrazovky Meridianu v procentech (10–100). Platí, dokud je Meridian vpředu. */
+    @JavascriptInterface
+    fun setBrightness(pct: Int) {
+        activity.runOnUiThread {
+            val lp = activity.window.attributes
+            lp.screenBrightness = pct.coerceIn(10, 100) / 100f
+            activity.window.attributes = lp
+        }
+    }
+
+    /** Spustí aplikaci rádia: maps (Mapy.com), music (YouTube Music), waze, phone (vytáčení). */
+    @JavascriptInterface
+    fun open(kind: String): Boolean {
+        val pm = activity.packageManager
+        val intent = when (kind) {
+            "maps" -> pm.getLaunchIntentForPackage("cz.seznam.mapy")
+            "music" -> pm.getLaunchIntentForPackage("com.google.android.apps.youtube.music")
+            "waze" -> pm.getLaunchIntentForPackage("com.waze")
+            "phone" -> Intent(Intent.ACTION_DIAL)
+            else -> null
+        } ?: return false
+        return try {
+            activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** Ruční kontrola aktualizace (Nastavení → Chování aplikace). */
+    @JavascriptInterface
+    fun checkUpdate() = Updater.check(activity, manual = true)
+
+    /** Událost do Meridianu, např. push("gps", "50.2,15.8,42,180"). */
+    fun push(type: String, data: String) {
+        val js = "window.meridianNative && window.meridianNative(${JSONObject.quote(type)}, ${JSONObject.quote(data)})"
+        web.post { web.evaluateJavascript(js, null) }
+    }
+}

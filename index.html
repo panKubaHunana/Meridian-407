@@ -61,6 +61,8 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 /* Pruh sandboxu */
 #bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-size:14px;color:#9AA5AF}
 #bar b{color:#E9EEF2;font-weight:600}
+body.native #bar{display:none}
+body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-start}
 #bar button{height:40px;padding:0 16px;border-radius:12px;border:1px solid #2A3138;background:#12161A;color:#E9EEF2;font:inherit;cursor:pointer}
 #bar button:hover{background:#1A2026}
 #bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -749,7 +751,7 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.0.0</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.1.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -975,6 +977,8 @@ html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-appl
 <script src="dtc-cs.js"></script>
 <script>
 {
+const NAT = globalThis.MeridianAndroid || null; // aplikace pro rádio (Android WebView)
+if (NAT) document.body.classList.add('native');
 // Plochy v kříži: [x, y] v mřížce. Domů uprostřed, Nastavení úplně dole pod spodní plochou.
 const PAGES = [
   { id: 'home',     name: 'Domů',      x: 0,  y: 0, fixed: true, tpl: 'tplHome' },
@@ -1122,7 +1126,7 @@ document.getElementById('replay').addEventListener('click', playIntro);
 // Zmenšení obrazovky do okna
 const fit = () => {
   const bar = document.getElementById('bar').offsetHeight + 36;
-  scale = Math.min((innerWidth - 24) / W, (innerHeight - bar) / H, 1.5);
+  scale = NAT ? Math.min(innerWidth / W, innerHeight / H) : Math.min((innerWidth - 24) / W, (innerHeight - bar) / H, 1.5);
   screen.style.transform = `scale(${scale})`;
   holder.style.width = W * scale + 'px'; holder.style.height = H * scale + 'px';
 };
@@ -1322,6 +1326,8 @@ function sample(back = 0) {
     warnings: m === 'fault' ? ['Porucha dobíjení – nízké napětí'] : [],
     dtc: m === 'fault' ? [['P0562', 'Nízké napětí palubní sítě', 'chg'], ['P0401', 'Nedostatečný průtok EGR', 'eng']] : []
   });
+  const G = globalThis.GPSFIX; // skutečná poloha z rádia (jen v aplikaci), platí 5 s
+  if (G && Date.now() - G.t < 5000) Object.assign(D, { lat: G.lat, lon: G.lon, hdg: G.hdg });
   for (const k of ['rpm', 'speed', 'cool', 'intake', 'map', 'load', 'thr', 'volts', 'inst']) {
     const h = (HS[k] = HS[k] || []); h.push(D.obd || k === 'inst' ? D[k] : null); if (h.length > HN) h.shift();
   }
@@ -2015,10 +2021,12 @@ function openH(w) {
   if (openW2) { cross.classList.remove('on'); hupd(); qs(); }
 }
 let playing = true;
+const APPS = { maps: 'maps', yt: 'music', phone: 'phone' }; // v rádiu otevře přímo aplikaci
 HP.addEventListener('click', e => {
   const b = e.target.closest('[data-h]'); if (!b) return;
   const a = b.dataset.h;
-  if (a === 'open') openH(b.dataset.w);
+  if (a === 'open' && NAT && APPS[b.dataset.w]) { openH(null); try { NAT.open(APPS[b.dataset.w]); } catch (e) { say('Aplikaci se nepodařilo otevřít'); } }
+  else if (a === 'open') openH(b.dataset.w);
   else if (a === 'close') openH(null);
   else if (a === 'call') say('Sandbox: v autě by se vytočil kontakt ' + b.dataset.n);
   else if (a === 'toast') say(b.dataset.t);
@@ -2041,7 +2049,8 @@ function qs() {
 const RNG = { vol: [0, 30], bri: [10, 100] }, val = { vol: 14, bri: 80 }, HQ = $h('.hq');
 function setV(k, v) {
   const [a, b] = RNG[k]; v = Math.round(Math.max(a, Math.min(b, v))); val[k] = v;
-  if (k !== 'vol') screen.style.filter = v >= 100 ? '' : `brightness(${(.45 + v / 100 * .55).toFixed(2)})`;
+  if (NAT) { try { if (k === 'vol') NAT.setVolume(v); else NAT.setBrightness(v); } catch (e) { /* rádio nepřijalo */ } }
+  else if (k !== 'vol') screen.style.filter = v >= 100 ? '' : `brightness(${(.45 + v / 100 * .55).toFixed(2)})`;
   for (const r of HP.querySelectorAll(`[data-${k}]`)) { r.value = v; r.nextElementSibling.textContent = k === 'vol' ? v : v + ' %'; }
   const t = HQ.querySelector(`[data-q="${k}"]`), pc = ((v - a) / (b - a) * 100) + '%';
   t.querySelector('i').style.width = pc; t.querySelector('u').style.left = pc; t.setAttribute('aria-valuenow', v);
@@ -2087,10 +2096,10 @@ screen.addEventListener('click', e => {
   if (e.target.closest('.hq, .dock, .hw, .hm-top, .hm-bars, #cross, #editbar, #sheet, #toast')) return;
   hqShow(!HQ.classList.contains('on'));
 });
-setV('vol', 14); setV('bri', 80);
+{ let v0 = 14; if (NAT) { try { const i = JSON.parse(NAT.info()); RNG.vol[1] = i.volumeMax || 30; v0 = i.volume; for (const r of HP.querySelectorAll('[data-vol]')) r.max = RNG.vol[1]; } catch (e) { /* výchozí */ } } setV('vol', v0); setV('bri', 80); }
 // Klepnutí mimo okno ho zavře
 screen.addEventListener('pointerdown', e => { if (openW2 && cur.id === 'home' && !e.target.closest('.hw, .dock')) openH(null); }, true);
-globalThis.HOME = { close: () => openH(null), qs, hq: on => hqShow(on) };
+globalThis.HOME = { close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2 };
 // ===== 2.1: Navigace (plocha nahoře) – vypínač dole, po zapnutí okno přes volnou plochu s Mapy.com =====
 {
 const NP = world.querySelector('.page[data-id="up"] .nv');
@@ -2446,6 +2455,16 @@ globalThis.SETUI = { open: openS };
 }
 hupd(); qs(); setInterval(hupd, 500);
 }
+// Zprávy z aplikace pro rádio: poloha, tlačítko Domů a Zpět
+globalThis.meridianNative = (type, data) => {
+  if (type === 'gps') { const [lat, lon, kmh, hdg] = String(data).split(',').map(Number); if (isFinite(lat) && isFinite(lon)) globalThis.GPSFIX = { lat, lon, kmh, hdg: isFinite(hdg) ? hdg : globalThis.CAR.hdg, t: Date.now() }; }
+  else if (type === 'home') { if (editing) setEdit(false); go(PAGES.find(p => p.id === 'home')); globalThis.HOME.close(); }
+  else if (type === 'back') {
+    if (editing) setEdit(false);
+    else if (globalThis.HOME.open()) globalThis.HOME.close();
+    else if (cur.id !== 'home') go(PAGES.find(p => p.id === 'home'));
+  }
+};
 mark(); place();
 if (SET.intro) playIntro(); else finishIntro();
 // Offline režim jen pro složku meridian/

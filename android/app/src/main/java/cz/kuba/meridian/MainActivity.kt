@@ -1,0 +1,124 @@
+package cz.kuba.meridian
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.os.Bundle
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewClientCompat
+
+/**
+ * Meridian 407 – domovská obrazovka rádia.
+ * Celý vzhled je webová aplikace Meridian uložená uvnitř APK (assets/web). Okno ji zobrazí
+ * přes celou obrazovku a most [Bridge] jí zpřístupní rádio: hlasitost, jas, GPS, spouštění aplikací.
+ */
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private lateinit var bridge: Bridge
+    private lateinit var gps: Gps
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Soubory z APK se načítají přes https://appassets.androidplatform.net – stálá adresa,
+        // takže uložená data (kniha jízd, nastavení) zůstávají i po aktualizaci.
+        val loader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+        web = WebView(this).apply {
+            setBackgroundColor(Color.BLACK)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false // zvuk výstrahy i bez klepnutí
+            settings.textZoom = 100 // písmo podle Meridianu, ne podle nastavení systému
+            settings.useWideViewPort = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClientCompat() {
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                    loader.shouldInterceptRequest(request.url)
+
+                // Odkazy mimo Meridian se neotevírají uvnitř (např. mapy), jen soubory z APK.
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                    request.url.host != "appassets.androidplatform.net"
+            }
+        }
+        bridge = Bridge(this, web)
+        web.addJavascriptInterface(bridge, "MeridianAndroid")
+        gps = Gps(this) { lat, lon, speedKmh, heading -> bridge.push("gps", "$lat,$lon,$speedKmh,$heading") }
+        setContentView(web)
+        hideBars()
+        web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
+        Updater.onStart(this)
+    }
+
+    /** Celá obrazovka 768 × 1024: lišty rádia se schovají, tahem od okraje se na chvíli ukážou. */
+    private fun hideBars() {
+        window.setDecorFitsSystemWindows(false)
+        window.insetsController?.let {
+            it.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+            it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideBars()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) gps.start()
+        else requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQ_GPS)
+        Updater.resumeAfterPermission(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        gps.stop()
+        web.onPause()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_GPS && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) gps.start()
+    }
+
+    /** Tlačítko Domů, když už je Meridian vpředu: zpět na plochu Domů. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) bridge.push("home", "")
+    }
+
+    /** Zpět: zavře otevřené okno v Meridianu (spouštěč nemá kam „odejít“). */
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        bridge.push("back", "")
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val REQ_GPS = 1
+    }
+}

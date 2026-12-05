@@ -1,9 +1,9 @@
 {
   "app": "Meridian",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "date": "2026-12-05",
   "notes": [
-    "Nastavení: nová plocha s 9 mini widgety – kniha jízd, tankování, servis, vzhled, diagnostika, OBD, chování a widgety",
-    "Nastavení: po klepnutí se otevře průhledné okno s volbami, změny platí hned"
+    "Tankování: graf spotřeby v čase (plná na plnou) s čárou průměru",
+    "Tankování: upozornění, když spotřeba stoupne nad průměr (10/15/20 %, volba v Nastavení)"
   ]
 }

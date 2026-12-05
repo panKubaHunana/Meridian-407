@@ -388,6 +388,10 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
   background-size:384px 320px,448px 384px,96px 80px,112px 96px;transition:background-position .5s linear}
 .mp-t{position:absolute;left:0;top:0;transition:transform .5s linear}
 .mp-t img{position:absolute;width:256px;height:256px;filter:saturate(.6) brightness(1.15)}
+/* Mapy.com nemá tmavý podklad: základní mapu převrátíme do tmavé (jako v Dashi) */
+.mp.my .mp-t img{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.5)}
+.mp-a{position:absolute;right:10px;bottom:8px;display:none;align-items:center;gap:8px;font-size:11px;color:#AEB8C5;pointer-events:none}
+.mp-a img{height:18px}.mp.my .mp-a{display:flex}
 .car-m{position:absolute;left:900px;top:620px;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;transition:transform .5s linear}
 .car-m::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,190,255,.35),transparent)}
 .car-m svg{position:relative;width:44px;height:44px;filter:drop-shadow(0 0 8px rgba(80,200,255,.9))}
@@ -751,7 +755,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.3.0</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.3.1</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -801,7 +805,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
   <section class="hw" data-w="maps" style="--c:#4FA3FF">
     <button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
     <h2>Mapy.com</h2><p class="sub">Okno obraz v obraze</p>
-    <div class="pip"><div class="mp" id="pipMap"><div class="mp-f"></div><div class="mp-t"></div></div>
+    <div class="pip"><div class="mp" id="pipMap"><div class="mp-f"></div><div class="mp-t"></div><div class="mp-a"><img src="https://api.mapy.com/img/api/logo.svg" alt="Mapy.com" onerror="this.replaceWith(this.alt)"><span>© Seznam.cz a.s. a další</span></div></div>
       <div class="car-m" id="pipCar"><svg viewBox="0 0 44 44"><path d="M22 4l14 34-14-8-14 8z" fill="#4FC3FF" stroke="#E8F7FF" stroke-width="2" stroke-linejoin="round"/></svg></div><span class="lbl">Mapy.com</span></div>
     <div class="pb"><button class="tile" type="button" data-h="toast" data-t="V autě: otevře Mapy.com na celou obrazovku">Celá obrazovka</button><button class="tile" type="button" data-h="close">Zavřít okno</button></div>
     <p class="note">V sandboxu jen náhled mapy. Zda jde Mapy.com spustit v okně nad plochou, ověříme v rádiu.</p>
@@ -924,7 +928,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
   <header class="ph"><div><h1>NAVIGACE</h1><p class="sub">Mapy.com · <span class="nv-s">vypnuto</span></p></div></header>
   <div class="nv-em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
     <b>Navigace je vypnutá</b><span>Zapni ji tlačítkem dole</span></div>
-  <div class="nv-w"><div class="mp" id="nvMap"><div class="mp-f"></div><div class="mp-t"></div></div>
+  <div class="nv-w"><div class="mp" id="nvMap"><div class="mp-f"></div><div class="mp-t"></div><div class="mp-a"><img src="https://api.mapy.com/img/api/logo.svg" alt="Mapy.com" onerror="this.replaceWith(this.alt)"><span>© Seznam.cz a.s. a další</span></div></div>
     <div class="car-m" id="nvCar"><svg viewBox="0 0 44 44"><path d="M22 4l14 34-14-8-14 8z" fill="#4FC3FF" stroke="#E8F7FF" stroke-width="2" stroke-linejoin="round"/></svg></div>
     <span class="lbl"><i></i>Mapy.com</span>
     <p class="nt">V sandboxu jen náhled mapy. V autě se tady spustí Mapy.com – ověříme v rádiu.</p>
@@ -1986,7 +1990,9 @@ function hue(v, lim) {
 }
 const ZN = { town: 'OBEC', rural: 'MIMO OBEC', motorway: 'DÁLNICE' };
 
-// --- Mapa: dlaždice CARTO (v Dashi s mezipamětí pro jízdu bez signálu), bez nich náhradní mřížka ---
+// --- Mapa: s klíčem dlaždice Mapy.com, bez klíče CARTO tmavá; bez signálu náhradní mřížka ---
+// Klíč Mapy.com vkládá do aplikace GitHub při sestavení (tajný údaj MAPY_API_KEY), v kódu ani v repu není.
+const MAPY = (() => { try { return (NAT && NAT.mapyKey && NAT.mapyKey()) || ''; } catch (e) { return ''; } })();
 const Z = 15, TS = 256;
 function world2px(lat, lon) {
   const n = TS * Math.pow(2, Z), r = lat * Math.PI / 180;
@@ -1995,13 +2001,15 @@ function world2px(lat, lon) {
 function mapDraw(box, car, lat, lon, hdg, ax, ay, w, h) {
   const [mx, my] = world2px(lat, lon), ox = mx - ax, oy = my - ay;
   const tiles = box.querySelector('.mp-t'), key = Math.floor(ox / TS) + ':' + Math.floor(oy / TS);
+  box.classList.toggle('my', !!MAPY);
   if (tiles.dataset.k !== key) {
     tiles.dataset.k = key; tiles.textContent = '';
     const bx = Math.floor(ox / TS), by = Math.floor(oy / TS);
     for (let tx = Math.floor(ox / TS) - 1; tx <= Math.floor((ox + w) / TS) + 1; tx++) for (let ty = Math.floor(oy / TS) - 1; ty <= Math.floor((oy + h) / TS) + 1; ty++) {
       const im = new Image(); im.alt = ''; im.style.left = (tx - bx) * TS + 'px'; im.style.top = (ty - by) * TS + 'px';
       im.onerror = () => im.remove();
-      im.src = `https://${'abcd'[(tx + ty) % 4]}.basemaps.cartocdn.com/dark_all/${Z}/${tx}/${ty}@2x.png`;
+      im.src = MAPY ? `https://api.mapy.com/v1/maptiles/basic/256/${Z}/${tx}/${ty}?apikey=${encodeURIComponent(MAPY)}`
+        : `https://${'abcd'[(tx + ty) % 4]}.basemaps.cartocdn.com/dark_all/${Z}/${tx}/${ty}@2x.png`;
       tiles.appendChild(im);
     }
   }
@@ -2462,6 +2470,7 @@ const WIN = {
     ['t', 'bars0', 'Skrýt lišty rádia', 'Na Androidu 14 ověříme v rádiu'],
     ['s', 'winAuto', 'Zavřít okna samy po', [[0, 'Nikdy'], [10, '10 s'], [30, '30 s']]],
     ['h', 'NAVIGACE'], ['i', 'homeAddr', 'Domů', 'Adresa pro rychlou navigaci'], ['i', 'workAddr', 'Práce'],
+    ['v', 'Mapový podklad', () => MAPY ? 'Mapy.com (klíč vložen)' : NAT ? 'CARTO – klíč Mapy.com chybí' : 'CARTO (náhled)'],
     ['h', 'AKTUALIZACE'], ['t', 'upd', 'Nabízet nové verze se změnami'], ['v', 'Verze', () => VER]]],
   wdg: ['Widgety', 'Co je vidět na Domů', '#8C9BFF', [
     ['h', 'DOMŮ'], ['t', 'wx', 'Počasí vedle hodin'], ['t', 'bars', 'Pás rychlost · spotřeba · dojezd'], ['t', 'logo', 'Logo Peugeot v pozadí'],

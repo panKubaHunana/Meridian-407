@@ -2,6 +2,13 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.3.1 – 5. 12. 2026 (mapa Mapy.com)
+- Navigace: mapa z Mapy.com (klíč převzatý z Dashe), v tmavém vzhledu
+- Navigace: logo a autorská práva Mapy.com přímo na mapě
+- Nastavení › Chování aplikace: řádek Mapový podklad ukáže, zda je klíč vložen
+- Bez klíče nebo bez signálu se mapa dál kreslí jako dřív (CARTO)
+- Klíč není v kódu: GitHub ho vloží do APK při sestavení (tajný údaj MAPY_API_KEY)
+
 ## 4.3.0 – 5. 12. 2026 (CAN box)
 - CAN box: dveře, kapota, kufr, ruční brzda a světla ze skutečného auta
 - CAN box: okamžitá spotřeba, dojezd a palubní počítač

@@ -25,7 +25,12 @@ class Bridge(private val activity: Activity, private val web: WebView) {
         .put("version", Updater.currentVersion(activity))
         .put("volume", volume())
         .put("volumeMax", audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
+        .put("mapy", BuildConfig.MAPY_KEY.isNotEmpty())
         .toString()
+
+    /** API klíč Mapy.com vložený při sestavení (prázdný = mapa z CARTO). */
+    @JavascriptInterface
+    fun mapyKey(): String = BuildConfig.MAPY_KEY
 
     /** Hlasitost rádia (hudba / navigace), 0 až volumeMax. */
     @JavascriptInterface

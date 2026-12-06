@@ -2,6 +2,10 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.3.5 – 6. 12. 2026 (oprava pádu v rádiu)
+- Oprava: aplikace v rádiu padala hned po spuštění (Android 10 uvnitř rádia)
+- Skrytí lišt rádia funguje i na Androidu 10; když se nepodaří, Meridian běží dál
+
 ## 4.3.4 – 5. 12. 2026 (původní vzhled Mapy.com)
 - Mapa: Mapy.com v původních barvách (bez převrácení do tmavé)
 - Mapa: logo a © Mapy.com na světlém štítku, čitelné na mapě

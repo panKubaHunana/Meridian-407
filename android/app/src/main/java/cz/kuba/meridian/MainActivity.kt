@@ -67,17 +67,28 @@ class MainActivity : Activity() {
         bridge.can.start()
     }
 
-    /** Celá obrazovka 768 × 1024: lišty rádia se schovají, tahem od okraje se na chvíli ukážou. */
+    /**
+     * Celá obrazovka 768 × 1024: lišty rádia se schovají, tahem od okraje se na chvíli ukážou.
+     * Rádio hlásí Android 14, ale uvnitř může být Android 10 (API 29), kde setDecorFitsSystemWindows
+     * a insetsController neexistují (pád NoSuchMethodError, 4.3.5). Proto jen od Androidu 11
+     * a vždy v try – skrytí lišt nesmí nikdy shodit aplikaci.
+     */
     private fun hideBars() {
-        window.setDecorFitsSystemWindows(false)
-        window.insetsController?.let {
-            it.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-            it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                window.setDecorFitsSystemWindows(false)
+                window.insetsController?.let {
+                    it.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                    it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                }
+            }
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+        } catch (e: Throwable) {
+            // Lišty zůstanou vidět, Meridian běží dál.
         }
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_FULLSCREEN or
-            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
-            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

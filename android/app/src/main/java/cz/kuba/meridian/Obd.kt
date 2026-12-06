@@ -108,6 +108,20 @@ class Obd(private val context: Context, private val out: (String, String) -> Uni
             }
             val can = clean(port.ask("ATDPN", 1500)).replace("A", "").trim().let { it in setOf("6", "7", "8", "9") }
             var errors = 0
+            // 4.4.0: chybové kódy jednou po připojení jen PŘEČÍST (režim 03, nic se nemaže).
+            wantDtc = true
+            // PID, které auto opakovaně nevrací, se přestanou číst (šetří čas cyklu).
+            val miss = HashMap<String, Int>()
+            fun opt(cmd: String, n: Int): IntArray? {
+                if ((miss[cmd] ?: 0) >= 3) return null
+                val r = pid(port, cmd, n)
+                miss[cmd] = if (r == null) (miss[cmd] ?: 0) + 1 else 0
+                return r
+            }
+            var cycle = 0
+            var baro: Int? = null
+            var amb: Int? = null
+            var mon: JSONObject? = null
             while (!stop) {
                 if (wantDtc) { wantDtc = false; out("dtc", readCodes(port, can)) }
                 if (wantClear) {
@@ -126,6 +140,20 @@ class Obd(private val context: Context, private val out: (String, String) -> Uni
                 pid(port, "0104", 1)?.let { o.put("load", it[0] * 100 / 255) }
                 pid(port, "0111", 1)?.let { o.put("thr", it[0] * 100 / 255) }
                 volts(port.ask("ATRV", 1500))?.let { o.put("v", it) }
+                if (o.has("rpm") || o.has("spd")) {
+                    // 4.4.0: hodnoty HDi (jen když je auto vrací)
+                    opt("0110", 2)?.let { o.put("maf", (it[0] * 256 + it[1]) / 100.0) }          // g/s
+                    opt("0123", 2)?.let { o.put("rail", (it[0] * 256 + it[1]) * 10) }           // kPa (přetlak)
+                    if (cycle % 10 == 0) {
+                        opt("0133", 1)?.let { baro = it[0] }                                     // kPa
+                        opt("0146", 1)?.let { amb = it[0] - 40 }                                 // °C
+                        opt("0101", 4)?.let { mon = monitors(it) }
+                    }
+                    cycle++
+                    baro?.let { o.put("baro", it) }
+                    amb?.let { o.put("amb", it) }
+                    mon?.let { o.put("mon", it) }
+                }
                 if (!o.has("rpm") && !o.has("spd")) {
                     // Auto neodpovídá (zhasnuto). Po 20 pokusech spojení ukončit, ať se adaptér uspí.
                     if (++errors >= 20) throw IOException("Auto neodpovídá – zapalování je vypnuté")
@@ -139,6 +167,25 @@ class Obd(private val context: Context, private val out: (String, String) -> Uni
         } finally {
             try { socket.close() } catch (e: Exception) { }
         }
+    }
+
+    /**
+     * Režim 01 PID 01: stav monitorů (připravenost). A = kontrolka MIL a počet kódů,
+     * B = společné monitory (+ bit 3 = vznětový motor), C = dostupné, D = nedokončené.
+     */
+    private fun monitors(b: IntArray): JSONObject {
+        val diesel = b[1] and 0x08 != 0
+        val list = JSONArray()
+        fun add(k: String, avail: Boolean, incomplete: Boolean) {
+            if (avail) list.put(JSONObject().put("k", k).put("ok", !incomplete))
+        }
+        add("misfire", b[1] and 0x01 != 0, b[1] and 0x10 != 0)
+        add("fuel", b[1] and 0x02 != 0, b[1] and 0x20 != 0)
+        add("comp", b[1] and 0x04 != 0, b[1] and 0x40 != 0)
+        val names = if (diesel) arrayOf("nmhc", "nox", "", "boost", "", "exh", "pm", "egr")
+                    else arrayOf("cat", "hcat", "evap", "air", "", "o2", "o2h", "egr")
+        for (i in 0 until 8) if (names[i].isNotEmpty()) add(names[i], b[2] and (1 shl i) != 0, b[3] and (1 shl i) != 0)
+        return JSONObject().put("mil", b[0] and 0x80 != 0).put("n", b[0] and 0x7F).put("diesel", diesel).put("list", list)
     }
 
     /** Vybere adaptér: podle názvu z Nastavení, jinak první, který se jmenuje jako OBD adaptér. */

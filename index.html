@@ -214,6 +214,8 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 @container (max-width:620px){.sc .car,.sc .sum{display:none}}
 @container (max-height:300px){.sc .ls{gap:5px}.sc .ls li{height:34px}}
 @container (max-height:250px){.sc .ls,.sc .sum{display:none}.sc .car{display:block;right:12px;top:44px;width:min(300px,48cqw)}.runb{height:44px;min-width:0;padding:0 18px;font-size:15px}}
+/* 4.4.0: nižší Kontrola vozu (okno rádia) – seznam systémů ve dvou sloupcích místo skrytí */
+@container (max-height:250px) and (min-height:150px) and (min-width:621px){.sc .ls{display:grid;grid-template-columns:1fr 1fr;gap:5px;top:40px;width:calc(54cqw - 20px)}.sc .ls li{height:32px;gap:6px;padding:0 10px;font-size:12px}.sc .ls li .st{width:auto;min-width:18px;font-size:11px}}
 .det{list-style:none;display:flex;flex-direction:column;gap:10px}
 .det li{display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.05)}
 .det li b{display:block;font-size:16px;font-weight:500}.det li span{font-size:14px;color:#97A3B4}
@@ -373,6 +375,13 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .rb.s{width:74px;height:74px}
 .kl-note{position:absolute;left:250px;right:250px;top:846px;text-align:center;font-size:12px;line-height:1.4;color:#6E7A8A}
 .kl.off .kl-stage,.kl.off .kl-st{opacity:.35}
+.mo .mil{position:absolute;right:14px;top:12px;font-size:12px;color:#8DF0B5}.mo .mil.on{color:#FF9B57}
+.mo .ml{list-style:none;position:absolute;left:16px;right:16px;top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;font-size:12.5px;color:#C9D2DD}
+.mo .ml li{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo .ml li i{width:8px;height:8px;border-radius:50%;flex:none;background:#3DDC84;box-shadow:0 0 6px rgba(61,220,132,.6)}
+.mo .ml li.no i{background:#FF9B57;box-shadow:0 0 6px rgba(255,155,87,.6)}.mo .ml li.na{grid-column:1/-1;color:#8D99AA}
+.mo .cf{position:absolute;left:12px;right:12px;bottom:10px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:12.5px;line-height:1.3;color:#DCE3EA;display:flex;gap:10px;align-items:center}
+.mo .cf b{color:#FF9B57;font-weight:600;font-size:14px;cursor:pointer;flex:none}.mo .cf span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mo .cf .okc{color:#8DF0B5}
 /* ===== 4.4.0: nízké okno rádia 768 × 710 (firmware QF nepustí aplikace pod své lišty) =====
    Třída #screen.sh, výška v --sh. Prvky přikotvené dole se posunou o 1024 − 710 = 314 px výš,
    prostřední části se zhustí. Na webu (1024) se nic nemění; náhled adresou ?h=710. */
@@ -1375,6 +1384,9 @@ function realCar() {
     speed: o && o.spd != null ? o.spd : g && g.kmh > 0 ? Math.round(g.kmh) : 0,
     rpm: o ? o.rpm ?? null : null, cool: o ? o.cool ?? null : null, intake: o ? o.iat ?? null : null, map: o ? o.map ?? null : null,
     load: o ? o.load ?? null : null, thr: o ? o.thr ?? null : null, volts: O && O.on && O.v != null && now - O.t < 6000 ? O.v : null,
+    // 4.4.0: HDi – jen když je auto posílá (jinak null = „auto neposílá“)
+    maf: o ? o.maf ?? null : null, rail: o && o.rail != null ? o.rail / 100 : null, amb: o ? o.amb ?? null : null,
+    boost: o && o.map != null && o.baro != null ? (o.map - o.baro) / 100 : null, mon: o ? o.mon ?? null : null,
     inst: k && k.inst != null ? k.inst : null, range: k && k.range != null ? k.range : null,
     avg: k && k.trips && k.trips[0] && k.trips[0].avg != null ? k.trips[0].avg : null, trips: k && k.trips ? k.trips : [],
     doors: k && k.doors ? k.doors : { fl: false, fr: false, rl: false, rr: false, tail: false, bonnet: false },
@@ -1406,6 +1418,9 @@ function sample(back = 0) {
     map: drive ? Math.round(68 + n(16, .6)) : Math.round(33 + n(1.5, 2)),
     load: drive ? Math.round(46 + n(14, .5)) : Math.round(19 + n(1.5, 1.6)),
     thr: drive ? Math.max(0, Math.round(22 + n(9, .5))) : 0,
+    maf: drive ? Math.max(5, 28 + n(10, .5)) : 9.4 + n(.4, 1.3), rail: drive ? Math.round(780 + n(220, .5)) : Math.round(285 + n(8, 1.1)),
+    boost: drive ? Math.max(0, .55 + n(.35, .6)) : .01, amb: 8,
+    mon: m === 'off' ? null : { mil: m === 'fault', n: m === 'fault' ? 1 : 0, diesel: true, list: [{ k: 'misfire', ok: true }, { k: 'fuel', ok: true }, { k: 'comp', ok: true }, { k: 'nmhc', ok: true }, { k: 'boost', ok: true }, { k: 'exh', ok: m !== 'fault' }, { k: 'pm', ok: true }, { k: 'egr', ok: m !== 'fault' }] },
     volts: m === 'fault' ? 12.1 + .03 * Math.sin(t) : 14.1 + .05 * Math.sin(t * .7),
     inst: drive ? Math.max(2.5, 6.1 + n(1.8, .5)) : null,
     range: 380, avg: 5.9,
@@ -1417,7 +1432,7 @@ function sample(back = 0) {
     dtc: m === 'fault' ? [['P0562', 'Nízké napětí palubní sítě', 'chg'], ['P0401', 'Nedostatečný průtok EGR', 'eng']] : []
   });
   if (NAT) realCar();
-  for (const k of ['rpm', 'speed', 'cool', 'intake', 'map', 'load', 'thr', 'volts', 'inst']) {
+  for (const k of ['rpm', 'speed', 'cool', 'intake', 'map', 'load', 'thr', 'volts', 'inst', 'maf', 'rail', 'boost']) {
     const h = (HS[k] = HS[k] || []); h.push(D.obd || k === 'inst' ? D[k] : null); if (h.length > HN) h.shift();
   }
 }
@@ -1462,6 +1477,15 @@ const MET = {
             norm: 'Na volnoběh zhruba 15–25 %, při akceleraci roste až ke 100 %.' },
   thr:    { t: 'PLYN', span: 10, u: '%', f: int, vis: 'ring', src: 'OBD · PID 0111', l: v => v ? 'Plyn sešlápnutý' : 'Plyn uvolněný',
             norm: 'Poloha plynu nebo škrticí klapky. Některé motory tento údaj nehlásí.' },
+  maf:    { t: 'PRŮTOK VZDUCHU', span: 4, u: 'g/s', f: v => fmt(v), vis: 'spark', src: 'OBD · PID 0110', l: v => v == null ? 'Auto údaj neposílá' : D.speed ? 'Jízda' : 'Volnoběh',
+            norm: 'Hmotnost nasávaného vzduchu. U 2.0 HDi na volnoběh asi 7–12 g/s, při plném plynu přes 100 g/s. Nízký průtok při zátěži může znamenat netěsnost sání nebo vadné EGR.' },
+  rail:   { t: 'TLAK V RAILU', span: 50, u: 'bar', f: int, vis: 'spark', src: 'OBD · PID 0123', l: v => v == null ? 'Auto údaj neposílá' : 'Common rail',
+            norm: 'Tlak nafty ve vstřikovací liště. Na volnoběh zhruba 250–350 bar, při zátěži až 1 600 bar.' },
+  boost:  { t: 'PLNICÍ TLAK TURBA', span: .3, u: 'bar', f: v => fmt(v, 2), vis: 'spark', src: 'OBD · tlak v sání (010B) − barometr (0133)',
+            l: v => v == null ? 'Auto údaj neposílá' : v > .1 ? 'Turbo plní' : 'Bez přetlaku',
+            norm: 'Přetlak za turbem. Na volnoběh kolem 0 bar, při akceleraci u 2.0 HDi zhruba 0,8–1,2 bar.' },
+  amb:    { t: 'VENKOVNÍ TEPLOTA', u: '°C', f: int, vis: 'none', chart: false, src: 'OBD · PID 0146', l: v => v == null ? 'Auto údaj neposílá' : v <= 3 ? 'Pozor, může klouzat' : 'Venku',
+            norm: 'Teplota vzduchu podle čidla auta.' },
   volts:  { t: 'AKUMULÁTOR', u: 'V', f: v => fmt(v), vis: 'cell', src: 'OBD adaptér · měření napětí (AT RV)',
             warn: v => D.rpm > 500 ? v < 13.3 : v < 12.2, span: 1,
             l: v => D.rpm > 500 ? (v < 13.3 ? 'Slabé dobíjení' : 'Dobíjí se') : v < 12.2 ? 'Vybitý akumulátor' : 'Motor vypnutý',
@@ -1629,6 +1653,24 @@ function carUpd(el) {
 // --- Elektronika vozu ---
 const TUBES = [['Motor', 'eng'], ['Dobíjení', 'chg'], ['Dveře', 'door'], ['Ruční brzda', 'hb'], ['Výstrahy', 'warn']];
 const OKT = { eng: 'V pořádku', chg: 'V pořádku', door: 'Zavřeno', warn: 'Žádné' };
+// 4.4.0: stav monitorů (OBD 0101) a aktuální chyba
+const MON_N = { misfire: 'Vynechávání', fuel: 'Palivo', comp: 'Komponenty', nmhc: 'Katalyzátor', nox: 'NOx', boost: 'Plnicí tlak', exh: 'Výfuk. čidla', pm: 'Filtr FAP',
+  egr: 'EGR', cat: 'Katalyzátor', hcat: 'Ohřev katal.', evap: 'Odpařování', air: 'Sek. vzduch', o2: 'Lambda', o2h: 'Ohřev lambdy' };
+function monUpd(el) {
+  const m = D.obd ? D.mon : undefined, c = DT.codes, bd = el.querySelector('.bd');
+  const mil = el.querySelector('.mil'), ul = el.querySelector('.ml'), cf = el.querySelector('.cf');
+  if (!m) {
+    mil.textContent = ''; mil.className = 'mil';
+    ul.innerHTML = `<li class="na">${m === undefined ? 'OBD adaptér nepřipojen' : 'Čtu stav monitorů…'}</li>`;
+  } else {
+    mil.className = 'mil' + (m.mil ? ' on' : ''); mil.textContent = m.mil ? 'Kontrolka motoru svítí' : 'Kontrolka nesvítí';
+    ul.innerHTML = (m.list || []).map(x => `<li class="${x.ok ? 'ok' : 'no'}"><i></i>${esc(MON_N[x.k] || x.k)}</li>`).join('') || '<li class="na">Auto monitory nehlásí</li>';
+  }
+  const code = c && c.length ? c[0] : null;
+  cf.innerHTML = code ? `<b data-act="dtcdb" data-c="${esc(code[0])}">${esc(code[0])}</b><span>${esc(dtcText(code[0]) || code[1] || 'Neznámý kód')}</span>`
+    : c ? '<span class="okc">Žádná uložená závada</span>' : '<span>Chybové kódy zatím nenačteny</span>';
+  bd.classList.toggle('warn', !!(code || (m && m.mil)));
+}
 function elecUpd(el) {
   const box = el.querySelector('.tubes'); box.textContent = '';
   for (const [n, k] of TUBES) {
@@ -1645,7 +1687,8 @@ const DT = { at: null, codes: null };
 // 3.2.2: offline databáze – význam kódu a jeho skupina podle normy SAE J2012
 const DB = globalThis.DTC_DB || (typeof DTC_DB !== 'undefined' ? DTC_DB : {});
 const DB_N = Object.keys(DB).length;
-const dtcText = c => { const e = DB[String(c).toUpperCase()]; if (!e) return ''; const g = e.find(x => !x[1]); return (g || e[0])[0]; };
+const DTC_FIX = { P0488: 'Škrticí klapka EGR – regulace polohy mimo rozsah (výkon)' }; // 4.4.0: srozumitelnější popis
+const dtcText = c => { if (DTC_FIX[String(c).toUpperCase()]) return DTC_FIX[String(c).toUpperCase()]; const e = DB[String(c).toUpperCase()]; if (!e) return ''; const g = e.find(x => !x[1]); return (g || e[0])[0]; };
 const DTC_SYS = { P: 'Motor a převodovka', B: 'Karoserie', C: 'Podvozek', U: 'Komunikace jednotek' };
 const DTC_GRP = ['Palivo a vzduch', 'Palivo a vzduch', 'Palivo a vzduch – vstřikování', 'Zapalování a vynechávání', 'Pomocné emise (EGR, katalyzátor)', 'Rychlost, volnoběh, vstupy', 'Řídicí jednotka a výstupy', 'Převodovka', 'Převodovka', 'Převodovka'];
 function dtcInfo(c) {
@@ -1791,6 +1834,13 @@ Object.assign(TYPES, {
   intake:{ name: 'Nasávaný vzduch', cat: 'obd', desc: 'OBD · teplota v sání', min: [6, 4], def: [8, 6], html: () => metHTML('intake'), upd: metUpd('intake') },
   map:   { name: 'Tlak v sání', cat: 'obd', desc: 'OBD · tlak v sacím potrubí', min: [6, 4], def: [8, 6], html: () => metHTML('map'), upd: metUpd('map') },
   load:  { name: 'Zatížení motoru', cat: 'obd', desc: 'OBD · vypočtená zátěž', min: [6, 4], def: [8, 6], html: () => metHTML('load'), upd: metUpd('load') },
+  maf:   { name: 'MAF · průtok vzduchu', cat: 'obd', desc: 'OBD · hmotnost nasávaného vzduchu', min: [6, 4], def: [8, 6], html: () => metHTML('maf'), upd: metUpd('maf') },
+  rail:  { name: 'Tlak v railu', cat: 'obd', desc: 'OBD · tlak nafty ve vstřikování', min: [6, 4], def: [8, 6], html: () => metHTML('rail'), upd: metUpd('rail') },
+  boost: { name: 'Plnicí tlak turba', cat: 'obd', desc: 'OBD · přetlak v sání', min: [6, 4], def: [8, 6], html: () => metHTML('boost'), upd: metUpd('boost') },
+  amb:   { name: 'Venkovní teplota', cat: 'obd', desc: 'OBD · čidlo venkovní teploty', min: [6, 4], def: [6, 4], html: () => metHTML('amb'), upd: metUpd('amb') },
+  mon:   { name: 'Monitory a chyby', cat: 'diag', desc: 'OBD · připravenost systémů a aktuální závada', min: [10, 5], def: [12, 6], upd: monUpd,
+           html: () => box('mo', 220, '<h3>MONITORY</h3><span class="mil"></span><ul class="ml"></ul><div class="cf"></div>',
+             'Monitory jsou samotesty řídicí jednotky (EGR, filtr pevných částic, plnicí tlak…). Zelená = test proběhl, oranžová = zatím neproběhl nebo hlásí problém. Dole je aktuální chybový kód s popisem. Kódy se tu jen čtou, nic se nemaže.', 'OBD · režim 01 PID 01 a režim 03') },
   thr:   { name: 'Plyn', cat: 'obd', desc: 'OBD · poloha plynu', min: [6, 4], def: [8, 6], html: () => metHTML('thr'), upd: metUpd('thr') },
   inst:  { name: 'Okamžitá spotřeba', cat: 'can', desc: 'CAN box · palubní počítač', min: [6, 4], def: [8, 6], html: () => metHTML('inst'), upd: metUpd('inst') },
   range: { name: 'Dojezd', cat: 'can', desc: 'CAN box · palubní počítač', min: [6, 4], def: [8, 5], html: () => metHTML('range'), upd: metUpd('range') },
@@ -1803,10 +1853,13 @@ Object.assign(TYPES, {
 TYPES.clock.upd = null;
 
 // Výchozí rozložení plochy Diagnostika (horní 3 řady = pevná hlavička)
-if (!layout.left) layout.left = [
-  { id: 'd1', type: 'scan', x: 0, y: 3, w: 24, h: 11 },
-  { id: 'd2', type: 'volts', x: 0, y: 14, w: 8, h: 6 }, { id: 'd3', type: 'rpm', x: 8, y: 14, w: 8, h: 6 }, { id: 'd4', type: 'cool', x: 16, y: 14, w: 8, h: 6 },
-  { id: 'd5', type: 'elec', x: 0, y: 20, w: 14, h: 6 }, { id: 'd6', type: 'dtc', x: 14, y: 20, w: 10, h: 6 }
+// 4.4.0: nové výchozí rozložení s hodnotami HDi a monitory. Původní výchozí (neupravené) se nahradí samo.
+const LEFT_OLD = '[{"id":"d1","type":"scan","x":0,"y":3,"w":24,"h":11},{"id":"d2","type":"volts","x":0,"y":14,"w":8,"h":6},{"id":"d3","type":"rpm","x":8,"y":14,"w":8,"h":6},{"id":"d4","type":"cool","x":16,"y":14,"w":8,"h":6},{"id":"d5","type":"elec","x":0,"y":20,"w":14,"h":6},{"id":"d6","type":"dtc","x":14,"y":20,"w":10,"h":6}]';
+if (!layout.left || JSON.stringify(layout.left) === LEFT_OLD) layout.left = [
+  { id: 'd1', type: 'scan', x: 0, y: 3, w: 24, h: 7 },
+  { id: 'd2', type: 'volts', x: 0, y: 10, w: 6, h: 5 }, { id: 'd3', type: 'cool', x: 6, y: 10, w: 6, h: 5 }, { id: 'd4', type: 'boost', x: 12, y: 10, w: 6, h: 5 }, { id: 'd7', type: 'rail', x: 18, y: 10, w: 6, h: 5 },
+  { id: 'd8', type: 'maf', x: 0, y: 15, w: 6, h: 6 }, { id: 'd3b', type: 'rpm', x: 6, y: 15, w: 6, h: 6 }, { id: 'd9', type: 'mon', x: 12, y: 15, w: 12, h: 6 },
+  { id: 'd10', type: 'amb', x: 0, y: 21, w: 6, h: 5 }, { id: 'd5', type: 'elec', x: 6, y: 21, w: 10, h: 5 }, { id: 'd6', type: 'dtc', x: 16, y: 21, w: 8, h: 5 }
 ];
 
 // --- Widgety pro Domů (1.5) ---

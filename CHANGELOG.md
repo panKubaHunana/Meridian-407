@@ -2,6 +2,11 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.4.1 – 6. 12. 2026 (navigace v plovoucím okně)
+- Navigace: nové tlačítko NAVIGOVAT – aplikace Mapy.com se otevře v plovoucím okně přesně přes mapu, ne přes celou obrazovku
+- Pokud plovoucí okna v rádiu nejsou zapnutá, Meridian je zapne sám (po povolení přes adb) a poradí, co udělat
+- Web a mobil: NAVIGOVAT otevře Mapy.com v nové záložce
+
 ## 4.4.0 – 6. 12. 2026 (plocha rádia a hodnoty HDi)
 - Rádio: Meridian vyplní celou plochu mezi lištami rádia (768 × 710) jako Dash
 - Diagnostika: plnicí tlak turba, tlak v railu, průtok vzduchu (MAF) a venkovní teplota z OBD

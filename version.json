@@ -1,12 +1,10 @@
 {
   "app": "Meridian",
-  "version": "4.4.0",
+  "version": "4.4.1",
   "date": "2026-12-06",
   "notes": [
-    "Rádio: Meridian vyplní celou plochu mezi lištami rádia (768 × 710) jako Dash",
-    "Diagnostika: plnicí tlak turba, tlak v railu, průtok vzduchu (MAF) a venkovní teplota z OBD",
-    "Diagnostika: nový widget Monitory – stav samotestů (EGR, FAP, plnicí tlak…) a aktuální chyba s popisem",
-    "Chybové kódy se po připojení OBD samy načtou (jen čtení, nic se nemaže)",
-    "Web a mobil beze změny (náhled okna rádia: adresa ?h=710)"
+    "Navigace: nové tlačítko NAVIGOVAT – aplikace Mapy.com se otevře v plovoucím okně přesně přes mapu, ne přes celou obrazovku",
+    "Pokud plovoucí okna v rádiu nejsou zapnutá, Meridian je zapne sám (po povolení přes adb) a poradí, co udělat",
+    "Web a mobil: NAVIGOVAT otevře Mapy.com v nové záložce"
   ]
 }

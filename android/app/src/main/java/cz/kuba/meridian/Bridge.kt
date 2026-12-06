@@ -2,7 +2,11 @@ package cz.kuba.meridian
 
 import android.app.Activity
 import android.content.Context
+import android.app.ActivityOptions
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Rect
+import android.provider.Settings
 import android.media.AudioManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -18,6 +22,7 @@ class Bridge(private val activity: Activity, private val web: WebView) {
     val obd = Obd(activity) { type, data -> push(type, data) }
     /** CAN box přes službu MCU rádia (4.3.0). */
     val can = Can(activity) { type, data -> push(type, data) }
+    private val MAPY = "cz.seznam.mapy"
     private val audio = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     @JavascriptInterface
@@ -68,6 +73,49 @@ class Bridge(private val activity: Activity, private val web: WebView) {
             true
         } catch (e: Exception) {
             false
+        }
+    }
+
+    /**
+     * 4.4.1: Mapy.com v plovoucím okně (freeform) přesně přes mapu Navigace.
+     * [fx], [fy], [fw], [fh] = obdélník v podílech okna WebView (0–1), ať nezáleží na měřítku.
+     * Vrací: "ok" | "noapp" (Mapy.com nejsou nainstalované) | "restart" (zapnuto, projeví se po restartu
+     * rádia) | "perm" (freeform vypnutý a Meridian ho nesmí zapnout sám) | "err:…".
+     */
+    @JavascriptInterface
+    fun mapyFloat(fx: Double, fy: Double, fw: Double, fh: Double): String {
+        val intent = activity.packageManager.getLaunchIntentForPackage(MAPY) ?: return "noapp"
+        val cr = activity.contentResolver
+        val feature = activity.packageManager.hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT)
+        val on = Settings.Global.getInt(cr, "enable_freeform_support", 0) == 1 &&
+            Settings.Global.getInt(cr, "force_resizable_activities", 0) == 1
+        if (!feature && !on) {
+            // Stejné nastavení jako u Dashe; zapsat ho smí jen aplikace s WRITE_SECURE_SETTINGS (pm grant).
+            if (activity.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != PackageManager.PERMISSION_GRANTED) return "perm"
+            return try {
+                Settings.Global.putInt(cr, "enable_freeform_support", 1)
+                Settings.Global.putInt(cr, "force_resizable_activities", 1)
+                "restart"
+            } catch (e: Exception) { "perm" }
+        }
+        val loc = IntArray(2)
+        web.getLocationOnScreen(loc)
+        val w = web.width.toDouble(); val h = web.height.toDouble()
+        val r = Rect(
+            (loc[0] + fx * w).toInt(), (loc[1] + fy * h).toInt(),
+            (loc[0] + (fx + fw) * w).toInt(), (loc[1] + (fy + fh) * h).toInt()
+        )
+        return try {
+            val opts = ActivityOptions.makeBasic().setLaunchBounds(r)
+            // Režim okna 5 = WINDOWING_MODE_FREEFORM (skryté API Androidu 10, proto přes reflexi;
+            // když ho systém nepustí, plovoucí okno zařídí už samotné hranice setLaunchBounds).
+            try {
+                ActivityOptions::class.java.getMethod("setLaunchWindowingMode", Int::class.javaPrimitiveType).invoke(opts, 5)
+            } catch (e: Throwable) { }
+            activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), opts.toBundle())
+            "ok"
+        } catch (e: Exception) {
+            "err:" + (e.message ?: e.javaClass.simpleName)
         }
     }
 

@@ -1,8 +1,10 @@
 {
   "app": "Meridian",
-  "version": "4.3.7",
+  "version": "4.4.0",
   "date": "2026-12-06",
   "notes": [
-    "Rádio: Meridian se pokusí kreslit i pod lištami rádia – celá obrazovka 768 × 1024"
+    "Rádio: Meridian vyplní celou plochu mezi lištami rádia (768 × 710), stejně jako dřív Dash",
+    "Rádio: všechny plochy a okna přepočítané na nižší okno, lišty výrobce zůstávají vidět",
+    "Web a mobil beze změny (náhled nízkého okna: adresa ?h=710)"
   ]
 }

@@ -373,6 +373,49 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .rb.s{width:74px;height:74px}
 .kl-note{position:absolute;left:250px;right:250px;top:846px;text-align:center;font-size:12px;line-height:1.4;color:#6E7A8A}
 .kl.off .kl-stage,.kl.off .kl-st{opacity:.35}
+/* ===== 4.4.0: nízké okno rádia 768 × 710 (firmware QF nepustí aplikace pod své lišty) =====
+   Třída #screen.sh, výška v --sh. Prvky přikotvené dole se posunou o 1024 − 710 = 314 px výš,
+   prostřední části se zhustí. Na webu (1024) se nic nemění; náhled adresou ?h=710. */
+#screen.sh .grid,#screen.sh #gridov{height:calc(var(--cy) * 26)}
+#screen.sh #gridov{background-size:96px calc(var(--cy) * 3),96px calc(var(--cy) * 3),32px var(--cy),32px var(--cy)}
+#screen.sh #cross{top:calc(var(--sh) - 182px)}
+#screen.sh #toast{top:calc(var(--sh) - 254px)}
+#screen.sh #lion{top:190px}#screen.sh #tPeugeot{top:418px}#screen.sh #tMeridian{top:486px}
+#screen.sh #sheet{height:min(690px,calc(var(--sh) - 40px))}
+#screen.sh .cat{max-height:calc(var(--sh) - 250px)}
+/* Domů */
+#screen.sh .hm-top{top:18px;height:132px}
+#screen.sh .hm-top .hck b{font-size:84px}
+#screen.sh .hm-logo{top:160px;height:340px;gap:22px}
+#screen.sh .hm-logo img:first-child{width:150px}#screen.sh .hm-logo img:last-child{width:260px}
+#screen.sh .hm-bars{top:calc(var(--sh) - 182px)}
+#screen.sh .dock{top:calc(var(--sh) - 122px)}
+#screen.sh .hm-sw{height:calc(var(--sh) - 304px)}
+#screen.sh .hq{top:120px}
+#screen.sh .hw{top:96px;height:calc(var(--sh) - 236px)}
+/* Navigace */
+#screen.sh .nv-em{top:170px}
+#screen.sh .nv-w{height:calc(var(--sh) - 294px)}
+#screen.sh .nv-pw{top:calc(var(--sh) - 156px)}
+#screen.sh .nv-pl{top:calc(var(--sh) - 42px)}
+/* Kniha vozu */
+#screen.sh .bk-odo{top:128px}
+#screen.sh .bk-sum{top:200px}
+#screen.sh .bk .hw{top:112px;height:calc(var(--sh) - 252px)}
+/* Diagnostika */
+#screen.sh .ph{top:14px}
+#screen.sh #dtcw{top:96px;height:calc(var(--sh) - 136px)}
+/* Klimatizace */
+#screen.sh .kl-top{top:96px;gap:22px}
+#screen.sh .kl-top .rb{width:70px;height:70px}
+#screen.sh .kl-st{top:176px}
+#screen.sh .kl-stage{top:204px;transform:scale(.7);transform-origin:50% 0}
+#screen.sh .kl-tabs{top:452px}
+#screen.sh .whl{top:486px;height:224px}
+#screen.sh .zn{top:calc(var(--sh) - 26px)}
+#screen.sh .mono{top:500px}
+#screen.sh .kl-bot{top:574px;gap:20px}
+#screen.sh .kl-note{display:none}
 /* ===== 1.5: plynulé přechody s lehkým 3D ===== */
 .page{transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .75s ease;transform-origin:50% 50%}
 .page:not(.cur){opacity:.28;transform:perspective(1400px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(.9)}
@@ -757,7 +800,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.3.7</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.4.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -999,7 +1042,16 @@ const SET_DEF = { bg: 'kov', wa: 'std', font: 'std', anim: true, fx3d: true, int
   tripAuto: true, tripMin: .3, tripPurpose: false, fuelAsk: true, fuelPrice: 'l', fuelWarn: 15, svcWarn: 1500, svcDate: true, diagAuto: true, diagWarn: true, watch: true, coolWarn: 105, alarmSnd: true, alarmVol: .6,
   obdName: 'Android-Vlink', obdAuto: true, obdProto: 'auto', obdInt: 1, start: true, startPage: 'home', bars0: true, winAuto: 0, homeAddr: '', workAddr: '', upd: true };
 const SET = globalThis.SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(localStorage.getItem('meridian.set.v1')) || {}; } catch { return {}; } })());
-const W = 768, H = 1024, CELL = 25; // rozestup buněk kříže v px
+const W = 768, CELL = 25; // rozestup buněk kříže v px
+// 4.4.0: výška obrazovky. Rádio (firmware QF) pouští aplikace jen do 768 × 710 mezi své lišty,
+// proto se Meridian v nízkém okně přepne na nižší rozložení (třída .sh, proměnná --sh).
+// Na webu lze nižší rozložení vyzkoušet adresou ?h=710.
+const H_ASK = (+new URLSearchParams(location.search).get('h')) || 0;
+const wantH = () => { const h = H_ASK || (NAT ? Math.round(innerHeight * W / Math.max(1, innerWidth)) : 1024); return h > 0 && h < 900 ? Math.max(640, h) : 1024; };
+let H = wantH();
+const SHORT = () => H < 1024;
+// Řádek mřížky widgetů: 32 px, v nízkém okně menší (26 řad se vejde do výšky okna).
+let CY = 32;
 const screen = document.getElementById('screen'), world = document.getElementById('world'),
       wall = document.getElementById('wall'), cross = document.getElementById('cross'),
       pad = cross.querySelector('.pad'), where = document.getElementById('where'),
@@ -1017,7 +1069,7 @@ for (const p of PAGES) {
   const d = document.createElement('section');
   d.className = 'page'; d.dataset.id = p.id;
   d.setAttribute('aria-label', p.name);
-  d.style.left = p.x * W + 'px'; d.style.top = p.y * H + 'px';
+  d.style.left = p.x * W + 'px'; d.style.top = p.y * H + 'px'; d.dataset.y = p.y;
   d.innerHTML = p.fixed ? document.getElementById(p.tpl).innerHTML : '<div class="grid"></div>' + (p.head ? HEAD : '') + (p.over ? document.getElementById(p.over).innerHTML : '');
   world.appendChild(d);
 }
@@ -1057,7 +1109,7 @@ function go(p) {
   if (globalThis.dtcClose) globalThis.dtcClose();
   if (!p) return;
   if (openW) closeWidget();
-  cur = p; if (p.id !== 'home' && globalThis.HOME) globalThis.HOME.hq(false); mark(); place(); gres.style.height = (cur.res || 0) * 32 + 'px'; if (!editing) showCross(false); else { sel = null; renderAll(); }
+  cur = p; if (p.id !== 'home' && globalThis.HOME) globalThis.HOME.hq(false); mark(); place(); gres.style.height = (cur.res || 0) * CY + 'px'; if (!editing) showCross(false); else { sel = null; renderAll(); }
   document.getElementById('ename').textContent = cur.name;
 }
 
@@ -1130,7 +1182,17 @@ function finishIntro() {
 document.getElementById('replay').addEventListener('click', playIntro);
 
 // Zmenšení obrazovky do okna
+function setH(h) {
+  H = h; CY = SHORT() ? Math.floor((H - 20) / 26) : 32; // 26 = GR (řady mřížky)
+  screen.classList.toggle('sh', SHORT());
+  document.documentElement.style.setProperty('--sh', H + 'px');
+  document.documentElement.style.setProperty('--cy', CY + 'px');
+  for (const s of world.querySelectorAll('.page')) s.style.top = (+s.dataset.y) * H + 'px';
+  try { renderAll(); } catch (e) { /* při startu ještě mřížka není */ }
+  place(0, 0, false);
+}
 const fit = () => {
+  const h = wantH(); if (h !== H || !fit.done) { fit.done = true; setH(h); }
   const bar = document.getElementById('bar').offsetHeight + 36;
   scale = NAT ? Math.min(innerWidth / W, innerHeight / H) : Math.min((innerWidth - 24) / W, (innerHeight - bar) / H, 1.5);
   screen.style.transform = `scale(${scale})`;
@@ -1163,7 +1225,7 @@ function renderPage(pid) {
     const el = document.createElement('div');
     el.className = 'wg' + (editing && pid === cur.id && sel === w.id ? ' sel' : '');
     el.dataset.id = w.id; el.dataset.type = w.type;
-    Object.assign(el.style, { left: w.x * C + 'px', top: w.y * C + 'px', width: w.w * C + 'px', height: w.h * C + 'px' });
+    Object.assign(el.style, { left: w.x * C + 'px', top: w.y * CY + 'px', width: w.w * C + 'px', height: w.h * CY + 'px' });
     el.innerHTML = '<div class="in">' + TYPES[w.type].html(w) + '</div><span class="sz"></span><div class="rs" aria-hidden="true"></div>';
     el.querySelector('.sz').textContent = w.w + ' × ' + w.h;
     g.appendChild(el);
@@ -1196,14 +1258,14 @@ let openW = null;
 function openWidget(el) {
   const g = el.parentElement; openW = el;
   g.classList.add('has-open'); el.classList.remove('closing'); el.classList.add('open');
-  Object.assign(el.style, { left: '16px', top: '16px', width: (cur.rc ? 736 - cur.rc * C : 736) + 'px', height: '800px' });
+  Object.assign(el.style, { left: '16px', top: '16px', width: (cur.rc ? 736 - cur.rc * C : 736) + 'px', height: (H - 224) + 'px' }); // 1024 → 800
   cross.classList.remove('on');
 }
 function closeWidget() {
   const el = openW; if (!el) return; openW = null;
   const w = (layout[cur.id] || []).find(o => o.id === el.dataset.id);
   el.classList.remove('open'); el.classList.add('closing'); el.parentElement.classList.remove('has-open');
-  if (w) Object.assign(el.style, { left: w.x * C + 'px', top: w.y * C + 'px', width: w.w * C + 'px', height: w.h * C + 'px' });
+  if (w) Object.assign(el.style, { left: w.x * C + 'px', top: w.y * CY + 'px', width: w.w * C + 'px', height: w.h * CY + 'px' });
   setTimeout(() => el.classList.remove('closing'), 520);
 }
 function setEdit(on) {
@@ -1238,16 +1300,16 @@ function editMove(e) {
   const min = TYPES[w.type].min;
   if (op.kind === 'move') {
     el.style.transform = `translate(${dx}px, ${dy}px)`;
-    op.r = { ...w, x: Math.round(w.x + dx / C), y: Math.round(w.y + dy / C) };
+    op.r = { ...w, x: Math.round(w.x + dx / C), y: Math.round(w.y + dy / CY) };
     op.r.x = Math.max(0, Math.min(gcn() - w.w, op.r.x)); op.r.y = Math.max(cur.res || 0, Math.min(GR - w.h, op.r.y));
   } else {
     const nw = Math.max(min[0], Math.min(gcn() - w.x, Math.round(w.w + dx / C)));
-    const nh = Math.max(min[1], Math.min(GR - w.y, Math.round(w.h + dy / C)));
+    const nh = Math.max(min[1], Math.min(GR - w.y, Math.round(w.h + dy / CY)));
     op.r = { ...w, w: nw, h: nh };
-    el.style.width = Math.max(min[0] * C, w.w * C + dx) + 'px'; el.style.height = Math.max(min[1] * C, w.h * C + dy) + 'px';
+    el.style.width = Math.max(min[0] * C, w.w * C + dx) + 'px'; el.style.height = Math.max(min[1] * CY, w.h * CY + dy) + 'px';
     el.querySelector('.sz').textContent = nw + ' × ' + nh;
   }
-  Object.assign(ghost.style, { left: op.r.x * C + 'px', top: op.r.y * C + 'px', width: op.r.w * C + 'px', height: op.r.h * C + 'px' });
+  Object.assign(ghost.style, { left: op.r.x * C + 'px', top: op.r.y * CY + 'px', width: op.r.w * C + 'px', height: op.r.h * CY + 'px' });
   ghost.classList.add('on'); ghost.classList.toggle('bad', !fits(op.r, w.id));
 }
 function editUp() {

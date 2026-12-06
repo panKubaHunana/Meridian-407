@@ -2,6 +2,11 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.4.0 – 6. 12. 2026 (plocha rádia 768 × 710)
+- Rádio: Meridian vyplní celou plochu mezi lištami rádia (768 × 710), stejně jako dřív Dash
+- Rádio: všechny plochy a okna přepočítané na nižší okno, lišty výrobce zůstávají vidět
+- Web a mobil beze změny (náhled nízkého okna: adresa ?h=710)
+
 ## 4.3.7 – 6. 12. 2026 (celá obrazovka, pod lištami rádia)
 - Rádio: Meridian se pokusí kreslit i pod lištami rádia – celá obrazovka 768 × 1024
 

@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Aktualizace z GitHubu: stažení nové verze a instalace přes starou. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Skrytí lišt výrobce na Androidu 10 (policy_control). Povoluje se jednou přes adb pm grant. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        xmlns:tools="http://schemas.android.com/tools" tools:ignore="ProtectedPermissions" />
 
     <!-- Aplikace, které Meridian spouští (Android 11+ je jinak nevidí). -->
     <queries>

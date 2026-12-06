@@ -61,6 +61,12 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(bridge, "MeridianAndroid")
         gps = Gps(this) { lat, lon, speedKmh, heading -> bridge.push("gps", "$lat,$lon,$speedKmh,$heading") }
         setContentView(web)
+        // Meridian kreslí celou plochu 768 × 1024 sám: odsazení od lišt rádia se nepoužije (4.3.6).
+        window.decorView.setOnApplyWindowInsetsListener { v, insets ->
+            @Suppress("DEPRECATION")
+            v.onApplyWindowInsets(insets.consumeSystemWindowInsets())
+        }
+        hideBarsBySetting()
         hideBars()
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         Updater.onStart(this)
@@ -82,13 +88,29 @@ class MainActivity : Activity() {
                     it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 }
             }
+            // Bez LAYOUT_STABLE: s ním Android 10 dál odsazoval obsah o výšku (už skrytých) lišt (4.3.6).
             @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_FULLSCREEN or
+            window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN or
                 View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
         } catch (e: Throwable) {
             // Lišty zůstanou vidět, Meridian běží dál.
         }
+    }
+
+    /**
+     * Lišty výrobce (horní ikony, spodní klimatizace) na Androidu 10 schová jen systémové nastavení
+     * policy_control. Zapíše ho sám, pokud mu ho Jakub jednou povolil přes adb
+     * (pm grant cz.kuba.meridian android.permission.WRITE_SECURE_SETTINGS); jinak nic nedělá.
+     */
+    private fun hideBarsBySetting() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return // od Androidu 11 nastavení neexistuje
+        if (checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != PackageManager.PERMISSION_GRANTED) return
+        try {
+            val want = "immersive.full=$packageName"
+            if (android.provider.Settings.Global.getString(contentResolver, "policy_control") != want)
+                android.provider.Settings.Global.putString(contentResolver, "policy_control", want)
+        } catch (e: Throwable) { /* rádio nastavení nepovolí – lišty zůstanou */ }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

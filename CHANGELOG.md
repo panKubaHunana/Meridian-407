@@ -2,6 +2,10 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.3.6 – 6. 12. 2026 (celá obrazovka v rádiu)
+- Rádio: Meridian přes celou obrazovku 768 × 1024 (už se neodsazuje od skrytých lišt)
+- Rádio: lišty výrobce umí Meridian schovat sám (po jednorázovém povolení přes adb)
+
 ## 4.3.5 – 6. 12. 2026 (oprava pádu v rádiu)
 - Oprava: aplikace v rádiu padala hned po spuštění (Android 10 uvnitř rádia)
 - Skrytí lišt rádia funguje i na Androidu 10; když se nepodaří, Meridian běží dál

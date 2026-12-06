@@ -2,6 +2,9 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.3.7 – 6. 12. 2026 (celá obrazovka, pod lištami rádia)
+- Rádio: Meridian se pokusí kreslit i pod lištami rádia – celá obrazovka 768 × 1024
+
 ## 4.3.6 – 6. 12. 2026 (celá obrazovka v rádiu)
 - Rádio: Meridian přes celou obrazovku 768 × 1024 (už se neodsazuje od skrytých lišt)
 - Rádio: lišty výrobce umí Meridian schovat sám (po jednorázovém povolení přes adb)

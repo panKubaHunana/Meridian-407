@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -60,6 +61,15 @@ class MainActivity : Activity() {
         bridge = Bridge(this, web)
         web.addJavascriptInterface(bridge, "MeridianAndroid")
         gps = Gps(this) { lat, lon, speedKmh, heading -> bridge.push("gps", "$lat,$lon,$speedKmh,$heading") }
+        // Firmware rádia (QF) dává každé aplikaci jen rámeček [0,160]–[768,870] mezi svými lištami
+        // (StatusBar 160 px, com.qf.navigationbar 154 px). Pokus o celou obrazovku 768 × 1024 (4.3.7).
+        @Suppress("DEPRECATION")
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_FULLSCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_OVERSCAN
+        )
         setContentView(web)
         // Meridian kreslí celou plochu 768 × 1024 sám: odsazení od lišt rádia se nepoužije (4.3.6).
         window.decorView.setOnApplyWindowInsetsListener { v, insets ->

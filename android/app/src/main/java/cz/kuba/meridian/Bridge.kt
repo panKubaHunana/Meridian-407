@@ -119,6 +119,38 @@ class Bridge(private val activity: Activity, private val web: WebView) {
         }
     }
 
+    /**
+     * 4.4.2: Uloží soubor (export do Excelu) do Stažené soubory/Meridian a nabídne sdílení – stejně jako Dash.
+     * WebView sám stahovat neumí (nemá DownloadListener), proto přes most. [b64] = obsah v Base64.
+     * Vrací "ok:Stažené soubory/Meridian/<název>" nebo "err:<důvod>".
+     */
+    @JavascriptInterface
+    fun saveFile(name: String, mime: String, b64: String): String {
+        val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "Meridian.xlsx" }
+        return try {
+            val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+            val values = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safe)
+                put(android.provider.MediaStore.Downloads.MIME_TYPE, mime)
+                put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/Meridian")
+            }
+            val r = activity.contentResolver
+            val uri = r.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: return "err:Do Stažených souborů nejde zapisovat"
+            (r.openOutputStream(uri) ?: return "err:Soubor nejde otevřít").use { it.write(bytes) }
+            activity.runOnUiThread {
+                try {
+                    val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    activity.startActivity(Intent.createChooser(send, "Odeslat soubor").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) { /* rádio nemá aplikaci ke sdílení – soubor zůstává ve Stažených */ }
+            }
+            "ok:Stažené soubory/Meridian/$safe"
+        } catch (e: Exception) {
+            "err:" + (e.message ?: e.javaClass.simpleName)
+        }
+    }
+
     /** Ruční kontrola aktualizace (Nastavení → Chování aplikace). */
     @JavascriptInterface
     fun checkUpdate() = Updater.check(activity, manual = true)

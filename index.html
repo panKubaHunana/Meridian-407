@@ -26,7 +26,7 @@
 html,body{height:100%;background:#050607;color:#E9EEF2;font:15px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
 #holder{position:relative;flex:none}
-#screen{position:absolute;left:0;top:0;width:var(--sw);height:var(--sh);transform-origin:0 0;overflow:hidden;background:#000;border-radius:6px;touch-action:none;cursor:grab}
+#screen{position:absolute;left:0;top:0;width:var(--sw);height:var(--sh);transform-origin:0 0;overflow:hidden;overflow:clip;background:#000;border-radius:6px;touch-action:none;cursor:grab}
 #screen.drag{cursor:grabbing}
 
 /* Tapeta: pevná, při přechodu se jen jemně posune (paralaxa), plochy jsou zatím prázdné. */
@@ -688,6 +688,19 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .bf .ck{display:flex;align-items:center;gap:12px;font-size:16px;color:#EEF2F6;letter-spacing:0}
 .bf .ck input{width:28px;height:28px;accent-color:#3DDC84}
 .bf .auto{font-size:12.5px;color:#8DF0B5}
+/* 4.4.2: úprava a mazání záznamů */
+.bf .del{display:none;color:#FF9B8A;box-shadow:inset 0 0 0 1.5px rgba(255,107,61,.55)}.bf.ed .del{display:flex}.bf .del.arm{background:rgba(255,80,50,.25)}
+.bf input[type=date]{color-scheme:dark}
+.br[data-b=ed]{cursor:pointer}.br[data-b=ed]:active{background:rgba(255,255,255,.1)}
+#screen.sh .bk .bf{top:8px;bottom:8px;gap:10px;padding:16px;overflow-y:auto}
+#screen.sh .bk .bf input,#screen.sh .bk .bf select{height:46px}
+#screen.sh .bk .bf .bx button{height:48px}
+#screen.sh .bk .bf .auto{display:none}
+/* 4.4.2: v okně 710 byl seznam tankování schovaný pod grafem – menší statistiky a graf, seznam je vidět */
+#screen.sh .bk .bstat{margin-top:10px}#screen.sh .bk .bstat div{padding:7px 12px}#screen.sh .bk .bstat b{font-size:17px}
+#screen.sh .bk .fch{height:84px;margin-top:8px}
+#screen.sh .bk .hw>.bx{bottom:14px}#screen.sh .bk .hw>.bx button{height:50px}
+#screen.sh .bk .bl{bottom:74px}#screen.sh .bk .hw[data-w=fuel] .bl{top:var(--lts,268px)}
 .nx{display:flex;align-items:center;gap:16px;margin-top:16px;padding:16px 18px;border-radius:20px;background:linear-gradient(160deg,rgba(61,155,255,.12),rgba(61,155,255,.03));box-shadow:inset 0 0 0 1.5px rgba(61,155,255,.45)}
 .nx.due{background:linear-gradient(160deg,rgba(255,176,32,.14),rgba(255,176,32,.03));box-shadow:inset 0 0 0 1.5px rgba(255,176,32,.6)}
 .nx svg{width:34px;height:34px;color:#A9D2FF;flex:none}.nx.due svg{color:#FFC86B}
@@ -817,7 +830,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.4.1</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.4.2</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -953,16 +966,17 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
   </section>
 
   <section class="hw" data-w="fuel" style="--c:#FFB020"><button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
-    <h2>Tankování</h2><p class="sub">Stav tachometru se zapíše sám</p>
+    <h2>Tankování</h2><p class="sub">Tachometr se předvyplní – klepnutím na záznam ho opravíš</p>
     <div class="bstat"><div><small>SKUTEČNÁ SPOTŘEBA</small><b class="fsAvg">—</b></div><div><small>CENA ZA LITR</small><b class="fsPrice">—</b></div><div><small>ZA 30 DNÍ</small><b class="fsMonth">—</b></div></div>
     <div class="fch"><header><span>SPOTŘEBA V ČASE · l/100 km</span><b class="fchT">—</b></header><div class="fchG"></div><p class="fwn"></p></div>
     <div class="bl" style="--lt:376px" id="bkFuel"></div>
     <div class="bx"><button class="p" type="button" data-b="addF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Přidat tankování</button><button class="x" type="button" data-b="xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8.5 12.5l5 5M13.5 12.5l-5 5"/></svg>Export do Excelu</button></div>
     <form class="bf" data-f="fuel" autocomplete="off"><h3>Nové tankování</h3>
-      <p class="auto">Stav tachometru <b class="fOdo">—</b> km a poloha se zapíšou automaticky.</p>
+      <p class="auto">Tachometr je předvyplněný – když nesedí se štítem, přepiš ho.</p>
       <div class="two"><label>LITRY<input name="l" inputmode="decimal" required placeholder="např. 45,3"></label><label>CENA CELKEM (Kč)<input name="k" inputmode="decimal" required placeholder="např. 1 720"></label></div>
+      <div class="two"><label>TACHOMETR (km)<input name="o" inputmode="numeric" required placeholder="např. 214 380"></label><label>DATUM<input name="d" type="date" required></label></div>
       <label class="ck"><input type="checkbox" name="full" checked>Plná nádrž (pro výpočet spotřeby)</label>
-      <div class="bx" style="position:static;margin-top:auto"><button type="button" data-b="cancel">Zrušit</button><button class="x" type="submit">Uložit</button></div></form>
+      <div class="bx" style="position:static;margin-top:auto"><button type="button" class="del" data-b="del">Smazat</button><button type="button" data-b="cancel">Zrušit</button><button class="x" type="submit">Uložit</button></div></form>
   </section>
 
   <section class="hw" data-w="srv" style="--c:#B48CFF"><button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
@@ -971,11 +985,12 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     <div class="bl" style="--lt:206px" id="bkSrv"></div>
     <div class="bx"><button class="p" type="button" data-b="addS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Přidat záznam</button><button class="x" type="button" data-b="xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8.5 12.5l5 5M13.5 12.5l-5 5"/></svg>Export do Excelu</button></div>
     <form class="bf" data-f="srv" autocomplete="off"><h3>Nový záznam servisu</h3>
-      <p class="auto">Stav tachometru <b class="fOdo">—</b> km a datum se zapíšou automaticky.</p>
+      <p class="auto">Tachometr a datum jsou předvyplněné – můžeš je přepsat.</p>
       <label>ÚKON<select name="it"><option>Výměna oleje a filtru</option><option>Vzduchový filtr</option><option>Kabinový filtr</option><option>Palivový filtr</option><option>Brzdové destičky</option><option>Brzdová kapalina</option><option>Rozvody</option><option>Pneumatiky – přezutí</option><option>STK a emise</option><option>Jiná oprava</option></select></label>
+      <div class="two"><label>TACHOMETR (km)<input name="o" inputmode="numeric" required placeholder="např. 214 380"></label><label>DATUM<input name="d" type="date" required></label></div>
       <div class="two"><label>CENA (Kč)<input name="k" inputmode="decimal" placeholder="nepovinné"></label><label>PŘÍŠTĚ ZA (km)<input name="n" inputmode="numeric" placeholder="např. 15 000"></label></div>
       <label>POZNÁMKA<input name="t" placeholder="nepovinné"></label>
-      <div class="bx" style="position:static;margin-top:auto"><button type="button" data-b="cancel">Zrušit</button><button class="x" type="submit">Uložit</button></div></form>
+      <div class="bx" style="position:static;margin-top:auto"><button type="button" class="del" data-b="del">Smazat</button><button type="button" data-b="cancel">Zrušit</button><button class="x" type="submit">Uložit</button></div></form>
   </section>
 
   <nav class="dock" aria-label="Kniha vozu">
@@ -1066,7 +1081,9 @@ const W = 768, CELL = 25; // rozestup buněk kříže v px
 // proto se Meridian v nízkém okně přepne na nižší rozložení (třída .sh, proměnná --sh).
 // Na webu lze nižší rozložení vyzkoušet adresou ?h=710.
 const H_ASK = (+new URLSearchParams(location.search).get('h')) || 0;
-const wantH = () => { const h = H_ASK || (NAT ? Math.round(innerHeight * W / Math.max(1, innerWidth)) : 1024); return h > 0 && h < 900 ? Math.max(640, h) : 1024; };
+// 4.4.2: v rádiu se výška bere jako největší dosud viděná – klávesnice okno zmenší, ale plocha se nemá přepočítat ani zmenšit (jako Dash)
+let vw = 0, vh = 0; const winH = () => { if (innerWidth !== vw) { vw = innerWidth; vh = 0; } vh = Math.max(vh, innerHeight); return vh; };
+const wantH = () => { const h = H_ASK || (NAT ? Math.round(winH() * W / Math.max(1, innerWidth)) : 1024); return h > 0 && h < 900 ? Math.max(640, h) : 1024; };
 let H = wantH();
 const SHORT = () => H < 1024;
 // Řádek mřížky widgetů: 32 px, v nízkém okně menší (26 řad se vejde do výšky okna).
@@ -1213,7 +1230,7 @@ function setH(h) {
 const fit = () => {
   const h = wantH(); if (h !== H || !fit.done) { fit.done = true; setH(h); }
   const bar = document.getElementById('bar').offsetHeight + 36;
-  scale = NAT ? Math.min(innerWidth / W, innerHeight / H) : Math.min((innerWidth - 24) / W, (innerHeight - bar) / H, 1.5);
+  scale = NAT ? Math.min(innerWidth / W, winH() / H) : Math.min((innerWidth - 24) / W, (innerHeight - bar) / H, 1.5);
   screen.style.transform = `scale(${scale})`;
   holder.style.width = W * scale + 'px'; holder.style.height = H * scale + 'px';
 };
@@ -1447,7 +1464,7 @@ function sample(back = 0) {
   }
 }
 const fmt = (v, d = 1) => v == null || isNaN(v) ? '—' : v.toFixed(d).replace('.', ',');
-const int = v => Math.round(v).toLocaleString('cs-CZ');
+const int = v => v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('cs-CZ');
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const HINT = '<p class="hint">Klepnutím zavřeš</p>';
 const I_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
@@ -1458,7 +1475,7 @@ const DOORS = { fl: 'přední levé dveře', fr: 'přední pravé dveře', rl: '
 // --- Stav systémů pro kontrolu: ok / warn / na (bez dat) ---
 function status(k) {
   if (k === 'eng') return !D.obd ? 'na' : (D.cool >= (globalThis.SET ? SET.coolWarn : 105) || D.dtc.some(c => c[2] === 'eng')) ? 'warn' : 'ok';
-  if (k === 'chg') return !D.obd ? 'na' : (D.rpm > 500 ? D.volts < 13.3 : D.volts < 12.2) ? 'warn' : 'ok';
+  if (k === 'chg') return !D.obd || D.volts == null ? 'na' : (D.rpm > 500 ? D.volts < 13.3 : D.volts < 12.2) ? 'warn' : 'ok';
   if (k === 'door') return !D.can ? 'na' : Object.values(D.doors).some(Boolean) ? 'warn' : 'ok';
   if (k === 'warn') return !D.can ? 'na' : D.warnings.length ? 'warn' : 'ok';
   if (k === 'hb') return !D.can ? 'na' : 'ok';
@@ -1466,7 +1483,7 @@ function status(k) {
 const openDoors = () => Object.keys(DOORS).filter(k => D.doors[k]).map(k => DOORS[k]);
 function detail(k) {
   if (k === 'eng') return !D.obd ? 'OBD adaptér není připojen' : 'Chladivo ' + D.cool + ' °C · ' + (D.dtc.some(c => c[2] === 'eng') ? 'kódy závad: ' + D.dtc.filter(c => c[2] === 'eng').map(c => c[0]).join(', ') : 'bez kódů závad motoru');
-  if (k === 'chg') return !D.obd ? 'OBD adaptér není připojen' : 'Napětí ' + fmt(D.volts) + ' V při ' + int(D.rpm) + ' ot/min (běžně 13,5–14,8 V)';
+  if (k === 'chg') return !D.obd ? 'OBD adaptér není připojen' : D.volts == null ? 'Adaptér nehlásí napětí' : 'Napětí ' + fmt(D.volts) + ' V při ' + int(D.rpm) + ' ot/min (běžně 13,5–14,8 V)';
   if (k === 'door') { const o = openDoors(); return o.length ? 'Otevřeno: ' + o.join(', ') : 'Všechny dveře, kufr i kapota zavřené'; }
   if (k === 'warn') return D.warnings.length ? D.warnings.join(', ') : 'Vůz nehlásí žádnou výstrahu';
 }
@@ -1813,12 +1830,13 @@ screen.addEventListener('pointerdown', e => { if (DW && DW.classList.contains('o
 
 // --- Palubní počítač, výstrahy ---
 function tripUpd(el, w) {
-  const i = w.tab || 0, t = D.trips[i];
+  const i = w.tab || 0, t = D.trips[i] || {}; // 4.4.2: CAN box může posílat data i bez palubního počítače
   el.querySelectorAll('.seg button').forEach((b, j) => b.classList.toggle('on', j === i));
   const [a, b, c] = el.querySelectorAll('.rows b');
-  a.innerHTML = D.can ? int(t.km) + '<small>km</small>' : '—';
-  b.innerHTML = D.can ? fmt(t.avg) + '<small>l/100</small>' : '—';
-  c.innerHTML = D.can ? int(t.kmh) + '<small>km/h</small>' : '—';
+  const u = (v, s) => v == null ? '—' : v + '<small>' + s + '</small>';
+  a.innerHTML = D.can ? u(t.km == null ? null : int(t.km), 'km') : '—';
+  b.innerHTML = D.can ? u(t.avg == null ? null : fmt(t.avg), 'l/100') : '—';
+  c.innerHTML = D.can ? u(t.kmh == null ? null : int(t.kmh), 'km/h') : '—';
 }
 function warnUpd(el) {
   const w = D.warnings, bd = el.querySelector('.bd'), ic = el.querySelector('.ic');
@@ -1908,9 +1926,10 @@ function dvHTML() {
     'Okamžitá a průměrná spotřeba, ujetá vzdálenost (Trip 1) a dojezd z palubního počítače vozu.', 'CAN box · palubní počítač');
 }
 function dvUpd(el) {
-  const t = D.trips[0], [a, b, c] = el.querySelectorAll('.rows b');
+  const t = D.trips[0] || {}, [a, b, c] = el.querySelectorAll('.rows b');
   el.querySelector('.big').innerHTML = !D.can ? '—' : D.inst == null ? 'stojí' : fmt(D.inst) + '<small>l/100 km</small>';
-  a.innerHTML = D.can ? fmt(t.avg) + '<small>l/100</small>' : '—'; b.innerHTML = D.can ? int(t.km) + '<small>km</small>' : '—'; c.innerHTML = D.can ? int(D.range) + '<small>km</small>' : '—';
+  const u = (v, s) => v == null ? '—' : v + '<small>' + s + '</small>';
+  a.innerHTML = D.can && t.avg != null ? u(fmt(t.avg), 'l/100') : '—'; b.innerHTML = D.can && t.km != null ? u(int(t.km), 'km') : '—'; c.innerHTML = D.can && D.range != null ? u(int(D.range), 'km') : '—';
 }
 const NVI = {
   home: ['Domů', '#3DDC84', '<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>'], work: ['Práce', '#4FB8F0', '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>'],
@@ -2333,7 +2352,7 @@ const KEY = 'meridian.kniha.v1';
 const n0 = (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
 const tm = d => new Date(d).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
 const dt = d => new Date(d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
-const gps = (a, o) => a == null ? '—' : a.toFixed(5) + ', ' + o.toFixed(5);
+const gps = (a, o) => a == null || o == null ? '—' : a.toFixed(5) + ', ' + o.toFixed(5);
 const esc2 = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Ukázková data (v autě se plní samo: jízdy z OBD/GPS, tachometr z CAN boxu nebo OBD)
 function seed() {
@@ -2355,21 +2374,34 @@ const fresh = () => globalThis.MeridianAndroid ? { odo: 0, trips: [], fuel: [], 
 let B; try { B = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { B = fresh(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch {} };
 // --- Jízda = od nastartování do zhasnutí motoru ---
-let trip = null, last = performance.now();
+let trip = null, last = performance.now(), lastAt = Date.now();
+// 4.4.2: poloha jen ze skutečného GPS (max. 2 min stará); bez signálu se zapíše „—“, ne výchozí bod ukázky
+const pos = () => { if (!NAT) return [C.lat, C.lon]; const G = globalThis.GPSFIX; return G && Date.now() - G.t < 12e4 ? [G.lat, G.lon] : null; };
+// 4.4.2: spotřeba jízdy jen z palubního počítače (CAN box). Bez něj „—“ (dřív odhad 0,8 l/h dával nesmysly).
+const tripAvg = t => t.km > .1 && t.fk >= t.km * .8 ? +(t.fuel / t.km * 100).toFixed(1) : null;
+function finish(t, end, b) {
+  if (t.km >= Math.max(.05, SET.tripMin)) B.trips.push({ s: t.s, e: Math.max(end, t.s), a: t.a, b, o0: +t.o0.toFixed(1), o1: +(t.o1 != null ? t.o1 : t.o0 + t.km).toFixed(1), km: +t.km.toFixed(1), avg: tripAvg(t) });
+}
 function engine(on) {
-  if (on && !trip) trip = { s: Date.now(), a: [C.lat, C.lon], o0: B.odo, km: 0, fuel: 0 };
-  else if (!on && trip) {
-    if (trip.km >= Math.max(.05, SET.tripMin)) B.trips.push({ s: trip.s, e: Date.now(), a: trip.a, b: [C.lat, C.lon], o0: +trip.o0.toFixed(1), o1: +B.odo.toFixed(1), km: +trip.km.toFixed(1), avg: trip.km ? +(trip.fuel / trip.km * 100).toFixed(1) : null });
-    trip = null; save();
-  }
+  if (on && !trip) { trip = { s: Date.now(), a: pos(), o0: B.odo, km: 0, fuel: 0, fk: 0, u: Date.now(), p: pos() }; B.cur = trip; save(); }
+  else if (!on && trip) { finish(trip, Date.now(), pos() || trip.p); trip = null; delete B.cur; save(); }
   draw();
 }
+// 4.4.2: rozjetá jízda se ukládá průběžně (B.cur). Když rádio usne nebo se vypne dřív, než Meridian pozná zhasnutí,
+// jízda se nezahodí: po probuzení / novém spuštění se uzavře k času posledního záznamu.
+const GAP = 12e4; // déle než 2 min bez běhu Meridianu = rádio spalo → jízda skončila
+if (B.cur) { const c = B.cur; delete B.cur; c.fk = c.fk || 0; if (Date.now() - (c.u || c.s) < GAP) { trip = c; B.cur = trip; } else finish(c, c.u || c.s, c.p || null); save(); }
+let saveAt = 0;
 setInterval(() => { // přičítání km z rychlosti (v autě z OBD / CAN boxu)
-  const t = performance.now(), dh = (t - last) / 36e5; last = t;
+  const t = performance.now(), now = Date.now(), dh = Math.min(t - last, 5000) / 36e5, slept = now - lastAt > GAP; last = t; lastAt = now;
+  if (trip && slept) { finish(trip, trip.u, trip.p); trip = null; delete B.cur; save(); draw(); return; }
   if (C.odoCan && (C.odoCan > B.odo || B.odo - C.odoCan > 2)) { B.odo = C.odoCan; save(); } // tachometr z CAN boxu má přednost
   if (!trip || !C.obd) return;
   const dk = (C.speed || 0) * dh; trip.km += dk; B.odo += dk;
-  trip.fuel += C.speed > 0 && C.inst ? C.inst * dk / 100 : .8 * dh; // volnoběh nafty ~0,8 l/h
+  if (C.can && C.inst != null && C.speed > 0) { trip.fuel += C.inst * dk / 100; trip.fk += dk; } // palubní počítač vozu
+  else if (C.can && !C.speed) trip.fuel += .8 * dh; // stání: volnoběh nafty ~0,8 l/h (jen když CAN box jede)
+  trip.u = now; trip.o1 = B.odo; const p = pos(); if (p) trip.p = p;
+  if (now - saveAt > 15e3) { saveAt = now; save(); } // průběžné uložení
 }, 500);
 // --- Výpočty ---
 function fuelStats() {
@@ -2413,14 +2445,14 @@ function draw() {
   // živá jízda
   const lv = $b('.live'); lv.classList.toggle('off', !trip);
   $b('.lvT').textContent = trip ? 'Jízda probíhá · odjezd ' + tm(trip.s) : 'Motor je vypnutý';
-  $b('.lvS').textContent = trip ? `${n0(trip.km, 1)} km · Ø ${trip.km > .1 ? n0(trip.fuel / trip.km * 100, 1) : '—'} l/100 km · tachometr ${n0(B.odo, 1)} km` : 'Jízda se zapíše sama po nastartování';
+  $b('.lvS').textContent = trip ? `${n0(trip.km, 1)} km · Ø ${tripAvg(trip) == null ? '—' : n0(tripAvg(trip), 1)} l/100 km · tachometr ${n0(B.odo, 1)} km` : 'Jízda se zapíše sama po nastartování';
   $b('[data-b="eng"]').textContent = trip ? 'Ukázka: zhasnout' : 'Ukázka: nastartovat';
   // seznam jízd po dnech
   let h = '', lastD = '';
   for (const t of B.trips.slice().sort((a, b) => b.s - a.s)) {
     const d = dt(t.s); if (d !== lastD) { const dd = B.trips.filter(x => dt(x.s) === d); h += `<h4>${d.toUpperCase()} · ${dd.length} ${jz(dd.length)} · ${n0(dd.reduce((s, x) => s + x.km, 0), 1)} KM</h4>`; lastD = d; }
     h += `<div class="br"><b>${tm(t.s)} → ${tm(t.e)}</b><b class="r">${n0(t.km, 1)} km</b>
-      <small>Start ${gps(...t.a)}<br>Cíl ${gps(...t.b)}</small><small class="r">Tachometr<br><em>${n0(t.o0)} → ${n0(t.o1)}</em><br>Ø ${t.avg == null ? '—' : n0(t.avg, 1) + ' l/100'}</small></div>`;
+      <small>Start ${gps(...(t.a || []))}<br>Cíl ${gps(...(t.b || []))}</small><small class="r">Tachometr<br><em>${n0(t.o0)} → ${n0(t.o1)}</em><br>Ø ${t.avg == null ? '—' : n0(t.avg, 1) + ' l/100'}</small></div>`;
   }
   $b('#bkTrips').innerHTML = h || '<p class="sub">Zatím žádná jízda.</p>';
   // tankování
@@ -2433,11 +2465,11 @@ function draw() {
   $b('.fchT').textContent = tr.last ? (tr.pct >= 0 ? '▲ ' : '▼ ') + n0(Math.abs(tr.pct), 0) + ' % proti průměru' : '';
   $b('.fchG').outerHTML = `<div class="fchG" style="flex:1;display:flex">${tr.per.length >= 2 ? chart(tr.per, tr.per.reduce((s2, q) => s2 + q.c * q.km, 0) / tr.per.reduce((s2, q) => s2 + q.km, 0), tr.warn) : '<div class="em">Graf se ukáže po 3 plných tankováních</div>'}</div>`;
   $b('.fwn').textContent = tr.warn ? `Spotřeba stoupla na ${n0(tr.last.c, 1)} l/100 (průměr ${n0(tr.avg, 1)}). Možné příčiny u 2.0 HDi: tlak pneumatik, vzduchový filtr, zanesený EGR nebo filtr pevných částic, termostat, hodně krátkých jízd.` : '';
-  $b('#bkFuel').innerHTML = fs.map(x => { const p = per.find(q => q.x === x); return `<div class="br"><b>${dt(x.t)} · ${n0(x.l, 1)} l</b><b class="r">${n0(x.k)} Kč</b>
+  $b('#bkFuel').innerHTML = fs.map(x => { const p = per.find(q => q.x === x); return `<div class="br" data-b="ed" data-k="fuel" data-t="${x.t}"><b>${dt(x.t)} · ${n0(x.l, 1)} l</b><b class="r">${n0(x.k)} Kč</b>
     <small>Tachometr ${n0(x.o)} km · ${n0(x.k / x.l, 2)} Kč/l${x.full ? ' · plná' : ''}</small><small class="r">${p ? 'spotřeba ' + n0(p.c, 1) + ' l/100' : ''}</small></div>`; }).join('') || '<p class="sub">Zatím žádné tankování.</p>';
   // servis
   const ss = B.srv.slice().sort((a, b) => b.t - a.t);
-  $b('#bkSrv').innerHTML = ss.map(x => `<div class="br"><b>${esc2(x.it)}</b><b class="r">${x.k ? n0(x.k) + ' Kč' : ''}</b>
+  $b('#bkSrv').innerHTML = ss.map(x => `<div class="br" data-b="ed" data-k="srv" data-t="${x.t}"><b>${esc2(x.it)}</b><b class="r">${x.k ? n0(x.k) + ' Kč' : ''}</b>
     <small>${dt(x.t)} · tachometr ${n0(x.o)} km${x.tx ? ' · ' + esc2(x.tx) : ''}</small><small class="r">${x.n ? 'příště v ' + n0(x.o + x.n) + ' km' : ''}</small></div>`).join('');
   const nx = $b('.nx'); if (ns) { const left = ns.at - B.odo; nx.classList.toggle('due', left < SET.svcWarn); $b('.nxT').textContent = `${ns.it} za ${n0(Math.max(0, left))} km`; $b('.nxS').textContent = `při ${n0(ns.at)} km · naposledy ${dt(ns.t)}`; }
   else { $b('.nxT').textContent = 'Žádný plánovaný servis'; $b('.nxS').textContent = 'U záznamu vyplň „příště za km“'; }
@@ -2476,7 +2508,7 @@ function xlsx(first) {
   const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
   const S = {
     trips: ['Kniha jízd', [['Datum', 'Odjezd', 'Příjezd', 'Start GPS', 'Cíl GPS', 'Tachometr začátek (km)', 'Tachometr konec (km)', 'Vzdálenost (km)', 'Průměrná spotřeba (l/100 km)']]
-      .concat(B.trips.slice().sort((a, b) => a.s - b.s).map(t => [dt(t.s), tm(t.s), tm(t.e), gps(...t.a), gps(...t.b), r1(t.o0), r1(t.o1), r1(t.km), t.avg == null ? '' : r1(t.avg)])), [12, 9, 9, 22, 22, 14, 14, 12, 16]],
+      .concat(B.trips.slice().sort((a, b) => a.s - b.s).map(t => [dt(t.s), tm(t.s), tm(t.e), gps(...(t.a || [])), gps(...(t.b || [])), r1(t.o0), r1(t.o1), r1(t.km), t.avg == null ? '' : r1(t.avg)])), [12, 9, 9, 22, 22, 14, 14, 12, 16]],
     fuel: ['Tankování', [['Datum', 'Tachometr (km)', 'Litry', 'Cena celkem (Kč)', 'Cena za litr (Kč)', 'Plná nádrž', 'Spotřeba (l/100 km)']]
       .concat((() => { const per = fuelStats(); return B.fuel.slice().sort((a, b) => a.t - b.t).map(x => { const p = per.find(q => q.x === x); return [dt(x.t), r1(x.o), r2(x.l), r2(x.k), r2(x.k / x.l), x.full ? 'ano' : 'ne', p ? r1(p.c) : '']; }); })()), [12, 14, 9, 15, 15, 11, 16]],
     srv: ['Servis', [['Datum', 'Tachometr (km)', 'Úkon', 'Cena (Kč)', 'Příště za (km)', 'Příště při (km)', 'Poznámka']]
@@ -2494,6 +2526,17 @@ function xlsx(first) {
   ];
   const name = `Meridian-kniha-vozu-${new Date().toISOString().slice(0, 10)}.xlsx`, blob = zip(files);
   if (DL) { DL.save({ filename: name, data: blob }).then(() => say('Uloženo: ' + name), er => say(er && er.code === 'declined' ? 'Export zrušen' : 'Export tady nejde uložit')); return; }
+  // 4.4.2: v rádiu uloží soubor Android (WebView sám stahovat neumí) – Stažené soubory/Meridian + sdílení
+  if (NAT) {
+    if (!NAT.saveFile) { say('Export vyžaduje novější aplikaci – aktualizuj Meridian'); return; }
+    blob.arrayBuffer().then(buf => {
+      const u = new Uint8Array(buf); let s = '';
+      for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+      const r = String(NAT.saveFile(name, blob.type, btoa(s)));
+      say(r.startsWith('ok:') ? 'Uloženo: ' + r.slice(3) : 'Export se nepovedl: ' + r.replace(/^err:/, ''));
+    }).catch(() => say('Export se nepovedl'));
+    return;
+  }
   // V rádiu / sandboxu: běžné stažení souboru (v Android verzi uložení do Stažených nebo sdílení)
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -2512,6 +2555,19 @@ function openB(w) {
   BP.classList.toggle('open', !!ow); if (ow) { cross.classList.remove('on'); draw(); }
 }
 const num = v => parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+// 4.4.2: formulář pro nový záznam i úpravu existujícího (klepnutím na řádek); tachometr a datum jdou přepsat
+const ymd = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function formOpen(k, x) {
+  const f = $b(`.bf[data-f="${k}"]`); f.reset(); draw();
+  const del = f.querySelector('.del'); del.classList.remove('arm'); del.textContent = 'Smazat';
+  f.classList.toggle('ed', !!x); f.dataset.ed = x ? String(x.t) : '';
+  f.querySelector('h3').textContent = x ? (k === 'fuel' ? 'Upravit tankování' : 'Upravit záznam servisu') : (k === 'fuel' ? 'Nové tankování' : 'Nový záznam servisu');
+  const E = f.elements, odo = Math.round(x ? x.o : B.odo);
+  E.o.value = odo > 0 ? odo : ''; E.d.value = ymd(x ? x.t : Date.now());
+  if (x && k === 'fuel') { E.l.value = String(x.l).replace('.', ','); E.k.value = String(x.k).replace('.', ','); E.full.checked = !!x.full; }
+  if (x && k === 'srv') { E.it.value = x.it; E.k.value = x.k || ''; E.n.value = x.n || ''; E.t.value = x.tx || ''; }
+  f.classList.add('on');
+}
 BP.addEventListener('click', e => {
   const b = e.target.closest('[data-b], [data-h="close"]'); if (!b) return;
   const a = b.dataset.b || 'close';
@@ -2519,18 +2575,32 @@ BP.addEventListener('click', e => {
   else if (a === 'close') openB(null);
   else if (a === 'eng') engine(!trip);
   else if (a === 'xlsx') xlsx(ow || 'trips');
-  else if (a === 'addF' || a === 'addS') { const f = $b(`.bf[data-f="${a === 'addF' ? 'fuel' : 'srv'}"]`); f.reset(); draw(); f.classList.add('on'); }
+  else if (a === 'addF' || a === 'addS') formOpen(a === 'addF' ? 'fuel' : 'srv', null);
+  else if (a === 'ed') formOpen(b.dataset.k, (b.dataset.k === 'fuel' ? B.fuel : B.srv).find(x => String(x.t) === b.dataset.t) || null);
+  else if (a === 'del') {
+    if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Opravdu smazat?'; clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('arm'); b.textContent = 'Smazat'; }, 3000); return; }
+    const f = b.closest('.bf'), list = f.dataset.f === 'fuel' ? B.fuel : B.srv, i = list.findIndex(x => String(x.t) === f.dataset.ed);
+    if (i >= 0) list.splice(i, 1); save(); f.classList.remove('on'); draw(); say('Záznam smazán');
+  }
   else if (a === 'cancel') b.closest('.bf').classList.remove('on');
 });
 BP.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f));
+  const o = Math.round(num(v.o)); if (!(o > 0 && o < 2e6)) { say('Zadej stav tachometru'); return; }
+  const list = f.dataset.f === 'fuel' ? B.fuel : B.srv, old = f.dataset.ed ? list.find(x => String(x.t) === f.dataset.ed) : null;
+  // datum: dnešek = teď, jiný den = poledne toho dne; u úpravy se stejným dnem zůstane původní čas
+  const [yy, mm, dd] = String(v.d || '').split('-').map(Number), day = yy ? new Date(yy, mm - 1, dd, 12).getTime() : Date.now();
+  const t = old && ymd(old.t) === v.d ? old.t : v.d === ymd(Date.now()) ? Date.now() : day;
   if (f.dataset.f === 'fuel') {
     const l = num(v.l), k = num(v.k); if (!(l > 0 && l < 120) || !(k > 0)) { say('Zadej litry (do 120) a cenu'); return; }
-    B.fuel.push({ t: Date.now(), o: Math.round(B.odo), l, k, full: !!v.full, at: [C.lat, C.lon] });
+    const r = { t, o, l, k, full: !!v.full, at: old ? old.at : pos() };
+    if (old) Object.assign(old, r); else B.fuel.push(r);
   } else {
     const k = num(v.k), nn = num(v.n);
-    B.srv.push({ t: Date.now(), o: Math.round(B.odo), it: v.it, k: k > 0 ? k : 0, n: nn > 0 ? nn : 0, tx: (v.t || '').slice(0, 80) });
+    const r = { t, o, it: v.it, k: k > 0 ? k : 0, n: nn > 0 ? nn : 0, tx: (v.t || '').slice(0, 80) };
+    if (old) Object.assign(old, r); else B.srv.push(r);
   }
+  if (!old && o > B.odo) B.odo = o; // stav ze štítu je přesnější než součet ujetých km
   save(); f.classList.remove('on'); draw(); const tw = f.dataset.f === 'fuel' && fuelTrend(); say(tw && tw.warn ? `Uloženo · spotřeba +${n0(tw.pct, 0)} % proti průměru` : 'Uloženo');
 });
 screen.addEventListener('pointerdown', e => { if (ow && cur.id === 'right' && !e.target.closest('.hw, .dock')) openB(null); }, true);

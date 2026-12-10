@@ -2,6 +2,13 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.4.2 – 10. 12. 2026 (opravy z auditu: Kniha vozu)
+- Export do Excelu v rádiu: soubor se uloží do Stažené soubory/Meridian a nabídne se odeslání
+- Kniha jízd: rozjetá jízda se průběžně ukládá – neztratí se, když se rádio vypne dřív
+- Tankování a servis: tachometr a datum jdou přepsat, záznam jde upravit i smazat (klepni na něj)
+- Bez GPS se nezapíše vymyšlená poloha, spotřeba jízdy jen z palubního počítače vozu
+- Opravy: widget Palubní počítač už nezamrazí Diagnostiku, žádný falešný poplach Dobíjení, klávesnice nezmenší ani neposune plochu
+
 ## 4.4.1 – 6. 12. 2026 (navigace v plovoucím okně)
 - Navigace: nové tlačítko NAVIGOVAT – aplikace Mapy.com se otevře v plovoucím okně přesně přes mapu, ne přes celou obrazovku
 - Pokud plovoucí okna v rádiu nejsou zapnutá, Meridian je zapne sám (po povolení přes adb) a poradí, co udělat

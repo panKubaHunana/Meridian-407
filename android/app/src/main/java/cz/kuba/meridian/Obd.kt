@@ -31,6 +31,10 @@ class Obd(private val context: Context, private val out: (String, String) -> Uni
     @Volatile private var wantClear = false
     @Volatile private var status = "Odpojeno"
     @Volatile private var connected = false
+    @Volatile private var proto = "0"
+
+    /** 4.6.0: volba protokolu z Nastavení OBD (ELM327: ATSP0 automaticky, ATSP6 CAN 11/500, ATSP5 KWP rychlý start). */
+    fun setProto(p: String) { proto = when (p) { "can" -> "6"; "kwp" -> "5"; else -> "0" } }
 
     val isConnected: Boolean get() = connected
 
@@ -100,7 +104,7 @@ class Obd(private val context: Context, private val out: (String, String) -> Uni
         try {
             val port = Port(socket.inputStream, socket.outputStream)
             val ver = clean(port.ask("ATZ", 3500))
-            for (c in listOf("ATE0", "ATL0", "ATS0", "ATH0", "ATSP0")) port.ask(c, 1500)
+            for (c in listOf("ATE0", "ATL0", "ATS0", "ATH0", "ATSP$proto")) port.ask(c, 1500)
             state("Připojeno · hledám řídicí jednotku…", true)
             val probe = clean(port.ask("0100", 8000)).replace(" ", "")
             if (probe.contains("UNABLE") || probe.contains("ERROR") || probe.contains("NODATA")) {

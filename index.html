@@ -387,6 +387,20 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
    Třída #screen.sh, výška v --sh. Prvky přikotvené dole se posunou o 1024 − 710 = 314 px výš,
    prostřední části se zhustí. Na webu (1024) se nic nemění; náhled adresou ?h=710. */
 #screen.sh .grid,#screen.sh #gridov{height:calc(32px * var(--gr))}
+/* 4.6.0: otázka (účel jízdy, Tankoval jsi?) */
+#ask{position:absolute;left:50%;bottom:132px;z-index:60;width:520px;margin-left:-260px;padding:18px 20px 16px;border-radius:24px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(40,48,58,.94),rgba(10,13,17,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;gap:4px;opacity:0;transform:translateY(16px);transition:opacity .35s,transform .35s;pointer-events:none}
+#ask.on{opacity:1;transform:none;pointer-events:auto}
+#ask b{font-size:20px;font-weight:600;color:#F1F4F7}#ask span{font-size:14px;color:#9AA5AF}
+#ask .ab{display:flex;gap:10px;margin-top:12px}#ask .ab button{flex:1;height:56px;border:0;border-radius:16px;font:500 17px Inter,sans-serif;color:#E9EEF2;background:rgba(255,255,255,.08);cursor:pointer}
+#ask .ab button.p{color:#062012;background:#3DDC84}
+#ask i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#3D9BFF;transform-origin:0 50%;animation:askT linear forwards}
+@keyframes askT{to{transform:scaleX(0)}}
+.nv-q{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;z-index:3}
+.nv-q button{height:44px;padding:0 16px;border:0;border-radius:22px;font:500 14px Inter,sans-serif;color:#E9EEF2;background:rgba(10,14,20,.72);box-shadow:inset 0 0 0 1.5px rgba(61,155,255,.55);cursor:pointer}
+.kl .sub .demo{color:#FFB020}
+.hw .note [data-h=yt]{height:48px;padding:0 22px!important;font-size:15px;border-radius:14px;margin-top:4px}
 /* 4.5.0: lišta úprav v okně 710 px nahoře přes pevnou hlavičku (dřív byla pod okrajem – nešlo ukončit úpravy) */
 #screen.sh #editbar{top:6px;height:84px;padding:10px 12px 10px 18px;flex-direction:row;align-items:center;gap:12px;transform:translateY(-24px)}
 #screen.sh.edit #editbar{transform:none}
@@ -837,7 +851,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.5.0</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.6.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -980,7 +994,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     <div class="bx"><button class="p" type="button" data-b="addF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Přidat tankování</button><button class="x" type="button" data-b="xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8.5 12.5l5 5M13.5 12.5l-5 5"/></svg>Export do Excelu</button></div>
     <form class="bf" data-f="fuel" autocomplete="off"><h3>Nové tankování</h3>
       <p class="auto">Tachometr je předvyplněný – když nesedí se štítem, přepiš ho.</p>
-      <div class="two"><label>LITRY<input name="l" inputmode="decimal" required placeholder="např. 45,3"></label><label>CENA CELKEM (Kč)<input name="k" inputmode="decimal" required placeholder="např. 1 720"></label></div>
+      <div class="two"><label>LITRY<input name="l" inputmode="decimal" required placeholder="např. 45,3"></label><label><span class="kLbl">CENA CELKEM (Kč)</span><input name="k" inputmode="decimal" required placeholder="např. 1 720"></label></div>
       <div class="two"><label>TACHOMETR (km)<input name="o" inputmode="numeric" required placeholder="např. 214 380"></label><label>DATUM<input name="d" type="date" required></label></div>
       <label class="ck"><input type="checkbox" name="full" checked>Plná nádrž (pro výpočet spotřeby)</label>
       <div class="bx" style="position:static;margin-top:auto"><button type="button" class="del" data-b="del">Smazat</button><button type="button" data-b="cancel">Zrušit</button><button class="x" type="submit">Uložit</button></div></form>
@@ -996,7 +1010,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
       <label>ÚKON<select name="it"><option>Výměna oleje a filtru</option><option>Vzduchový filtr</option><option>Kabinový filtr</option><option>Palivový filtr</option><option>Brzdové destičky</option><option>Brzdová kapalina</option><option>Rozvody</option><option>Pneumatiky – přezutí</option><option>STK a emise</option><option>Jiná oprava</option></select></label>
       <div class="two"><label>TACHOMETR (km)<input name="o" inputmode="numeric" required placeholder="např. 214 380"></label><label>DATUM<input name="d" type="date" required></label></div>
       <div class="two"><label>CENA (Kč)<input name="k" inputmode="decimal" placeholder="nepovinné"></label><label>PŘÍŠTĚ ZA (km)<input name="n" inputmode="numeric" placeholder="např. 15 000"></label></div>
-      <label>POZNÁMKA<input name="t" placeholder="nepovinné"></label>
+      <div class="two"><label>POZNÁMKA<input name="t" placeholder="nepovinné"></label><label class="sd">PŘÍŠTĚ DO (datum)<input name="nd" type="date"></label></div>
       <div class="bx" style="position:static;margin-top:auto"><button type="button" class="del" data-b="del">Smazat</button><button type="button" data-b="cancel">Zrušit</button><button class="x" type="submit">Uložit</button></div></form>
   </section>
 
@@ -1017,6 +1031,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     <span class="lbl"><i></i>Mapy.com</span>
     <button class="nv-go" type="button" data-n="go" aria-label="Navigovat v Mapy.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>NAVIGOVAT</button>
     <div class="nv-i" data-n="i"></div>
+    <div class="nv-q"><button type="button" data-n="q" data-k="home">Domů</button><button type="button" data-n="q" data-k="work">Práce</button><button type="button" data-n="q" data-k="fuel">Čerpací stanice</button></div>
     <p class="nt">Mapa Meridianu. Tlačítkem NAVIGOVAT se sem otevře aplikace Mapy.com v plovoucím okně.</p>
     <div class="ld">Spouštím Mapy.com…</div></div>
   <button class="nv-pw" type="button" data-n="pw" aria-label="Zapnout / vypnout navigaci"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 5v10"/><path d="M9.5 8.8a10 10 0 1013 0"/></svg></button>
@@ -1025,7 +1040,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 </template>
 <template id="tplKlima">
 <div class="kl">
-  <header class="ph"><div><h1>KLIMATIZACE</h1><p class="sub">Peugeot 407 SW · dvouzónová automatická</p></div>
+  <header class="ph"><div><h1>KLIMATIZACE</h1><p class="sub">Peugeot 407 SW · dvouzónová automatická · <span class="demo">zatím jen ukázka</span></p></div>
     <div class="chips"><button class="chip" type="button" data-act="chip" data-k="can"><i class="dot"></i>CAN box</button></div></header>
   <div class="kl-top">
     <button class="rb" type="button" data-ka="auto" data-c="auto">AUTO</button>
@@ -1149,9 +1164,11 @@ function mark() {
   if (cur.id !== 'home' && globalThis.HOME) globalThis.HOME.close();
   where.textContent = cur.name;
 }
+globalThis.goPage = id => go(PAGES.find(q => q.id === id)); // 4.6.0: pro okna z jiných částí
 function go(p) {
   if (globalThis.dtcClose) globalThis.dtcClose();
   if (!p) return;
+  try { localStorage.setItem('meridian.page', p.id); } catch (e) { /* bez úložiště */ }
   if (openW) closeWidget();
   cur = p; if (p.id !== 'home' && globalThis.HOME) globalThis.HOME.hq(false); mark(); place(); gres.style.height = (cur.res || 0) * CY + 'px'; if (!editing) showCross(false); else { sel = null; renderAll(); }
   document.getElementById('ename').textContent = cur.name;
@@ -1388,7 +1405,7 @@ function buildCat() {
     tabs.appendChild(b);
   }
   for (const [k, t] of Object.entries(TYPES)) {
-    if (catTab !== 'all' && t.cat !== catTab) continue;
+    if (t.hide || (catTab !== 'all' && t.cat !== catTab)) continue;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ci'; b.dataset.type = k;
     b.innerHTML = '<div class="pv">' + t.html({}) + '</div><b></b><span></span>';
     b.querySelector(':scope > b').textContent = t.name; b.querySelector(':scope > span').textContent = t.desc;
@@ -1660,6 +1677,7 @@ function scanUpd(el) {
     }
   }
 }
+globalThis.runScan = () => runScan();
 function runScan() {
   if (SC.run) return;
   Object.assign(SC, { run: true, done: false, i: 0, pct: 0 });
@@ -1731,6 +1749,42 @@ function elecUpd(el) {
 
 // --- Chybové kódy (OBD režim 03 / 04) ---
 const DT = { at: null, codes: null };
+// 4.6.0: rychlá navigace přes Mapy.com (URL API: mapy.com/fnc/v1/route a /search). Adresu převede geokódování Mapy.com na souřadnice.
+async function navTo(k) {
+  const open = u => { if (NAT && NAT.openUrl) { if (!NAT.openUrl(u)) say('Mapy.com se nepodařilo otevřít'); } else window.open(u, '_blank', 'noopener'); };
+  const G = globalThis.GPSFIX, fix = G && Date.now() - G.t < 12e4 ? G : null;
+  if (k === 'fuel' || k === 'park') return open('https://mapy.com/fnc/v1/search?query=' + encodeURIComponent(k === 'fuel' ? 'čerpací stanice' : 'parkoviště') + (fix ? `&center=${fix.lon},${fix.lat}&zoom=14` : ''));
+  const a = String((k === 'home' ? SET.homeAddr : SET.workAddr) || '').trim();
+  if (!a) { say(`Adresu ${k === 'home' ? 'Domů' : 'Práce'} zadej v Nastavení › Chování aplikace`); return; }
+  say('Hledám adresu ' + a + '…');
+  try {
+    const j = await (await fetch(`https://api.mapy.com/v1/geocode?query=${encodeURIComponent(a)}&lang=cs&limit=1&apikey=${globalThis.MAPYKEY || ''}`)).json();
+    const p = j && j.items && j.items[0] && j.items[0].position;
+    if (p) return open(`https://mapy.com/fnc/v1/route?mapset=traffic${fix ? `&start=${fix.lon},${fix.lat}` : ''}&end=${p.lon},${p.lat}&routeType=car_fast_traffic&navigate=true`);
+  } catch (e) { /* bez internetu → aspoň vyhledání */ }
+  open('https://mapy.com/fnc/v1/search?query=' + encodeURIComponent(a));
+}
+globalThis.navTo = navTo;
+// 4.6.0: malá otázka uprostřed dole (účel jízdy, „Tankoval jsi?“); bez odpovědi se po [sec] s zavře – první volba platí
+function ask(title, sub, btns, sec = 30) {
+  let el = document.getElementById('ask'); if (el) el.remove();
+  el = document.createElement('div'); el.id = 'ask'; el.setAttribute('role', 'dialog');
+  el.innerHTML = '<b></b><span></span><div class="ab"></div><i></i>';
+  el.querySelector('b').textContent = title; el.querySelector('span').textContent = sub;
+  const done = () => { clearTimeout(el._t); el.classList.remove('on'); setTimeout(() => el.remove(), 400); };
+  btns.forEach(([n, f], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; if (i === 0) b.className = 'p';
+    b.addEventListener('click', ev => { ev.stopPropagation(); done(); if (f) f(); }); el.querySelector('.ab').appendChild(b); });
+  el.querySelector('i').style.animationDuration = sec + 's';
+  document.getElementById('screen').appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+  el._t = setTimeout(done, sec * 1000);
+}
+globalThis.ask = ask;
+// 4.6.0: nenápadné upozornění na nový chybový kód nebo výstrahu z auta (Nastavení › Diagnostika vozidla)
+{ const seen = new Set(); setInterval(() => {
+  if (!SET.diagWarn) return;
+  const L = (DT.codes || []).map(c => [c[0], 'Chybový kód ' + c[0] + ' – ' + c[1]]).concat((D.warnings || []).map(w => [w, w]));
+  for (const [k, t] of L) if (!seen.has(k)) { seen.add(k); say('⚠ ' + t); break; }
+}, 3000); }
 // 3.2.2: offline databáze – význam kódu a jeho skupina podle normy SAE J2012
 const DB = globalThis.DTC_DB || (typeof DTC_DB !== 'undefined' ? DTC_DB : {});
 const DB_N = Object.keys(DB).length;
@@ -1949,6 +2003,7 @@ function muHTML() {
     'Ovládání přehrávání v aplikaci YouTube Music. Hlasitost je v liště vpravo.', 'YouTube Music (ověříme v rádiu)');
 }
 function muUpd(el) {
+  if (NAT) { el.classList.add('nat'); const tt = el.querySelector('.tt b'); if (tt.textContent !== 'Přehrávač rádia') { tt.textContent = 'Přehrávač rádia'; el.querySelector('.tt span').textContent = 'ovládá, co právě hraje (YouTube Music…)'; el.querySelector('.pl').innerHTML = MUI.play + MUI.pause.replace('<svg', '<svg style="margin-left:-6px"'); } return; }
   const t = MU.list[MU.i]; el.querySelector('.tt b').textContent = t[0]; el.querySelector('.tt span').textContent = t[1];
   el.querySelector('.pb i').style.width = MU.pos + '%'; const pl = el.querySelector('.pl'), ih = MU.play ? MUI.pause : MUI.play; if (pl.innerHTML !== ih) pl.innerHTML = ih;
 }
@@ -1979,7 +2034,7 @@ Object.assign(TYPES, {
   music:{ name: 'Hudba', cat: 'other', desc: 'YouTube Music · přehrávání', min: [8, 5], def: [11, 8], html: muHTML, upd: muUpd },
   drive:{ name: 'Spotřeba a jízda', cat: 'can', desc: 'Spotřeba, ujetá vzdálenost, dojezd', min: [8, 5], def: [11, 7], html: dvHTML, upd: dvUpd },
   nav:  { name: 'Navigace', cat: 'other', desc: 'Rychlá volba cíle', min: [8, 5], def: [11, 6], html: nvHTML },
-  wxw:  { name: 'Počasí', cat: 'other', desc: 'Teplota a počasí', min: [5, 3], def: [9, 6], html: wxwHTML }
+  wxw:  { name: 'Počasí', cat: 'other', desc: 'Teplota a počasí', min: [5, 3], def: [9, 6], html: wxwHTML, hide: true } // 4.6.0: jen ukázka, počasí je na Domů
 });
 // Výchozí rozložení Domů 1.5 (pravé 4 sloupce = pevná lišta hlasitost/jas); jednorázová migrace z dřívějších verzí
 if (!layout.h15) {
@@ -2036,10 +2091,11 @@ world.addEventListener('click', e => {
     if (NAT) { say('Mažu chybové kódy…'); NAT.obdClearDtc(); return; }
     DT.codes = []; DT.at = new Date(); refresh('dtc');
     say('Sandbox: v autě by se kódy vymazaly');
+  } else if (a === 'mu' && NAT && NAT.mediaKey) { NAT.mediaKey(b.dataset.m); return;
   } else if (a === 'mu') {
     const m = b.dataset.m; if (m === 'play') MU.play = !MU.play; else { MU.i = (MU.i + (m === 'next' ? 1 : MU.list.length - 1)) % MU.list.length; MU.pos = 0; }
     refresh('music');
-  } else if (a === 'nav') { say('Navigace: ' + NVI[b.dataset.n][0] + ' – v autě se otevře navigace'); return;
+  } else if (a === 'nav') { globalThis.navTo(b.dataset.n); return;
   } else if (a === 'trip' && w) { w.tab = +b.dataset.i; save(); TYPES.trip.upd(wg, w); }
   else if (a === 'chip') {
     const k = b.dataset.k;
@@ -2161,6 +2217,14 @@ document.getElementById('bKlima').addEventListener('click', () => { if (!intro.c
 // ===== 1.5: Domů =====
 {
 const HP = world.querySelector('.page[data-id="home"]');
+// 4.6.0: v rádiu okno Hudba ovládá skutečný přehrávač (mediální tlačítka jako na volantu); ukázková skladba pryč
+if (NAT) { const M = HP.querySelector('.hw[data-w="music"]');
+  M.querySelector('.sub').textContent = 'Ovládá přehrávač, který právě hraje';
+  M.querySelector('.np').innerHTML = '<div class="art"></div><div><b>Přehrávač rádia</b><span>YouTube Music, Spotify…</span></div>';
+  for (const e of M.querySelectorAll('.prg, .tm')) e.remove();
+  const [p1, p2, p3] = M.querySelectorAll('.ctl button'); p1.dataset.h = 'mk'; p1.dataset.m = 'prev'; p2.dataset.h = 'mk'; p2.dataset.m = 'play'; p3.dataset.h = 'mk'; p3.dataset.m = 'next';
+  p2.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5v14l9-7zM14 5h3v14h-3zM19 5h3v14h-3z"/></svg>';
+  M.querySelector('.note').innerHTML = '<button class="tile" type="button" data-h="yt" style="width:auto;padding:0 18px">Otevřít YouTube Music</button>'; }
 const $h = s => HP.querySelector(s);
 const C = globalThis.CAR;
 // Barva podle rychlosti vůči limitu (zelená → žlutá → červená)
@@ -2175,6 +2239,7 @@ const ZN = { town: 'OBEC', rural: 'MIMO OBEC', motorway: 'DÁLNICE' };
 // v prohlížeči se použije tento. CARTO od prosince 2026 bez vlastního klíče vrací jen dlaždice „API KEY REQUIRED“.
 const MAPY_WEB = 'EJoKiz3eu_fugtm6Axw7BadX6SBl2EvIEFhiy5cWwDQ';
 const MAPY = (() => { try { return (NAT && NAT.mapyKey && NAT.mapyKey()) || MAPY_WEB; } catch (e) { return MAPY_WEB; } })();
+globalThis.MAPYKEY = MAPY;
 const Z = 15, TS = 256;
 function world2px(lat, lon) {
   const n = TS * Math.pow(2, Z), r = lat * Math.PI / 180;
@@ -2279,6 +2344,8 @@ HP.addEventListener('click', e => {
   else if (a === 'call') say('Sandbox: v autě by se vytočil kontakt ' + b.dataset.n);
   else if (a === 'toast') say(b.dataset.t);
   else if (a === 'pl') say('Sandbox: v autě se spustí playlist ' + b.dataset.t);
+  else if (a === 'mk' && NAT && NAT.mediaKey) NAT.mediaKey(b.dataset.m);
+  else if (a === 'yt' && NAT) { openH(null); NAT.open('music'); }
   else if (a === 'play') { playing = !playing; b.innerHTML = playing ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>'; }
   else if (a === 'goto') { openH(null); go(PAGES.find(p => p.id === b.dataset.p)); }
   else if (a === 't' || a === 'auto') {
@@ -2376,6 +2443,7 @@ NP.addEventListener('click', e => {
   if (e.target.closest('[data-n="pw"]')) { nav(!navOn); if (!navOn) info(''); }
   else if (e.target.closest('[data-n="go"]')) go();
   else if (e.target.closest('[data-n="i"]')) info('');
+  else if (e.target.closest('[data-n="q"]')) globalThis.navTo(e.target.closest('[data-n="q"]').dataset.k); // 4.6.0
 });
 setInterval(ndraw, 500);
 }
@@ -2414,10 +2482,17 @@ const pos = () => { if (!NAT) return [C.lat, C.lon]; const G = globalThis.GPSFIX
 // 4.4.2: spotřeba jízdy jen z palubního počítače (CAN box). Bez něj „—“ (dřív odhad 0,8 l/h dával nesmysly).
 const tripAvg = t => t.km > .1 && t.fk >= t.km * .8 ? +(t.fuel / t.km * 100).toFixed(1) : null;
 function finish(t, end, b) {
-  if (t.km >= Math.max(.05, SET.tripMin)) B.trips.push({ s: t.s, e: Math.max(end, t.s), a: t.a, b, o0: +t.o0.toFixed(1), o1: +(t.o1 != null ? t.o1 : t.o0 + t.km).toFixed(1), km: +t.km.toFixed(1), avg: tripAvg(t) });
+  if (C.can && C.range != null) B.rOff = C.range; // 4.6.0: dojezd při zhasnutí – podle něj se pozná natankování
+  if (t.km >= Math.max(.05, SET.tripMin)) {
+    const r = { s: t.s, e: Math.max(end, t.s), a: t.a, b, o0: +t.o0.toFixed(1), o1: +(t.o1 != null ? t.o1 : t.o0 + t.km).toFixed(1), km: +t.km.toFixed(1), avg: tripAvg(t) };
+    B.trips.push(r);
+    // 4.6.0: účel jízdy (soukromá / služební) – kdo neodpoví, zůstane soukromá
+    if (SET.tripPurpose) { r.pu = 'S'; globalThis.ask('Účel jízdy', `${tm(r.s)} → ${tm(r.e)} · ${n0(r.km, 1)} km`, [['Soukromá', () => { r.pu = 'S'; save(); draw(); }], ['Služební', () => { r.pu = 'F'; save(); draw(); }]], 30); }
+  }
 }
 function engine(on) {
-  if (on && !trip) { trip = { s: Date.now(), a: pos(), o0: B.odo, km: 0, fuel: 0, fk: 0, u: Date.now(), p: pos() }; B.cur = trip; save(); }
+  if (on && !trip) { trip = { s: Date.now(), a: pos(), o0: B.odo, km: 0, fuel: 0, fk: 0, u: Date.now(), p: pos() }; B.cur = trip; save();
+    if (SET.diagAuto && globalThis.runScan) setTimeout(globalThis.runScan, NAT ? 20000 : 1500); } // 4.6.0: kontrola vozu po nastartování
   else if (!on && trip) { finish(trip, Date.now(), pos() || trip.p); trip = null; delete B.cur; save(); }
   draw();
 }
@@ -2434,7 +2509,10 @@ setInterval(() => { // přičítání km z rychlosti (v autě z OBD / CAN boxu)
   const dk = (C.speed || 0) * dh; trip.km += dk; B.odo += dk;
   if (C.can && C.inst != null && C.speed > 0) { trip.fuel += C.inst * dk / 100; trip.fk += dk; } // palubní počítač vozu
   else if (C.can && !C.speed) trip.fuel += .8 * dh; // stání: volnoběh nafty ~0,8 l/h (jen když CAN box jede)
-  trip.u = now; trip.o1 = B.odo; const p = pos(); if (p) trip.p = p;
+  trip.u = now; trip.o1 = B.odo; const p = pos(); if (p) { trip.p = p; if (!trip.a && trip.km < .5) trip.a = p; } // start bez GPS: první poloha do 0,5 km
+  // 4.6.0: „Tankoval jsi?“ – dojezd z CAN boxu po nastartování o 80 km vyšší než při posledním zhasnutí
+  if (!trip.rc && C.can && C.range != null) { trip.rc = 1; const up = B.rOff != null ? C.range - B.rOff : 0;
+    if (SET.fuelAsk && up >= 80) globalThis.ask('Tankoval jsi?', `Dojezd stoupl o ${n0(up)} km`, [['Zapsat tankování', () => { globalThis.goPage('right'); setTimeout(() => { if (ow !== 'fuel') openB('fuel'); formOpen('fuel', null); }, 650); }], ['Ne', null]], 30); }
   if (now - saveAt > 15e3) { saveAt = now; save(); } // průběžné uložení
 }, 500);
 // --- Výpočty ---
@@ -2485,7 +2563,7 @@ function draw() {
   let h = '', lastD = '';
   for (const t of B.trips.slice().sort((a, b) => b.s - a.s)) {
     const d = dt(t.s); if (d !== lastD) { const dd = B.trips.filter(x => dt(x.s) === d); h += `<h4>${d.toUpperCase()} · ${dd.length} ${jz(dd.length)} · ${n0(dd.reduce((s, x) => s + x.km, 0), 1)} KM</h4>`; lastD = d; }
-    h += `<div class="br"><b>${tm(t.s)} → ${tm(t.e)}</b><b class="r">${n0(t.km, 1)} km</b>
+    h += `<div class="br"><b>${tm(t.s)} → ${tm(t.e)}${t.pu ? (t.pu === 'F' ? ' · služební' : ' · soukromá') : ''}</b><b class="r">${n0(t.km, 1)} km</b>
       <small>Start ${gps(...(t.a || []))}<br>Cíl ${gps(...(t.b || []))}</small><small class="r">Tachometr<br><em>${n0(t.o0)} → ${n0(t.o1)}</em><br>Ø ${t.avg == null ? '—' : n0(t.avg, 1) + ' l/100'}</small></div>`;
   }
   $b('#bkTrips').innerHTML = h || '<p class="sub">Zatím žádná jízda.</p>';
@@ -2504,10 +2582,16 @@ function draw() {
   // servis
   const ss = B.srv.slice().sort((a, b) => b.t - a.t);
   $b('#bkSrv').innerHTML = ss.map(x => `<div class="br" data-b="ed" data-k="srv" data-t="${x.t}"><b>${esc2(x.it)}</b><b class="r">${x.k ? n0(x.k) + ' Kč' : ''}</b>
-    <small>${dt(x.t)} · tachometr ${n0(x.o)} km${x.tx ? ' · ' + esc2(x.tx) : ''}</small><small class="r">${x.n ? 'příště v ' + n0(x.o + x.n) + ' km' : ''}</small></div>`).join('');
-  const nx = $b('.nx'); if (ns) { const left = ns.at - B.odo; nx.classList.toggle('due', left < SET.svcWarn); $b('.nxT').textContent = `${ns.it} za ${n0(Math.max(0, left))} km`; $b('.nxS').textContent = `při ${n0(ns.at)} km · naposledy ${dt(ns.t)}`; }
+    <small>${dt(x.t)} · tachometr ${n0(x.o)} km${x.tx ? ' · ' + esc2(x.tx) : ''}</small><small class="r">${[x.n ? 'příště v ' + n0(x.o + x.n) + ' km' : '', SET.svcDate && x.nd ? 'do ' + dt(x.nd) : ''].filter(Boolean).join('<br>')}</small></div>`).join('');
+  const nd = SET.svcDate ? nextSrvDate() : null, ndSoon = nd && nd.nd - Date.now() < 30 * 864e5; // 4.6.0: STK / roční prohlídka podle data
+  const nx = $b('.nx'); if (ndSoon) { nx.classList.add('due'); $b('.nxT').textContent = `${nd.it} do ${dt(nd.nd)}`; $b('.nxS').textContent = nd.nd < Date.now() ? 'termín už minul' : `zbývá ${Math.ceil((nd.nd - Date.now()) / 864e5)} dní`; }
+  else if (ns) { const left = ns.at - B.odo; nx.classList.toggle('due', left < SET.svcWarn); $b('.nxT').textContent = `${ns.it} za ${n0(Math.max(0, left))} km`; $b('.nxS').textContent = `při ${n0(ns.at)} km · naposledy ${dt(ns.t)}`; }
   else { $b('.nxT').textContent = 'Žádný plánovaný servis'; $b('.nxS').textContent = 'U záznamu vyplň „příště za km“'; }
   for (const e of BP.querySelectorAll('.fOdo')) e.textContent = n0(B.odo);
+}
+function nextSrvDate() { // 4.6.0: nejbližší termín podle data (poslední záznam každého úkonu s „příště do“)
+  const lastBy = {}; for (const x of B.srv) if (!lastBy[x.it] || lastBy[x.it].t < x.t) lastBy[x.it] = x;
+  return Object.values(lastBy).filter(x => x.nd).sort((a, b) => a.nd - b.nd)[0] || null;
 }
 function nextSrv() { // nejbližší úkon podle km (poslední záznam každého úkonu)
   const lastBy = {}; for (const x of B.srv) if (x.n && (!lastBy[x.it] || lastBy[x.it].o < x.o)) lastBy[x.it] = x;
@@ -2541,12 +2625,12 @@ function sheet(rows, widths) {
 function xlsx(first) {
   const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
   const S = {
-    trips: ['Kniha jízd', [['Datum', 'Odjezd', 'Příjezd', 'Start GPS', 'Cíl GPS', 'Tachometr začátek (km)', 'Tachometr konec (km)', 'Vzdálenost (km)', 'Průměrná spotřeba (l/100 km)']]
-      .concat(B.trips.slice().sort((a, b) => a.s - b.s).map(t => [dt(t.s), tm(t.s), tm(t.e), gps(...(t.a || [])), gps(...(t.b || [])), r1(t.o0), r1(t.o1), r1(t.km), t.avg == null ? '' : r1(t.avg)])), [12, 9, 9, 22, 22, 14, 14, 12, 16]],
+    trips: ['Kniha jízd', [['Datum', 'Odjezd', 'Příjezd', 'Start GPS', 'Cíl GPS', 'Tachometr začátek (km)', 'Tachometr konec (km)', 'Vzdálenost (km)', 'Průměrná spotřeba (l/100 km)', 'Účel']]
+      .concat(B.trips.slice().sort((a, b) => a.s - b.s).map(t => [dt(t.s), tm(t.s), tm(t.e), gps(...(t.a || [])), gps(...(t.b || [])), r1(t.o0), r1(t.o1), r1(t.km), t.avg == null ? '' : r1(t.avg), t.pu === 'F' ? 'služební' : t.pu === 'S' ? 'soukromá' : ''])), [12, 9, 9, 22, 22, 14, 14, 12, 16, 11]],
     fuel: ['Tankování', [['Datum', 'Tachometr (km)', 'Litry', 'Cena celkem (Kč)', 'Cena za litr (Kč)', 'Plná nádrž', 'Spotřeba (l/100 km)']]
       .concat((() => { const per = fuelStats(); return B.fuel.slice().sort((a, b) => a.t - b.t).map(x => { const p = per.find(q => q.x === x); return [dt(x.t), r1(x.o), r2(x.l), r2(x.k), r2(x.k / x.l), x.full ? 'ano' : 'ne', p ? r1(p.c) : '']; }); })()), [12, 14, 9, 15, 15, 11, 16]],
-    srv: ['Servis', [['Datum', 'Tachometr (km)', 'Úkon', 'Cena (Kč)', 'Příště za (km)', 'Příště při (km)', 'Poznámka']]
-      .concat(B.srv.slice().sort((a, b) => a.t - b.t).map(x => [dt(x.t), r1(x.o), x.it, x.k || '', x.n || '', x.n ? x.o + x.n : '', x.tx || ''])), [12, 14, 26, 11, 13, 13, 24]]
+    srv: ['Servis', [['Datum', 'Tachometr (km)', 'Úkon', 'Cena (Kč)', 'Příště za (km)', 'Příště při (km)', 'Příště do', 'Poznámka']]
+      .concat(B.srv.slice().sort((a, b) => a.t - b.t).map(x => [dt(x.t), r1(x.o), x.it, x.k || '', x.n || '', x.n ? x.o + x.n : '', x.nd ? dt(x.nd) : '', x.tx || ''])), [12, 14, 26, 11, 13, 13, 12, 24]]
   };
   const order = [first, ...['trips', 'fuel', 'srv'].filter(k => k !== first)];
   const NS = 'http://schemas.openxmlformats.org/', X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -2578,7 +2662,7 @@ function xlsx(first) {
 }
 // Náhled v Claude: soubor se ukládá přes schválené stahování
 let DL = null; if (globalThis.claude && typeof globalThis.claude.use === 'function') globalThis.claude.use('downloads').then(d => { DL = d; }, () => {});
-globalThis.BOOK = { setOdo: v => { B.odo = v; save(); draw(); }, trend: () => fuelTrend(), xlsx, get: () => B, next: () => nextSrv(), open: w => openB(w), trip: () => trip };
+globalThis.BOOK = { setOdo: v => { B.odo = v; save(); draw(); }, trend: () => fuelTrend(), xlsx, get: () => B, next: () => nextSrv(), open: w => openB(w), close: () => { if (ow) openB(ow); }, trip: () => trip };
 // --- Okna ---
 let ow = null;
 function openB(w) {
@@ -2598,8 +2682,11 @@ function formOpen(k, x) {
   f.querySelector('h3').textContent = x ? (k === 'fuel' ? 'Upravit tankování' : 'Upravit záznam servisu') : (k === 'fuel' ? 'Nové tankování' : 'Nový záznam servisu');
   const E = f.elements, odo = Math.round(x ? x.o : B.odo);
   E.o.value = odo > 0 ? odo : ''; E.d.value = ymd(x ? x.t : Date.now());
-  if (x && k === 'fuel') { E.l.value = String(x.l).replace('.', ','); E.k.value = String(x.k).replace('.', ','); E.full.checked = !!x.full; }
-  if (x && k === 'srv') { E.it.value = x.it; E.k.value = x.k || ''; E.n.value = x.n || ''; E.t.value = x.tx || ''; }
+  const pl = SET.fuelPrice === 'pl'; // 4.6.0: cena celkem, nebo za litr (Nastavení › Evidence tankování)
+  if (k === 'fuel') { f.querySelector('.kLbl').textContent = pl ? 'CENA ZA LITR (Kč)' : 'CENA CELKEM (Kč)'; E.k.placeholder = pl ? 'např. 37,90' : 'např. 1 720'; }
+  if (x && k === 'fuel') { E.l.value = String(x.l).replace('.', ','); E.k.value = String(pl ? Math.round(x.k / x.l * 100) / 100 : x.k).replace('.', ','); E.full.checked = !!x.full; }
+  if (x && k === 'srv') { E.it.value = x.it; E.k.value = x.k || ''; E.n.value = x.n || ''; E.t.value = x.tx || ''; E.nd.value = x.nd ? ymd(x.nd) : ''; }
+  if (k === 'srv') f.querySelector('.sd').hidden = !SET.svcDate;
   f.classList.add('on');
 }
 BP.addEventListener('click', e => {
@@ -2626,12 +2713,13 @@ BP.addEventListener('submit', e => {
   const [yy, mm, dd] = String(v.d || '').split('-').map(Number), day = yy ? new Date(yy, mm - 1, dd, 12).getTime() : Date.now();
   const t = old && ymd(old.t) === v.d ? old.t : v.d === ymd(Date.now()) ? Date.now() : day;
   if (f.dataset.f === 'fuel') {
-    const l = num(v.l), k = num(v.k); if (!(l > 0 && l < 120) || !(k > 0)) { say('Zadej litry (do 120) a cenu'); return; }
+    const l = num(v.l), k = SET.fuelPrice === 'pl' ? Math.round(num(v.k) * l * 100) / 100 : num(v.k); if (!(l > 0 && l < 120) || !(k > 0)) { say('Zadej litry (do 120) a cenu'); return; }
     const r = { t, o, l, k, full: !!v.full, at: old ? old.at : pos() };
     if (old) Object.assign(old, r); else B.fuel.push(r);
   } else {
     const k = num(v.k), nn = num(v.n);
-    const r = { t, o, it: v.it, k: k > 0 ? k : 0, n: nn > 0 ? nn : 0, tx: (v.t || '').slice(0, 80) };
+    const [ny, nm, nd2] = String(v.nd || '').split('-').map(Number);
+    const r = { t, o, it: v.it, k: k > 0 ? k : 0, n: nn > 0 ? nn : 0, tx: (v.t || '').slice(0, 80), nd: ny ? new Date(ny, nm - 1, nd2, 12).getTime() : (old && !SET.svcDate ? old.nd || 0 : 0) };
     if (old) Object.assign(old, r); else B.srv.push(r);
   }
   if (!old && o > B.odo) B.odo = o; // stav ze štítu je přesnější než součet ujetých km
@@ -2681,14 +2769,14 @@ const WIN = {
     ['h', 'DATA'], ['v', 'Dnes', () => jz(todayTrips())], ['v', 'Celkem v knize', () => jz(B().trips.length)],
     ['b', 'Export do Excelu', 'Uložit .xlsx', () => globalThis.BOOK.xlsx('trips')], ['b', 'Kniha jízd', 'Otevřít', () => openPg('right', 'trips')]]],
   fuel: ['Evidence tankování', 'Litry, cena a skutečná spotřeba', '#FFB020', [
-    ['h', 'ZÁZNAM'], ['t', 'fuelAsk', 'Nabídnout zápis po natankování', 'Meridian pozná vyšší hladinu v nádrži a nabídne okno „Tankoval jsi?“ (hladinu z OBD / CAN boxu ověříme v autě)'],
+    ['h', 'ZÁZNAM'], ['t', 'fuelAsk', 'Nabídnout zápis po natankování', 'Když po nastartování stoupne dojezd z CAN boxu aspoň o 80 km, nabídne okno „Tankoval jsi?“ (ověříme v autě)'],
     ['s', 'fuelPrice', 'Zadávat cenu', [['l', 'Celkem v Kč'], ['pl', 'Za litr']]],
     ['h', 'HLÍDÁNÍ SPOTŘEBY'], ['s', 'fuelWarn', 'Upozornit na nárůst spotřeby', [[0, 'Vyp'], [10, 'o 10 %'], [15, 'o 15 %'], [20, 'o 20 %']], 'Porovná poslední plnou nádrž s průměrem předchozích'],
     ['h', 'DATA'], ['v', 'Výpočet spotřeby', () => 'plná na plnou'], ['v', 'Tankování v evidenci', () => B().fuel.length + '×'],
     ['b', 'Export do Excelu', 'Uložit .xlsx', () => globalThis.BOOK.xlsx('fuel')], ['b', 'Tankování', 'Otevřít', () => openPg('right', 'fuel')]]],
   srv: ['Servisní knížka', 'Záznamy servisu a připomenutí', '#B48CFF', [
     ['h', 'PŘIPOMENUTÍ'], ['s', 'svcWarn', 'Upozornit předem', [[500, '500 km'], [1000, '1 000 km'], [1500, '1 500 km'], [3000, '3 000 km']], 'Dlaždice servisu zoranžoví, když zbývá méně km'],
-    ['t', 'svcDate', 'Hlídat i datum (STK, roční prohlídka)'],
+    ['t', 'svcDate', 'Hlídat i datum (STK, roční prohlídka)', 'U záznamu servisu přibude „příště do“; 30 dní předem dlaždice zoranžoví'],
     ['h', 'DATA'], ['v', 'Nejbližší servis', () => { const n = globalThis.BOOK.next(); return n ? `${n.it} · ${nf(Math.max(0, n.at - B().odo))} km` : '—'; }],
     ['b', 'Export do Excelu', 'Uložit .xlsx', () => globalThis.BOOK.xlsx('srv')], ['b', 'Servisní knížka', 'Otevřít', () => openPg('right', 'srv')]]],
   look: ['Vzhled aplikace', 'Pozadí a průhlednost oken', '#FF7AB6', [
@@ -2696,7 +2784,7 @@ const WIN = {
     ['h', 'OKNA'], ['s', 'wa', 'Průhlednost oken', Object.entries(WAN), 'Lehká = víc prosvítá pozadí, neprůhledná = lepší čitelnost na slunci'],
     ['n', 'Barvy ovládání jsou pevné: vypnuto modře, zapnuto zeleně.']]],
   diag: ['Diagnostika vozidla', 'Kontrola vozu a chybové kódy', '#3DDC84', [
-    ['h', 'KONTROLA'], ['t', 'diagAuto', 'Kontrola po nastartování', 'Projde motor, dobíjení, dveře a výstrahy'],
+    ['h', 'KONTROLA'], ['t', 'diagAuto', 'Kontrola po nastartování', 'Projde motor, dobíjení, dveře a výstrahy (v autě 20 s po nastartování)'],
     ['t', 'diagWarn', 'Upozornit na výstrahy a chybové kódy', 'Při jízdě jen nenápadné upozornění'],
     ['h', 'HLÍDÁNÍ MOTORU A BATERIE'], ['t', 'watch', 'Hlídat teplotu chladiva a napětí', 'Výstražný pruh nahoře na každé ploše'],
     ['s', 'coolWarn', 'Upozornit od teploty', [[100, '100 °C'], [105, '105 °C'], [110, '110 °C']], 'O 7 °C výš je to kritické přehřátí (červeně, častější zvuk)'],
@@ -2722,13 +2810,13 @@ const WIN = {
     ['h', 'SPUŠTĚNÍ'], ['t', 'intro', 'Úvodní animace (lev → PEUGEOT → MERIDIAN)'],
     ['h', 'HODINY'], ['t', 'secs', 'Sekundy v hodinách na Domů']]],
   beh: ['Chování aplikace', 'Spuštění, navigace a aktualizace', '#C9D2DD', [
-    ['h', 'SPUŠTĚNÍ'], ['t', 'start', 'Spustit Meridian po zapnutí rádia', 'Projeví se v rádiu'],
-    ['s', 'startPage', 'Po spuštění otevřít', Object.entries(PGN)],
-    ['t', 'bars0', 'Skrýt lišty rádia', 'Na Androidu 14 ověříme v rádiu'],
-    ['s', 'winAuto', 'Zavřít okna samy po', [[0, 'Nikdy'], [10, '10 s'], [30, '30 s']]],
-    ['h', 'NAVIGACE'], ['i', 'homeAddr', 'Domů', 'Adresa pro rychlou navigaci'], ['i', 'workAddr', 'Práce'],
+    ['h', 'SPUŠTĚNÍ'], ['s', 'startPage', 'Po spuštění otevřít', Object.entries(PGN)],
+    ['n', 'Meridian je domovská obrazovka rádia, spustí se sám s rádiem.'],
+    ['s', 'winAuto', 'Zavřít okna samy po', [[0, 'Nikdy'], [10, '10 s'], [30, '30 s']], 'Bez dotyku; rozepsaný formulář se nezavře'],
+    ['h', 'NAVIGACE'], ['i', 'homeAddr', 'Domů', 'Adresa pro rychlou navigaci (např. Masarykova 1, Hradec Králové)'], ['i', 'workAddr', 'Práce'],
+    ['b', 'Vyzkoušet adresu Domů', 'Navigovat', () => globalThis.navTo('home')],
     ['v', 'Mapový podklad', () => MAPY ? 'Mapy.com (klíč vložen)' : 'bez klíče Mapy.com'],
-    ['h', 'AKTUALIZACE'], ['t', 'upd', 'Nabízet nové verze se změnami'], ['v', 'Verze', () => VER]]],
+    ['h', 'AKTUALIZACE'], ['v', 'Verze', () => VER], ['n', 'Nová verze se nabídne vždy při startu rádia i se seznamem změn.']]],
   wdg: ['Widgety', 'Co je vidět na Domů', '#8C9BFF', [
     ['h', 'DOMŮ'], ['t', 'wx', 'Počasí vedle hodin'], ['t', 'bars', 'Pás rychlost · spotřeba · dojezd'], ['t', 'logo', 'Logo Peugeot v pozadí'],
     ['h', 'RYCHLÝ PANEL'], ['t', 'hqKl', 'Ovládání klimatizace v panelu', 'Hlasitost a jas zůstávají vždy'],
@@ -2746,7 +2834,7 @@ function summary() {
     diag: `Kontrola po startu ${ZV(SET.diagAuto)}`,
     obd: `${SET.obdName || '—'} · ${C.obd ? 'připojeno' : 'nepřipojeno'}`, // v aplikaci = skutečný stav
     fx: `Animace ${ZV(SET.anim)} · 3D ${ZV(SET.fx3d)}`,
-    beh: `Start s rádiem · otevřít ${PGN[SET.startPage]}`,
+    beh: `Po spuštění ${PGN[SET.startPage] || 'Domů'}${SET.homeAddr ? ' · adresa Domů' : ''}`,
     wdg: `${[SET.wx, SET.bars, SET.logo].filter(Boolean).length} prvky na Domů · panel ${SET.hqMs} s`
   };
   for (const k in S) $s(`[data-sum="${k}"]`).innerHTML = S[k];
@@ -2789,12 +2877,12 @@ SP.addEventListener('input', e => { const k = e.target.dataset.si; if (k) { SET[
 SP.addEventListener('change', e => { if (e.target.dataset.si === 'odoIn') { const v = parseInt(String(e.target.value).replace(/\D/g, ''), 10); if (v > 0 && v < 2e6) { globalThis.BOOK.setOdo(v); say('Tachometr nastaven na ' + v.toLocaleString('cs-CZ') + ' km'); } } });
 screen.addEventListener('pointerdown', e => { if (cw && cur.id === 'settings' && !e.target.closest('.sw2, .mw')) openS(null); }, true);
 applySet(); summary(); setInterval(() => { if (cur.id === 'settings' && !cw) summary(); }, 2000);
-globalThis.SETUI = { open: openS };
+globalThis.SETUI = { open: openS, close: () => { if (cw) openS(null); } };
 }
 hupd(); qs(); setInterval(hupd, 500);
 }
 // OBD adaptér v aplikaci: připojit podle Nastavení (automaticky = zkoušet znovu, dokud se auto nenastartuje)
-const obdGo = () => { if (NAT) try { NAT.obdConnect(SET.obdName || '', Math.round(SET.obdInt * 1000), !!SET.obdAuto); } catch (e) { /* starší aplikace */ } };
+const obdGo = () => { if (NAT) try { if (NAT.obdProto) NAT.obdProto(SET.obdProto || 'auto'); NAT.obdConnect(SET.obdName || '', Math.round(SET.obdInt * 1000), !!SET.obdAuto); } catch (e) { /* starší aplikace */ } };
 globalThis.OBDGO = obdGo;
 // Zprávy z aplikace pro rádio: poloha, tlačítko Domů a Zpět
 globalThis.meridianNative = (type, data) => {
@@ -2811,6 +2899,15 @@ globalThis.meridianNative = (type, data) => {
   }
 };
 mark(); place();
+// 4.6.0: po spuštění otevřít plochu z Nastavení › Chování aplikace (Domů / Navigace / poslední)
+{ let sp = SET.startPage; if (sp === 'last') try { sp = localStorage.getItem('meridian.page'); } catch (e) { sp = 'home'; }
+  const pg = PAGES.find(q => q.id === sp); if (pg && pg.id !== 'home' && pg.id !== 'settings') go(pg); }
+// 4.6.0: okna se zavřou sama po nastavené době bez dotyku (rozepsaný formulář se nezavře)
+{ let t = 0; const reset = () => { clearTimeout(t); if (SET.winAuto > 0) t = setTimeout(() => {
+    if (document.querySelector('.bf.on')) return reset();
+    try { globalThis.HOME.close(); globalThis.BOOK.close(); globalThis.SETUI.close(); if (openW) closeWidget(); if (globalThis.dtcClose) globalThis.dtcClose(); } catch (e) { /* nic otevřeného */ }
+  }, SET.winAuto * 1000); };
+  for (const ev of ['pointerdown', 'keydown', 'input']) screen.addEventListener(ev, reset, true); }
 if (NAT && SET.obdAuto) setTimeout(obdGo, 1500);
 if (SET.intro) playIntro(); else finishIntro();
 // Offline režim jen pro složku meridian/

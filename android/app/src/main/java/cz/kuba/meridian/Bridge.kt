@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.provider.Settings
 import android.media.AudioManager
+import android.view.KeyEvent
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import org.json.JSONObject
@@ -54,6 +55,43 @@ class Bridge(private val activity: Activity, private val web: WebView) {
             val lp = activity.window.attributes
             lp.screenBrightness = pct.coerceIn(10, 100) / 100f
             activity.window.attributes = lp
+        }
+    }
+
+    /**
+     * 4.6.0: odkaz do aplikace Mapy.com – navigace na adresu Domů / Práce, hledání čerpacích stanic a parkovišť.
+     * Otevře jen https odkazy na mapy.com / mapy.cz (aplikace Mapy.com je převezme, jinak prohlížeč).
+     */
+    @JavascriptInterface
+    fun openUrl(url: String): Boolean {
+        val u = android.net.Uri.parse(url)
+        if (u.scheme != "https" || u.host !in setOf("mapy.com", "www.mapy.com", "mapy.cz", "www.mapy.cz")) return false
+        return try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /**
+     * 4.6.0: ovládání přehrávače, který právě hraje (YouTube Music, Spotify…) – stejně jako tlačítka na volantu.
+     * k = play (přehrát / pozastavit), next, prev.
+     */
+    @JavascriptInterface
+    fun mediaKey(k: String): Boolean {
+        val code = when (k) {
+            "play" -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+            "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
+            "prev" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+            else -> return false
+        }
+        return try {
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+            true
+        } catch (e: Exception) {
+            false
         }
     }
 
@@ -162,6 +200,10 @@ class Bridge(private val activity: Activity, private val web: WebView) {
     /** Připojit adaptér: [name] = název z Nastavení, [ms] = obnovení dat, [auto] = zkoušet znovu, dokud se auto nenastartuje. */
     @JavascriptInterface
     fun obdConnect(name: String, ms: Int, auto: Boolean) = obd.connect(name, ms, auto)
+
+    /** 4.6.0: protokol OBD – auto (ATSP0), can (ATSP6 = ISO 15765-4 CAN 11 bit 500 kb/s), kwp (ATSP5 = ISO 14230-4 rychlý start). Platí od dalšího připojení. */
+    @JavascriptInterface
+    fun obdProto(p: String) = obd.setProto(p)
 
     @JavascriptInterface
     fun obdDisconnect() = obd.disconnect()

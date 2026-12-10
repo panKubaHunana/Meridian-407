@@ -2,6 +2,14 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.6.0 – 10. 12. 2026 (úklid Nastavení a ukázek)
+- Nastavení: všechny volby teď opravdu fungují – nefunkční (start s rádiem, lišty, aktualizace) jsou pryč
+- Kniha jízd: otázka na účel jízdy (soukromá / služební, i v Excelu) a „Tankoval jsi?“, když po nastartování stoupne dojezd
+- Tankování: cena celkem nebo za litr; Servis: „příště do“ podle data – STK 30 dní předem zoranžoví
+- Navigace: Domů, Práce a čerpací stanice jedním klepnutím v Mapy.com; úvodní plocha a samozavírání oken podle Nastavení
+- Hudba ovládá skutečný přehrávač rádia, kontrola vozu po nastartování, upozornění na nový chybový kód, volba protokolu OBD
+- Ukázky: widget Počasí z katalogu pryč, Klimatizace je označená jako ukázka
+
 ## 4.5.0 – 10. 12. 2026 (plocha jako Dash)
 - Plocha jako v Dashi: mřížka 24 × 21 se čtvercovými poli 32 px pro okno rádia 768 × 710
 - Diagnostika: nové výchozí rozložení pro okno rádia; vlastní rozložení se samo přepočítá a widgety zůstanou na místě

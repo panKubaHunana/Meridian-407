@@ -1069,6 +1069,9 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 {
 const NAT = globalThis.MeridianAndroid || null; // aplikace pro rádio (Android WebView)
 if (NAT) document.body.classList.add('native');
+// Sandbox (repo Sandbox_Meridian407): Meridian běží v rámečku rádia 768 × 710 (adresa ?ram=1&h=710) – měřítko 1:1 jako v rádiu, bez pruhu pod obrazovkou
+const RAM = !NAT && /[?&]ram=1(&|$)/.test(location.search);
+if (RAM) document.body.classList.add('native', 'ram');
 // Plochy v kříži: [x, y] v mřížce. Domů uprostřed, Nastavení úplně dole pod spodní plochou.
 const PAGES = [
   { id: 'home',     name: 'Domů',      x: 0,  y: 0, fixed: true, tpl: 'tplHome' },
@@ -1239,7 +1242,7 @@ function setH(h) {
 const fit = () => {
   const h = wantH(); if (h !== H || !fit.done) { fit.done = true; setH(h); }
   const bar = document.getElementById('bar').offsetHeight + 36;
-  scale = NAT ? Math.min(innerWidth / W, winH() / H) : Math.min((innerWidth - 24) / W, (innerHeight - bar) / H, 1.5);
+  scale = NAT || RAM ? Math.min(innerWidth / W, winH() / H) : Math.min((innerWidth - 24) / W, (innerHeight - bar) / H, 1.5);
   screen.style.transform = `scale(${scale})`;
   holder.style.width = W * scale + 'px'; holder.style.height = H * scale + 'px';
 };
@@ -1918,6 +1921,7 @@ const leftDef = g => {
   { id: 'd8', type: 'maf', x: 0, y: 15, w: 6, h: 6 }, { id: 'd3b', type: 'rpm', x: 6, y: 15, w: 6, h: 6 }, { id: 'd9', type: 'mon', x: 12, y: 15, w: 12, h: 6 },
   { id: 'd10', type: 'amb', x: 0, y: 21, w: 6, h: 5 }, { id: 'd5', type: 'elec', x: 6, y: 21, w: 10, h: 5 }, { id: 'd6', type: 'dtc', x: 16, y: 21, w: 8, h: 5 }
   ]; };
+globalThis.LEFTDEF = leftDef; // sandbox: seznam změn proti výchozímu rozložení
 { const was = layout.rows || 26, same = JSON.stringify(layout.left) === JSON.stringify(leftDef(was));
   if (!layout.left || JSON.stringify(layout.left) === LEFT_OLD || (same && was !== GR)) { // neupravené výchozí → výchozí pro tuto výšku
     const d = leftDef(GR); if (d) { layout.left = d; layout.rows = GR; } else { layout.left = leftDef(26); layout.rows = 26; } save(); } }
@@ -2809,6 +2813,14 @@ globalThis.meridianNative = (type, data) => {
     else if (globalThis.HOME.open()) globalThis.HOME.close();
     else if (cur.id !== 'home') go(PAGES.find(p => p.id === 'home'));
   }
+};
+// Sandbox: rámeček rádia čte stav a ovládá Meridian (lišta výrobce Domů/Zpět, simulace, seznam změn proti výchozímu stavu)
+if (RAM) globalThis.MERIDIAN_SBX = {
+  page: () => ({ id: cur.id, name: cur.name, editing }),
+  rows: () => GR, types: () => Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.name])), set: () => SET, setDef: () => SET_DEF, layout: () => layout, leftDef: g => globalThis.LEFTDEF(g),
+  sim: () => document.getElementById('bSim').textContent.replace(/^Simulace:\s*/, ''),
+  click: id => { const b = document.getElementById(id); if (b) b.click(); },
+  key: k => globalThis.meridianNative(k)
 };
 mark(); place();
 if (NAT && SET.obdAuto) setTimeout(obdGo, 1500);

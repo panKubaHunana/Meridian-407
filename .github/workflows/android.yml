@@ -1,10 +1,10 @@
 name: Aplikace pro rádio (APK)
 
-# Větev aplikace-* = jen zkušební sestavení (nic nevydá).
+# Větev aplikace-* a navrh-* = jen zkušební sestavení (nic nevydá). navrh-X.Y.Z = návrh ke schválení v sandboxu.
 # main = sestavení + vydání GitHub Release vX.Y.Z s APK (rádio pak nabídne aktualizaci).
 on:
   push:
-    branches: [ main, 'aplikace-*' ]
+    branches: [ main, 'aplikace-*', 'navrh-*' ]
   workflow_dispatch:
 
 permissions:

@@ -249,7 +249,8 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .dt .bt{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px}
 @container (max-height:170px){.dt ul{display:none}}
 .dt li{cursor:pointer}.dt .dbb{position:absolute;right:12px;top:8px;width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;color:#A9D2FF;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(61,155,255,.5)}
-.dt .dbb svg{width:22px;height:22px;display:block;margin:auto;pointer-events:none}.dt .when{right:66px}
+.dt .dbb svg{width:22px;height:22px;display:block;margin:auto;pointer-events:none}
+@container (max-width:330px){.dt .when{left:16px;right:auto;top:34px;font-size:11.5px}.dt .cnt{top:52px}.dt ul{top:calc(62px + clamp(22px,20cqh,48px))}} /* 4.5.0: úzký widget – čas načtení pod nadpisem */.dt .when{right:66px}
 /* 3.2.3: hlídání teploty chladiva a napětí – výstražný pruh */
 #alrt{position:absolute;left:24px;right:24px;top:18px;z-index:30;display:flex;align-items:center;gap:16px;padding:14px 16px 14px 20px;border-radius:24px;color:#fff;
   background:linear-gradient(160deg,rgba(120,70,10,.92),rgba(40,24,6,.9));box-shadow:inset 0 0 0 1.5px rgba(255,176,32,.8),0 0 30px rgba(255,176,32,.35),0 20px 40px rgba(0,0,0,.45);
@@ -385,8 +386,13 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 /* ===== 4.4.0: nízké okno rádia 768 × 710 (firmware QF nepustí aplikace pod své lišty) =====
    Třída #screen.sh, výška v --sh. Prvky přikotvené dole se posunou o 1024 − 710 = 314 px výš,
    prostřední části se zhustí. Na webu (1024) se nic nemění; náhled adresou ?h=710. */
-#screen.sh .grid,#screen.sh #gridov{height:calc(var(--cy) * 26)}
-#screen.sh #gridov{background-size:96px calc(var(--cy) * 3),96px calc(var(--cy) * 3),32px var(--cy),32px var(--cy)}
+#screen.sh .grid,#screen.sh #gridov{height:calc(32px * var(--gr))}
+/* 4.5.0: lišta úprav v okně 710 px nahoře přes pevnou hlavičku (dřív byla pod okrajem – nešlo ukončit úpravy) */
+#screen.sh #editbar{top:6px;height:84px;padding:10px 12px 10px 18px;flex-direction:row;align-items:center;gap:12px;transform:translateY(-24px)}
+#screen.sh.edit #editbar{transform:none}
+#screen.sh #editbar .top{flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+#screen.sh #editbar .ttl{font-size:17px}#screen.sh #editbar .hint{font-size:12.5px}
+#screen.sh #editbar .eb{height:56px;font-size:15px;padding:0 14px}
 #screen.sh #cross{top:calc(var(--sh) - 182px)}
 #screen.sh #toast{top:calc(var(--sh) - 254px)}
 #screen.sh #lion{top:190px}#screen.sh #tPeugeot{top:418px}#screen.sh #tMeridian{top:486px}
@@ -415,15 +421,16 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 #screen.sh .ph{top:14px}
 #screen.sh #dtcw{top:96px;height:calc(var(--sh) - 136px)}
 /* Klimatizace */
-#screen.sh .kl-top{top:96px;gap:22px}
+#screen.sh .kl-top{top:92px;gap:22px}
 #screen.sh .kl-top .rb{width:70px;height:70px}
-#screen.sh .kl-st{top:176px}
-#screen.sh .kl-stage{top:204px;transform:scale(.7);transform-origin:50% 0}
-#screen.sh .kl-tabs{top:452px}
-#screen.sh .whl{top:486px;height:224px}
-#screen.sh .zn{top:calc(var(--sh) - 26px)}
-#screen.sh .mono{top:500px}
-#screen.sh .kl-bot{top:574px;gap:20px}
+#screen.sh .kl-st{top:170px}
+#screen.sh .kl-stage{top:196px;transform:scale(.56);transform-origin:50% 0}
+#screen.sh .kl-tabs{top:392px}
+#screen.sh .whl{top:440px;height:196px}
+#screen.sh .whl .v{height:64px;font-size:28px}#screen.sh .whl .v.c{font-size:62px}
+#screen.sh .zn{top:644px}
+#screen.sh .mono{top:452px;height:44px}
+#screen.sh .kl-bot{top:516px;gap:20px}
 #screen.sh .kl-note{display:none}
 /* ===== 1.5: plynulé přechody s lehkým 3D ===== */
 .page{transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .75s ease;transform-origin:50% 50%}
@@ -830,7 +837,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.4.2</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 4.5.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -1086,8 +1093,9 @@ let vw = 0, vh = 0; const winH = () => { if (innerWidth !== vw) { vw = innerWidt
 const wantH = () => { const h = H_ASK || (NAT ? Math.round(winH() * W / Math.max(1, innerWidth)) : 1024); return h > 0 && h < 900 ? Math.max(640, h) : 1024; };
 let H = wantH();
 const SHORT = () => H < 1024;
-// Řádek mřížky widgetů: 32 px, v nízkém okně menší (26 řad se vejde do výšky okna).
-let CY = 32;
+// 4.5.0: mřížka jako v Dashi – pole jsou vždy čtverce 32 × 32 px (24 sloupců).
+// Počet řad podle výšky okna: 768 × 1024 → 26 řad, okno rádia 768 × 710 → 21 řad (Dash: 24 × 21).
+let CY = 32, GR = 26;
 const screen = document.getElementById('screen'), world = document.getElementById('world'),
       wall = document.getElementById('wall'), cross = document.getElementById('cross'),
       pad = cross.querySelector('.pad'), where = document.getElementById('where'),
@@ -1219,12 +1227,13 @@ document.getElementById('replay').addEventListener('click', playIntro);
 
 // Zmenšení obrazovky do okna
 function setH(h) {
-  H = h; CY = SHORT() ? Math.floor((H - 20) / 26) : 32; // 26 = GR (řady mřížky)
+  H = h; CY = 32; GR = SHORT() ? Math.max(12, Math.floor((H - 20) / 32)) : 26;
+  document.documentElement.style.setProperty('--gr', GR);
   screen.classList.toggle('sh', SHORT());
   document.documentElement.style.setProperty('--sh', H + 'px');
   document.documentElement.style.setProperty('--cy', CY + 'px');
   for (const s of world.querySelectorAll('.page')) s.style.top = (+s.dataset.y) * H + 'px';
-  try { renderAll(); } catch (e) { /* při startu ještě mřížka není */ }
+  try { fitRows(); renderAll(); } catch (e) { /* při startu ještě mřížka není */ }
   place(0, 0, false);
 }
 const fit = () => {
@@ -1237,7 +1246,7 @@ const fit = () => {
 const ro = new ResizeObserver(fit); ro.observe(document.body); fit();
 
 // ===== 1.1: rozložení widgetů na mřížce =====
-const GC = 24, GR = 26, C = 32, KEY = 'meridian.layout.v1';
+const GC = 24, C = 32, KEY = 'meridian.layout.v1';
 const TYPES = {
   clock: { name: 'Hodiny', cat: 'other', desc: 'Čas a datum', min: [4, 3], def: [10, 5],
     html: () => '<div class="clk"><div class="t"></div><div class="d"></div><div class="x"><div class="bar"><i></i></div><div class="meta"></div><div class="hint">Klepnutím zavřeš</div></div></div>' }
@@ -1248,6 +1257,17 @@ let layout = {};
 try { layout = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { layout = {}; }
 if (!layout.home) layout.home = [{ id: 'w1', type: 'clock', x: 1, y: 1, w: 12, h: 6 }];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(layout)); } catch (e) {} };
+// 4.5.0: uložené rozložení se přepočítá na nový počet řad (jako LayoutStore.setRows v Dashi):
+// hrany widgetů se posunou úměrně, takže widgety zůstanou na stejném místě a zhruba ve stejné velikosti.
+function fitRows() {
+  const from = layout.rows || 26; if (from === GR) return;
+  for (const p of PAGES) {
+    if (p.fixed || !layout[p.id]) continue;
+    const r = p.res || 0, e = v => v <= r ? v : r + Math.round((v - r) * (GR - r) / (from - r));
+    layout[p.id] = layout[p.id].map(w => { const y = e(w.y); return { ...w, y, h: Math.max(1, Math.min(GR, e(w.y + w.h)) - y) }; });
+  }
+  layout.rows = GR; undo = []; save();
+}
 const list = () => (layout[cur.id] = layout[cur.id] || []);
 const gridOf = id => world.querySelector(`.page[data-id="${id}"] .grid`);
 const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -1883,12 +1903,24 @@ TYPES.clock.upd = null;
 // Výchozí rozložení plochy Diagnostika (horní 3 řady = pevná hlavička)
 // 4.4.0: nové výchozí rozložení s hodnotami HDi a monitory. Původní výchozí (neupravené) se nahradí samo.
 const LEFT_OLD = '[{"id":"d1","type":"scan","x":0,"y":3,"w":24,"h":11},{"id":"d2","type":"volts","x":0,"y":14,"w":8,"h":6},{"id":"d3","type":"rpm","x":8,"y":14,"w":8,"h":6},{"id":"d4","type":"cool","x":16,"y":14,"w":8,"h":6},{"id":"d5","type":"elec","x":0,"y":20,"w":14,"h":6},{"id":"d6","type":"dtc","x":14,"y":20,"w":10,"h":6}]';
-if (!layout.left || JSON.stringify(layout.left) === LEFT_OLD) layout.left = [
+// 4.5.0: výchozí rozložení pro 26 řad (768 × 1024) a pro 21 řad (okno rádia 768 × 710, čtvercová pole jako Dash)
+const leftDef = g => {
+  if (g === 21) return [ // 18 volných řad: méně widgetů, ale každý ve své nejmenší čitelné velikosti (Elektronika a Venkovní teplota jdou přidat z katalogu)
+    { id: 'd1', type: 'scan', x: 0, y: 3, w: 24, h: 6 },
+    { id: 'd2', type: 'volts', x: 0, y: 9, w: 6, h: 4 }, { id: 'd3', type: 'cool', x: 6, y: 9, w: 6, h: 4 }, { id: 'd4', type: 'boost', x: 12, y: 9, w: 6, h: 4 }, { id: 'd7', type: 'rail', x: 18, y: 9, w: 6, h: 4 },
+    { id: 'd8', type: 'maf', x: 0, y: 13, w: 6, h: 4 }, { id: 'd3b', type: 'rpm', x: 0, y: 17, w: 6, h: 4 },
+    { id: 'd9', type: 'mon', x: 6, y: 13, w: 10, h: 8 }, { id: 'd6', type: 'dtc', x: 16, y: 13, w: 8, h: 8 }
+  ];
+  if (g !== 26) return null;
+  return [
   { id: 'd1', type: 'scan', x: 0, y: 3, w: 24, h: 7 },
   { id: 'd2', type: 'volts', x: 0, y: 10, w: 6, h: 5 }, { id: 'd3', type: 'cool', x: 6, y: 10, w: 6, h: 5 }, { id: 'd4', type: 'boost', x: 12, y: 10, w: 6, h: 5 }, { id: 'd7', type: 'rail', x: 18, y: 10, w: 6, h: 5 },
   { id: 'd8', type: 'maf', x: 0, y: 15, w: 6, h: 6 }, { id: 'd3b', type: 'rpm', x: 6, y: 15, w: 6, h: 6 }, { id: 'd9', type: 'mon', x: 12, y: 15, w: 12, h: 6 },
   { id: 'd10', type: 'amb', x: 0, y: 21, w: 6, h: 5 }, { id: 'd5', type: 'elec', x: 6, y: 21, w: 10, h: 5 }, { id: 'd6', type: 'dtc', x: 16, y: 21, w: 8, h: 5 }
-];
+  ]; };
+{ const was = layout.rows || 26, same = JSON.stringify(layout.left) === JSON.stringify(leftDef(was));
+  if (!layout.left || JSON.stringify(layout.left) === LEFT_OLD || (same && was !== GR)) { // neupravené výchozí → výchozí pro tuto výšku
+    const d = leftDef(GR); if (d) { layout.left = d; layout.rows = GR; } else { layout.left = leftDef(26); layout.rows = 26; } save(); } }
 
 // --- Widgety pro Domů (1.5) ---
 const M4B = [['lights', 50, 4, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6c4 0 7 2.7 7 6s-3 6-7 6c-1.5 0-2-1-2-3V9c0-2 .5-3 2-3z"/><path d="M8 8H3M8 12H3M8 16H3"/></svg>'], ['bonnet', 50, 19, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l3-7h10l3 7"/><path d="M3 15h18v3H3z"/></svg>'], ['left', 4, 50, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9l6-5h8v16z"/><path d="M5 11h14M15 14h2"/></svg>'], ['right', 96, 50, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9l6-5h8v16z"/><path d="M5 11h14M15 14h2"/></svg>'], ['hb', 50, 56, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 16V8h3a2.5 2.5 0 010 5h-3"/></svg>'], ['tail', 50, 95, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-2 10H6z"/><path d="M9 9V6h6v3"/></svg>']];
@@ -1958,6 +1990,7 @@ if (!layout.h15) {
   ];
   layout.h15 = 1; save();
 }
+fitRows();
 
 // --- Obnova widgetů ---
 function refresh(only) {
@@ -2056,7 +2089,8 @@ function drawWheel(el, v, zone) {
   for (let x = TMAX; x >= TMIN; x -= .5) vals.push(x);
   if (rail.childElementCount !== vals.length) rail.innerHTML = vals.map(x => `<div class="v" data-t="${x}">${ft(x)}<sup>°</sup></div>`).join('');
   for (const d of rail.children) d.classList.toggle('c', +d.dataset.t === v);
-  const idx = vals.indexOf(v); rail.style.transform = `translateY(${118 - 39 - idx * 78}px)`;
+  const idx = vals.indexOf(v), rh = SHORT() ? 64 : 78, wh = SHORT() ? 196 : 236; // 4.5.0: nižší kolečko v okně 710 px
+  rail.style.transform = `translateY(${wh / 2 - rh / 2 - idx * rh}px)`;
   el._zn.textContent = zone;
 }
 function draw() {
@@ -2310,7 +2344,7 @@ screen.addEventListener('click', e => {
   if (e.target.closest('.hq, .dock, .hw, .hm-top, .hm-bars, #cross, #editbar, #sheet, #toast')) return;
   hqShow(!HQ.classList.contains('on'));
 });
-{ let v0 = 14; if (NAT) { try { const i = JSON.parse(NAT.info()); RNG.vol[1] = i.volumeMax || 30; v0 = i.volume; for (const r of HP.querySelectorAll('[data-vol]')) r.max = RNG.vol[1]; } catch (e) { /* výchozí */ } } setV('vol', v0); setV('bri', 80); }
+{ let v0 = 14; if (NAT) { try { const i = JSON.parse(NAT.info()); RNG.vol[1] = i.volumeMax || 30; if (Number.isFinite(i.volume)) v0 = i.volume; for (const r of HP.querySelectorAll('[data-vol]')) r.max = RNG.vol[1]; } catch (e) { /* výchozí */ } } setV('vol', v0); setV('bri', 80); }
 // Klepnutí mimo okno ho zavře
 screen.addEventListener('pointerdown', e => { if (openW2 && cur.id === 'home' && !e.target.closest('.hw, .dock')) openH(null); }, true);
 globalThis.HOME = { close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2 };

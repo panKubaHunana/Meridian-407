@@ -2,6 +2,13 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.5.0 – 10. 12. 2026 (plocha jako Dash)
+- Plocha jako v Dashi: mřížka 24 × 21 se čtvercovými poli 32 px pro okno rádia 768 × 710
+- Diagnostika: nové výchozí rozložení pro okno rádia; vlastní rozložení se samo přepočítá a widgety zůstanou na místě
+- Klimatizace: celá se vejde do okna (kolečka teplot, MONO, odmlžení vpředu i vzadu)
+- Úprava plochy: lišta Přidat / Zpět / Smazat / Hotovo je teď vidět nahoře (dřív byla pod okrajem obrazovky)
+- Drobnosti: widget Chybové kódy v úzké velikosti, hlasitost bez „NaN“
+
 ## 4.4.2 – 10. 12. 2026 (opravy z auditu: Kniha vozu)
 - Export do Excelu v rádiu: soubor se uloží do Stažené soubory/Meridian a nabídne se odeslání
 - Kniha jízd: rozjetá jízda se průběžně ukládá – neztratí se, když se rádio vypne dřív

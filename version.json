@@ -1,12 +1,12 @@
 {
   "app": "Meridian",
-  "version": "4.4.2",
+  "version": "4.5.0",
   "date": "2026-12-10",
   "notes": [
-    "Export do Excelu v rádiu: soubor se uloží do Stažené soubory/Meridian a nabídne se odeslání",
-    "Kniha jízd: rozjetá jízda se průběžně ukládá – neztratí se, když se rádio vypne dřív",
-    "Tankování a servis: tachometr a datum jdou přepsat, záznam jde upravit i smazat (klepni na něj)",
-    "Bez GPS se nezapíše vymyšlená poloha, spotřeba jízdy jen z palubního počítače vozu",
-    "Opravy: widget Palubní počítač už nezamrazí Diagnostiku, žádný falešný poplach Dobíjení, klávesnice nezmenší ani neposune plochu"
+    "Plocha jako v Dashi: mřížka 24 × 21 se čtvercovými poli 32 px pro okno rádia 768 × 710",
+    "Diagnostika: nové výchozí rozložení pro okno rádia; vlastní rozložení se samo přepočítá a widgety zůstanou na místě",
+    "Klimatizace: celá se vejde do okna (kolečka teplot, MONO, odmlžení vpředu i vzadu)",
+    "Úprava plochy: lišta Přidat / Zpět / Smazat / Hotovo je teď vidět nahoře (dřív byla pod okrajem obrazovky)",
+    "Drobnosti: widget Chybové kódy v úzké velikosti, hlasitost bez „NaN“"
   ]
 }

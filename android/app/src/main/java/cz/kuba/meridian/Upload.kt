@@ -193,6 +193,8 @@ object Upload {
 
     private fun remoteSha(token: String, url: String): String? {
         val c = open(url, "GET", token)
+        // „object“: u souborů nad 1 MB vrátí sha bez obsahu (výchozí JSON by u nich selhal)
+        c.setRequestProperty("Accept", "application/vnd.github.object+json")
         val code = c.responseCode
         val text = read(c)
         return if (code == 200) try { JSONObject(text).getString("sha") } catch (e: Exception) { null } else null

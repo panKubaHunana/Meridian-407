@@ -3030,6 +3030,8 @@ const WIN = {
     ['t', 'alarmSnd', 'Zvukové varování'], ['s', 'alarmVol', 'Hlasitost varování', [[.3, 'Tiché'], [.6, 'Střední'], [1, 'Hlasité']]],
     ['b', 'Zvuk varování', 'Vyzkoušet', () => globalThis.alarmTest()],
     ...(globalThis.MeridianAndroid ? [['h', 'CAN BOX'], ['v', 'Stav', () => { const K = globalThis.CANL || {}; return C.can ? 'připojen · ' + K.frames + ' druhů dat' : K.lk ? 'spojeno s rádiem, data nechodí' : 'nepřipojen'; }],
+      ['v', 'Aplikace klimatizace rádia', () => { try { return globalThis.MeridianAndroid.climateName() || 'nenalezena'; } catch (e) { return '—'; } }],
+      ['v', 'Poslední záznam povelů', () => globalThis.SNIFF_LAST || 'zatím žádný'],
       ['b', 'Povely klimatizace rádia (2 min)', 'Zachytit', () => { const N = globalThis.MeridianAndroid, r = N.sniff ? String(N.sniff(120)) : 'old';
         say(r === 'ok' ? 'Zaznamenávám 2 minuty – teď ovládej klimatizaci v rádiu (lišta, aplikace) i panelem v autě' : r === 'perm' ? 'Nejdřív jednou adb: pm grant cz.kuba.meridian android.permission.READ_LOGS' : r === 'busy' ? 'Záznam už běží' : 'Tahle verze aplikace záznam neumí'); }],
       ['b', 'Záznam rámců (pro ověření v autě)', 'Uložit', () => { const N = globalThis.MeridianAndroid; try { const t = N.canLog(), b64 = btoa(unescape(encodeURIComponent(t))), d = new Date(); const r = String(N.saveFile(`Meridian-CAN-${d.toISOString().slice(0, 16).replace(/[-:T]/g, '')}.txt`, 'text/plain', b64)); say(r.startsWith('ok:') ? 'Uloženo: ' + r.slice(3) : 'Uložení se nepovedlo: ' + r.slice(4)); } catch (e) { say('Záznam rámců vyžaduje Meridian 4.7.0'); } }],
@@ -3164,7 +3166,7 @@ globalThis.meridianNative = (type, data) => {
   if (type === 'can') { try { globalThis.CANL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'obd') { try { globalThis.OBDL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'dtc') { try { globalThis.obdDtc(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
-  else if (type === 'sniff') { const r = String(data); say(r.startsWith('ok:') ? 'Záznam povelů uložen: ' + r.slice(3) : 'Záznam povelů se nepodařilo uložit: ' + r.replace(/^err:/, '')); }
+  else if (type === 'sniff') { const r = String(data); globalThis.SNIFF_LAST = (r.startsWith('ok:') ? r.slice(3) : 'nepovedl se: ' + r.replace(/^err:/, '')) + ' · ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }); say(r.startsWith('ok:') ? 'Záznam povelů uložen: ' + r.slice(3) : 'Záznam povelů se nepodařilo uložit: ' + r.replace(/^err:/, '')); }
   else if (type === 'perm') { if (SET.obdAuto) obdGo(); globalThis.HOME.perm(); }
   else if (type === 'media') { try { globalThis.MUS.set(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'share') { try { const j = JSON.parse(data); globalThis.ytShare(j.text, j.subject); } catch (e) { /* vadná zpráva */ } }

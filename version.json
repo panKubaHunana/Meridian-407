@@ -3,9 +3,8 @@
   "version": "5.1.0",
   "date": "2026-12-11",
   "notes": [
-    "Klimatizace: tlačítko Ovládat klimatizaci v rádiu otevře vlastní ovládání klimatizace rádia",
-    "Klimatizace: Meridian dál ukazuje stav z CAN boxu; sám do auta zatím nic neposílá (povely pro 407 nejsou ověřené)",
-    "Diagnostika: záznam povelů klimatizace (2 min) – podklad pro přímé ovládání v příští verzi",
-    "Hlášky: delší text zůstane na obrazovce déle"
+    "Klimatizace: tlačítko Ovládat v rádiu (vpravo nahoře) otevře vlastní ovládání klimatizace rádia",
+    "Klimatizace: Meridian dál ukazuje stav z CAN boxu a sám do auta nic neposílá – povely pro 407 nejsou ověřené",
+    "Diagnostika: záznam povelů klimatizace (2 min) do Stažených – podklad pro přímé ovládání v další verzi"
   ]
 }

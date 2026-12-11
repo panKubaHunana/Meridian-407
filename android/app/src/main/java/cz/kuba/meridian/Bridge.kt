@@ -66,7 +66,7 @@ class Bridge(private val activity: Activity, private val web: WebView) {
             "music" -> pm.getLaunchIntentForPackage("com.google.android.apps.youtube.music")
             "waze" -> pm.getLaunchIntentForPackage("com.waze")
             "phone" -> Intent(Intent.ACTION_DIAL)
-            "climate" -> climateApp()?.let { pm.getLaunchIntentForPackage(it) }
+            "climate" -> climateApp()?.let { Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(it) }
             else -> null
         } ?: return false
         return try {
@@ -81,25 +81,27 @@ class Bridge(private val activity: Activity, private val web: WebView) {
      * 5.1.0: vlastní aplikace klimatizace rádia (jako zkratka v Dashi): první spustitelná aplikace,
      * jejíž název nebo balíček obsahuje některé z klíčových slov. Meridian sám do CAN boxu nic neposílá.
      */
-    private fun climateApp(): String? {
+    private fun climateApp(): android.content.ComponentName? = climateHit()?.let { android.content.ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
+
+    /** Nejdřív shoda v názvu obrazovky (aktivity), až pak v názvu balíčku; počasí se přeskočí. Vrací přesně tu obrazovku. */
+    private fun climateHit(): android.content.pm.ResolveInfo? {
         val keys = listOf("klimatiz", "centrální ovládání", "centralni ovladani", "climate", "hvac", "aircon", "air condition")
+        val skip = listOf("weather", "počasí", "pocasi", "meteo")
         val pm = activity.packageManager
-        val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         return try {
-            pm.queryIntentActivities(main, 0).firstOrNull { r ->
-                val pkg = r.activityInfo.packageName
-                val label = r.loadLabel(pm).toString()
-                pkg != activity.packageName && keys.any { k -> label.contains(k, true) || pkg.contains(k.replace(" ", ""), true) }
-            }?.activityInfo?.packageName
+            val list = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+                .filter { it.activityInfo.packageName != activity.packageName }
+                .map { it to it.loadLabel(pm).toString() }
+                .filter { (r, l) -> skip.none { k -> l.contains(k, true) || r.activityInfo.packageName.contains(k, true) } }
+            (list.firstOrNull { (_, l) -> keys.any { k -> l.contains(k, true) } }
+                ?: list.firstOrNull { (r, _) -> listOf("hvac", "aircon", "climate").any { k -> r.activityInfo.packageName.contains(k, true) } })?.first
         } catch (e: Exception) { null }
     }
 
-    /** 5.1.0: název nalezené aplikace klimatizace rádia, nebo "" (pro text v Nastavení). */
+    /** 5.1.0: název nalezené obrazovky klimatizace rádia a její balíček, nebo "" (Nastavení, hlavička záznamu). */
     @JavascriptInterface
     fun climateName(): String = try {
-        val pkg = climateApp() ?: return ""
-        val pm = activity.packageManager
-        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() + " (" + pkg + ")"
+        climateHit()?.let { it.loadLabel(activity.packageManager).toString() + " (" + it.activityInfo.packageName + ")" } ?: ""
     } catch (e: Exception) { "" }
 
     @Volatile private var sniffing = false
@@ -117,22 +119,31 @@ class Bridge(private val activity: Activity, private val web: WebView) {
         sniffing = true
         val dur = sec.coerceIn(10, 300)
         Thread {
+          var res = "err:záznam se nepovedl"
+          try {
             val sb = StringBuilder("Meridian – záznam povelů klimatizace (" + dur + " s), " + java.util.Date() + "\n")
             sb.append("Aplikace klimatizace rádia: ").append(climateName().ifBlank { "nenalezena" }).append("\n\n--- Systémový log (filtrováno) ---\n")
             val keys = Regex("(?i)mcu|canbus|can_?box|rzc|raise|hvac|clima|aircon|air_?con|airc|\\bac\\b|qf\\.|navigationbar|carinfo|carset|serial|uart|tty")
+            var timeUp = false
             try {
                 val p = Runtime.getRuntime().exec(arrayOf("logcat", "-v", "time", "-T", "1"))
-                val stop = Thread { try { Thread.sleep(dur * 1000L) } catch (e: InterruptedException) { }; p.destroy() }
+                val stop = Thread { try { Thread.sleep(dur * 1000L) } catch (e: InterruptedException) { }; timeUp = true; p.destroy() }
                 stop.start()
                 p.inputStream.bufferedReader().useLines { lines ->
                     for (l in lines) if (keys.containsMatchIn(l) && sb.length < 3_000_000) sb.append(l).append('\n')
                 }
-            } catch (e: Exception) { sb.append("Log nejde číst: ").append(e.message).append('\n') }
+            } catch (e: Exception) { if (!timeUp) sb.append("Log nejde číst: ").append(e.message).append('\n') } // po uplynutí času destroy() zavře čtení – to není chyba
             sb.append("\n--- Rámce z CAN boxu ---\n").append(can.logText())
             val name = "Meridian-povely-klima-" + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date()) + ".txt"
-            val res = writeDownload(name, "text/plain", sb.toString().toByteArray(), false)
+            res = writeDownload(name, "text/plain", sb.toString().toByteArray(), false)
+          } catch (e: Throwable) { res = "err:" + (e.message ?: e.javaClass.simpleName) }
+          finally {
             sniffing = false
             push("sniff", res)
+            // Meridian je při záznamu obvykle na pozadí (ovládá se aplikace rádia) – oznámit i hláškou Androidu
+            val msg = if (res.startsWith("ok:")) "Meridian: záznam povelů uložen do " + res.substring(3) else "Meridian: záznam povelů se nepovedl (" + res.removePrefix("err:") + ")"
+            activity.runOnUiThread { try { android.widget.Toast.makeText(activity, msg, android.widget.Toast.LENGTH_LONG).show() } catch (e: Exception) { } }
+          }
         }.start()
         return "ok"
     }

@@ -3,12 +3,9 @@
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
 ## 5.1.0 – 11. 12. 2026 (klimatizace: bezpečné ovládání přes rádio)
-- Klimatizace: tlačítko Ovládat klimatizaci v rádiu otevře vlastní ovládání klimatizace rádia
-- Klimatizace: Meridian dál ukazuje stav z CAN boxu; sám do auta nic neposílá
-- Diagnostika: záznam povelů klimatizace (2 min, systémový log rádia + rámce CAN boxu) do Stažených
-- Hlášky: delší text zůstane na obrazovce déle
-
-Proč ne přímé ovládání: pro Peugeot 407 s CAN boxem Raise PSA nejsou známé ověřené povely rádio → klimatizace (JunsunPSARemote, smartgauges/canbox, PSAVanCanBridge mají jen stav). Záznam povelů vyžaduje jednou `adb shell pm grant cz.kuba.meridian android.permission.READ_LOGS`. Neověřeno v autě: nalezení aplikace klimatizace rádia, obsah záznamu povelů.
+- Klimatizace: tlačítko Ovládat v rádiu (vpravo nahoře) otevře vlastní ovládání klimatizace rádia
+- Klimatizace: Meridian dál ukazuje stav z CAN boxu a sám do auta nic neposílá – povely pro 407 nejsou ověřené
+- Diagnostika: záznam povelů klimatizace (2 min) do Stažených – podklad pro přímé ovládání v další verzi
 
 ## 5.0.0 – 11. 12. 2026 (vše funkční: obsahuje 4.7.0, 4.8.0 a 4.8.1)
 - Hudba: okno i widget ovládají skutečný přehrávač (YouTube Music) – jednou povol přístup k oznámením

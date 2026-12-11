@@ -2,30 +2,35 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
-## 4.8.1 – 11. 12. 2026 (audit widgetů a diagnostiky)
-- Kontrola: všech 27 widgetů prověřeno ve třech režimech (sandbox, rádio bez dat, rádio s OBD a CAN boxem) – bez chyb skriptu
-- Hudba a Navigace: čitelné i v nejmenší velikosti widgetu
-- Stav vozu: bez CAN boxu ukazuje pomlčku místo vymyšleného stavu ruční brzdy a světel
-- Počasí: dlouhý text se už nepřelévá přes okraj widgetu
-- Kontrolní seznam pro zkoušku v autě: PDF v souborech projektu (navody/)
+## 5.0.0 – 11. 12. 2026 (vše funkční: obsahuje 4.7.0, 4.8.0 a 4.8.1)
+- Hudba: okno i widget ovládají skutečný přehrávač (YouTube Music) – jednou povol přístup k oznámením
+- Rychlá volba a playlisty YouTube Music: kontakty z telefonu, playlisty sdílením (Sdílet → Meridian)
+- Navigace: Domů, Práce, pumpa a parkoviště otevřou aplikaci Mapy.com s trasou
+- Klimatizace a diagnostika: stav klimatizace z CAN boxu (jen zobrazení), kontrola vozu po nastartování
+- Nastavení: všech 14 dosud nefunkčních voleb funguje (start s rádiem, první plocha, zavírání oken…)
 
-## 4.8.0 – 11. 12. 2026 (Hudba, rychlá volba, YouTube, Navigace, Nastavení)
-- Hudba: okno i widget ukazují a ovládají skutečný přehrávač (YouTube Music) – jednou povol přístup k oznámením
+Neověřeno v autě: význam dat klimatizace z CAN boxu (ovládání klimatizace zatím není), přístup k přehrávači a kontaktům, vytáčení, spuštění po zapnutí rádia, sdílení z YouTube Music, trasa v Mapy.com, protokol OBD CAN/KWP. Postup zkoušky: kontrolní seznam PDF v souborech projektu (navody/).
+
+## 4.8.1 – 11. 12. 2026 (návrh, vydán jako součást 5.0.0: audit a kontrola kódu)
+- Kontrola: všech 27 widgetů ve třech režimech (sandbox, rádio bez dat, rádio s OBD a CAN boxem), bez chyb skriptu
+- Widgety: Hudba, Navigace a Počasí čitelné i v nejmenší velikosti, Stav vozu bez CAN boxu ukazuje pomlčku
+- Diagnostika: potvrzení chybového kódu už neztlumí výstrahy chladiva a dobíjení; potvrzení přežije restart
+- Playlisty: stejný playlist se nepřidá dvakrát, plný seznam se nepřepíše, odkaz z www.youtube.com jde vložit
+- Hudba: když přestane hrát YouTube Music a hraje jiná aplikace, Meridian přepne na ni
+
+## 4.8.0 – 11. 12. 2026 (návrh, vydán jako součást 5.0.0)
+- Hudba: okno i widget ukazují a ovládají skutečný přehrávač (YouTube Music)
 - Rychlá volba: 6 kontaktů z telefonu, vytočení jedním klepnutím, klávesnice a poslední hovory
-- YouTube Music: vlastní playlisty – přidáš je sdílením (Sdílet → Meridian) nebo odkazem
-- Navigace: Domů, Práce, čerpací stanice a parkoviště otevřou aplikaci Mapy.com s trasou
+- YouTube Music: vlastní playlisty – sdílením (Sdílet → Meridian) nebo odkazem
+- Navigace: Domů, Práce, čerpací stanice a parkoviště otevřou aplikaci Mapy.com; Počasí jako na Domů
 - Nastavení: start s rádiem, první plocha, automatické zavírání oken, skrytí lišt a nabídka aktualizací fungují
-- Počasí: widget ukazuje stejné počasí jako Domů (Open-Meteo podle GPS)
-- Neověřeno v autě: přístup k přehrávači a kontaktům v rádiu, vytáčení přes telefon spárovaný s rádiem, spuštění po zapnutí rádia, sdílení z YouTube Music, trasa v aplikaci Mapy.com
 
-## 4.7.0 – 11. 12. 2026 (Klimatizace ze CAN boxu, diagnostika)
-- Klimatizace: v rádiu ukazuje skutečný stav z CAN boxu (zapnutí, A/C, AUTO, recirkulace, ventilátor, teploty) – význam dat ověříme v autě
+## 4.7.0 – 11. 12. 2026 (návrh, vydán jako součást 5.0.0)
+- Klimatizace: stav z CAN boxu (zapnutí, A/C, AUTO, recirkulace, ventilátor, teploty) – jen zobrazení, ovládání zatím není
 - Klimatizace: venkovní teplota z čidla auta (OBD), jinak z počasí podle polohy
 - Diagnostika: kontrola vozu sama po nastartování a nenápadný pruh při novém chybovém kódu nebo hlášení vozu
 - Nastavení OBD: volba protokolu (automaticky, CAN, KWP) se opravdu použije při připojení
-- Diagnostika: záznam rámců CAN boxu do Stažených – podklad pro ověření klimatizace a výstrah v autě
-- Ovládání klimatizace z Meridianu zatím není: příkazy pro CAN box nejsou ověřené, Meridian stav jen zobrazuje
-- Neověřeno v autě: význam rámce klimatizace 0x21 (rozložení podle protokolu Raise), protokol OBD CAN/KWP
+- Diagnostika: záznam rámců CAN boxu do Stažených – podklad pro ověření klimatizace v autě
 
 ## 4.6.0 – 11. 12. 2026 (Kniha jízd podle Dashe, obsahuje 4.5.1)
 - Kniha jízd: km se počítají i na pozadí (Mapy.com, YouTube Music) a jízdy jdou i bez OBD – podle zapnutí rádia a GPS

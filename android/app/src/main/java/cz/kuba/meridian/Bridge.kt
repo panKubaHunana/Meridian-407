@@ -179,7 +179,7 @@ class Bridge(private val activity: Activity, private val web: WebView) {
             activity.contentResolver.query(
                 android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
                 arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER, android.provider.ContactsContract.CommonDataKinds.Phone.STARRED),
-                null, null, android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC"
+                null, null, android.provider.ContactsContract.CommonDataKinds.Phone.STARRED + " DESC, " + android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC" // oblíbené vždy před limitem 500
             )?.use { c ->
                 while (c.moveToNext() && out.length() < 500) out.put(JSONObject().put("n", c.getString(0) ?: "").put("num", c.getString(1) ?: "").put("fav", c.getInt(2) == 1))
             }

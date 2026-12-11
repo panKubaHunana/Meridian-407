@@ -35,7 +35,10 @@ object NowPlaying {
     private val sessionsChanged = MediaSessionManager.OnActiveSessionsChangedListener { list -> pick(list) }
     private val callback = object : MediaController.Callback() {
         override fun onMetadataChanged(metadata: MediaMetadata?) = publish()
-        override fun onPlaybackStateChanged(state: PlaybackState?) = publish()
+        // 4.8.1: když vybraný přehrávač přestane hrát, podívat se, jestli nehraje jiný (seznam relací se nemusí změnit)
+        override fun onPlaybackStateChanged(state: PlaybackState?) {
+            if (state?.state != PlaybackState.STATE_PLAYING) repick() else publish()
+        }
         override fun onSessionDestroyed() { controller = null; publish() }
     }
 
@@ -52,6 +55,12 @@ object NowPlaying {
         } catch (e: SecurityException) {
             listening = false; allowed = false; publish()
         } catch (e: Exception) { publish() }
+    }
+
+    private fun repick() {
+        val m = manager; val c = component
+        if (m == null || c == null || !allowed) { publish(); return }
+        try { pick(m.getActiveSessions(c)) } catch (e: Exception) { publish() }
     }
 
     private fun pick(list: List<MediaController>?) {

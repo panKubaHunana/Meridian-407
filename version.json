@@ -1,11 +1,12 @@
 {
   "app": "Meridian",
-  "version": "4.8.1",
+  "version": "5.0.0",
   "date": "2026-12-11",
   "notes": [
-    "Kontrola: všech 27 widgetů prověřeno ve třech režimech (sandbox, rádio bez dat, rádio s OBD a CAN boxem)",
-    "Hudba a Navigace: čitelné i v nejmenší velikosti widgetu",
-    "Stav vozu: bez CAN boxu ukazuje pomlčku místo vymyšleného stavu ruční brzdy a světel",
-    "Počasí: dlouhý text se už nepřelévá přes okraj widgetu"
+    "Hudba: okno i widget ovládají skutečný přehrávač – jednou povol přístup k oznámením (okno Hudba › klepni na text)",
+    "Rychlá volba a playlisty YouTube Music: kontakty z telefonu, playlist přidáš přes Sdílet → Meridian",
+    "Navigace: Domů, Práce, pumpa a parkoviště otevřou Mapy.com s trasou (adresy v Nastavení › Chování aplikace)",
+    "Klimatizace: stav z CAN boxu jen zobrazuje, ovládání zatím není; kontrola vozu sama po nastartování",
+    "Nastavení: start s rádiem, první plocha a zavírání oken fungují – vše zatím neověřeno v autě"
   ]
 }

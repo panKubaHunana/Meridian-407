@@ -1799,6 +1799,7 @@ let armT = 0;
 // Hranice: chladivo od SET.coolWarn (výchozí 105 °C), kritické o 7 °C výš. Napětí za chodu motoru má být asi 13,5–14,8 V,
 // pod 13,0 V alternátor nedobíjí, nad 15,0 V přebíjí; s vypnutým motorem pod 12,0 V je baterie slabá.
 const AL = { since: {}, cur: null, muteTo: 0, lastSnd: 0 }, alrt = document.getElementById('alrt');
+try { const a = JSON.parse(localStorage.getItem('meridian.ack.v1')) || {}; AL.ackDtc = a.d; AL.ackWarn = a.w; } catch { /* nic potvrzeno */ }
 let AC = null;
 const acUnlock = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch {} };
 document.addEventListener('pointerdown', acUnlock, { capture: true });
@@ -1825,9 +1826,9 @@ function alarmCheck() {
   }
   // 4.7.0: nový chybový kód z OBD nebo hlášení vozu z CAN boxu – nenápadně, bez zvuku (Ztlumit = už neukazovat stejné)
   if (SET.diagWarn) {
-    const dk = (DT.codes || []).map(c => c[0]).join(',');
+    const dk = (DT.codes || []).map(c => c[0]).sort().join(',');
     if (dk && dk !== AL.ackDtc) L.push(['dtc', 1, 'Chybový kód ' + DT.codes[0][0] + (DT.codes.length > 1 ? ` a ${DT.codes.length - 1} další` : ''), DT.codes[0][1], 2, true, dk]);
-    const wk = (D.warnings || []).join('|');
+    const wk = (D.warnings || []).slice().sort().join('|');
     if (wk && wk !== AL.ackWarn) L.push(['cwarn', 1, 'Hlášení vozu', D.warnings[0], 3, true, wk]);
   }
   // podmínka musí trvat několik sekund (žádné planá poplachy)
@@ -1841,15 +1842,18 @@ function alarmCheck() {
   if (!act[5] && (nw || now - AL.lastSnd > (crit ? 15e3 : 60e3))) { AL.lastSnd = now; beep(crit); }
 }
 alrt.addEventListener('pointerdown', e => e.stopPropagation());
-alrt.querySelector('.alM').addEventListener('click', () => { if (AL.cur && AL.cur[0] === 'dtc') AL.ackDtc = AL.cur[6]; if (AL.cur && AL.cur[0] === 'cwarn') AL.ackWarn = AL.cur[6]; AL.muteTo = Date.now() + 6e5; AL.lastSnd = Date.now(); if (!alrt.classList.contains('crit')) alrt.classList.remove('on'); say('Výstraha ztlumena na 10 minut'); });
+alrt.querySelector('.alM').addEventListener('click', () => {
+  // 4.8.1: tichý pruh (chybový kód / hlášení vozu) jen potvrdit – ostatní výstrahy (chladivo, dobíjení) se tím neztlumí
+  if (AL.cur && AL.cur[5]) { if (AL.cur[0] === 'dtc') AL.ackDtc = AL.cur[6]; else AL.ackWarn = AL.cur[6]; try { localStorage.setItem('meridian.ack.v1', JSON.stringify({ d: AL.ackDtc, w: AL.ackWarn })); } catch {} alrt.classList.remove('on'); AL.cur = null; say('Hlášení potvrzeno – stejné se už neukáže'); return; }
+  AL.muteTo = Date.now() + 6e5; AL.lastSnd = Date.now(); if (!alrt.classList.contains('crit')) alrt.classList.remove('on'); say('Výstraha ztlumena na 10 minut'); });
 setInterval(alarmCheck, 1000);
 // 4.7.0: Kontrola po nastartování (SET.diagAuto) – motor běží 20 s (otáčky z OBD) → Kontrola vozu; závada = upozornění
 { let on0 = 0, done = false, at = 0;
   setInterval(() => {
     if (!SET.diagAuto) return; const now = Date.now();
     if (!(D.rpm > 400)) { on0 = 0; done = false; return; }
-    on0 = on0 || now; if (done || now - on0 < 2e4) return; done = true;
-    if (now - at < 6e5 || SC.run) return; at = now; runScan();
+    on0 = on0 || now; if (done || now - on0 < 2e4 || SC.run) return; done = true;
+    if (now - at < 6e5) return; at = now; runScan();
     const t = setInterval(() => { if (SC.run) return; clearInterval(t); const [c, txt] = summary(); if (c === 'warn') { say(txt.length > 110 ? txt.slice(0, 107) + '…' : txt); beep(false); } }, 500);
   }, 1000);
   globalThis.DIAGAUTO = () => ({ on0, done, at });
@@ -2395,7 +2399,7 @@ function qfOpen(w, i) {
     let list = []; if (NAT && NAT.contacts) { try { list = JSON.parse(NAT.contacts()); } catch (e) { list = []; } }
     list.sort((a, b) => (b.fav - a.fav) || a.n.localeCompare(b.n, 'cs'));
     E.pick.innerHTML = '<option value="">' + (NAT ? list.length ? '— vyber z ' + list.length + ' kontaktů —' : '— kontakty nejsou dostupné —' : '— v sandboxu bez kontaktů —') + '</option>' + list.map(x => `<option value="${eh(x.num)}" data-n="${eh(x.n)}">${x.fav ? '★ ' : ''}${eh(x.n)} · ${eh(x.num)}</option>`).join('');
-    if (NAT && !list.length && NAT.askContacts) NAT.askContacts();
+    if (NAT && !list.length && NAT.askContacts && !qfOpen.asked) { qfOpen.asked = true; NAT.askContacts(); }
   } else { const p0 = YT[i]; f.classList.toggle('ed', !!p0); E.n.value = p0 ? p0.n : ''; E.url.value = p0 ? p0.url : ''; }
   f.classList.add('on');
 }
@@ -2406,17 +2410,22 @@ HP.addEventListener('submit', e => {
     const n = E.n.value.trim(), num = E.num.value.replace(/[^\d+*#]/g, ''); if (!n || num.length < 3) { say('Vyplň jméno a číslo'); return; }
     QD[i] = { n, num }; sv(QDK, QD); qdDraw();
   } else {
-    const n = E.n.value.trim(), url = E.url.value.trim(); if (!n || !/^https:\/\/(music\.)?youtube\.com\/|^https:\/\/youtu\.be\//.test(url)) { say('Vyplň název a odkaz z YouTube Music (https://music.youtube.com/…)'); return; }
+    const n = E.n.value.trim(), url = ytUrl(E.url.value.trim()); if (!n || !/^https:\/\/(music\.)?youtube\.com\/|^https:\/\/youtu\.be\//.test(url)) { say('Vyplň název a odkaz z YouTube Music (https://music.youtube.com/…)'); return; }
     YT[i] = { n, url }; YT = YT.filter(Boolean); sv(YTK, YT); ytDraw();
   }
   f.classList.remove('on'); say('Uloženo');
 });
 // Sdílení z YouTube Music do Meridianu (Sdílet → Meridian) = nový playlist
+// 4.8.1: odkaz z youtube.com / www / m. → music.youtube.com, bez sledovacího &si=; stejný playlist poznáme podle list=
+const ytUrl = u => u.replace(/^https:\/\/(?:www\.|m\.)?youtube\.com\//, 'https://music.youtube.com/').replace(/([?&])si=[^&]*&?/, '$1').replace(/[?&]$/, '');
+const ytId = u => { const m = String(u).match(/[?&]list=([^&]+)/); return m ? m[1] : u; };
 globalThis.ytShare = (txt, subj) => {
-  const m = String(txt || '').match(/https:\/\/(?:music\.)?youtube\.com\/[^\s]+|https:\/\/youtu\.be\/[^\s]+/); if (!m) { say('Sdílený text neobsahuje odkaz z YouTube'); return; }
-  const url = m[0].replace('://youtube.com', '://music.youtube.com').replace('://www.youtube.com', '://music.youtube.com'), n = (subj || '').replace(/^.*?:\s*/, '').trim().slice(0, 24) || 'Playlist ' + (YT.length + 1);
-  const k = YT.findIndex(p => p.url === url); if (k >= 0) { say('Playlist už v Meridianu je'); return; }
-  if (YT.length >= 6) YT.shift(); YT.push({ n, url }); sv(YTK, YT); ytDraw(); go(PAGES.find(p => p.id === 'home')); openH('yt'); say('Playlist „' + n + '“ přidán');
+  const m = String(txt || '').match(/https:\/\/(?:www\.|m\.|music\.)?youtube\.com\/[^\s]+|https:\/\/youtu\.be\/[^\s]+/); if (!m) { say('Sdílený text neobsahuje odkaz z YouTube'); return; }
+  const url = ytUrl(m[0]), n = (subj || '').replace(/^.*?:\s*/, '').trim().slice(0, 24) || 'Playlist ' + (YT.length + 1);
+  go(PAGES.find(p => p.id === 'home')); if (openW2 !== 'yt') openH('yt');
+  if (YT.some(p => ytId(p.url) === ytId(url))) { say('Playlist už v Meridianu je'); return; }
+  if (YT.length >= 6) { say('Playlistů je 6 – nejdřív jeden smaž (Upravit)'); return; }
+  YT.push({ n, url }); sv(YTK, YT); ytDraw(); say('Playlist „' + n + '“ přidán');
 };
 function muDraw() {
   const M = globalThis.MUS; if (!M || openW2 !== 'music') return; const s = M.get(), [a, b] = M.txt(s), w = $h('.hw[data-w="music"]');
@@ -2513,7 +2522,7 @@ screen.addEventListener('click', e => {
 { let v0 = 14; if (NAT) { try { const i = JSON.parse(NAT.info()); RNG.vol[1] = i.volumeMax || 30; if (Number.isFinite(i.volume)) v0 = i.volume; for (const r of HP.querySelectorAll('[data-vol]')) r.max = RNG.vol[1]; } catch (e) { /* výchozí */ } } setV('vol', v0); setV('bri', 80); }
 // Klepnutí mimo okno ho zavře
 screen.addEventListener('pointerdown', e => { if (openW2 && cur.id === 'home' && !e.target.closest('.hw, .dock')) openH(null); }, true);
-globalThis.HOME = { close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2, shut: () => { if (openW2 && !HP.querySelector('.qf.on')) openH(null); } };
+globalThis.HOME = { perm: () => { const f = HP.querySelector('.hw[data-w="phone"] .qf.on'); if (f) { const E = f.elements, n = E.n.value, num = E.num.value; qfOpen('phone', +f.dataset.i); E.n.value = n; E.num.value = num; } }, close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2, shut: () => { if (openW2 && !HP.querySelector('.qf.on')) openH(null); } };
 // ===== 2.1: Navigace (plocha nahoře) – vypínač dole, po zapnutí okno přes volnou plochu s Mapy.com =====
 {
 const NP = world.querySelector('.page[data-id="up"] .nv');
@@ -3146,7 +3155,7 @@ globalThis.meridianNative = (type, data) => {
   if (type === 'can') { try { globalThis.CANL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'obd') { try { globalThis.OBDL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'dtc') { try { globalThis.obdDtc(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
-  else if (type === 'perm') { if (SET.obdAuto) obdGo(); }
+  else if (type === 'perm') { if (SET.obdAuto) obdGo(); globalThis.HOME.perm(); }
   else if (type === 'media') { try { globalThis.MUS.set(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'share') { try { const j = JSON.parse(data); globalThis.ytShare(j.text, j.subject); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'gps') { const [lat, lon, kmh, hdg] = String(data).split(',').map(Number); if (isFinite(lat) && isFinite(lon)) globalThis.GPSFIX = { lat, lon, kmh, hdg: isFinite(hdg) ? hdg : globalThis.CAR.hdg, t: Date.now() }; }

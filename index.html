@@ -376,6 +376,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .rb.s{width:74px;height:74px}
 .kl-note{position:absolute;left:250px;right:250px;top:846px;text-align:center;font-size:12px;line-height:1.4;color:#6E7A8A}
 .kl.off .kl-stage,.kl.off .kl-st{opacity:.35}
+.kl.nodata .kl-stage{opacity:.35}/* 4.7.0: v rádiu bez stavu z CAN boxu */
 .mo .mil{position:absolute;right:14px;top:12px;font-size:12px;color:#8DF0B5}.mo .mil.on{color:#FF9B57}
 .mo .ml{list-style:none;position:absolute;left:16px;right:16px;top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;font-size:12.5px;color:#C9D2DD}
 .mo .ml li{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1806,19 +1807,37 @@ function alarmCheck() {
     else if (run && D.volts > 15) L.push(['chg', 1, 'Přebíjení baterie', `Napětí ${fmt(D.volts)} V – vadný regulátor alternátoru?`, 10]);
     else if (!run && D.volts < 12) L.push(['bat', 1, 'Slabá baterie', `Napětí ${fmt(D.volts)} V s vypnutým motorem`, 10]);
   }
+  // 4.7.0: nový chybový kód z OBD nebo hlášení vozu z CAN boxu – nenápadně, bez zvuku (Ztlumit = už neukazovat stejné)
+  if (SET.diagWarn) {
+    const dk = (DT.codes || []).map(c => c[0]).join(',');
+    if (dk && dk !== AL.ackDtc) L.push(['dtc', 1, 'Chybový kód ' + DT.codes[0][0] + (DT.codes.length > 1 ? ` a ${DT.codes.length - 1} další` : ''), DT.codes[0][1], 2, true, dk]);
+    const wk = (D.warnings || []).join('|');
+    if (wk && wk !== AL.ackWarn) L.push(['cwarn', 1, 'Hlášení vozu', D.warnings[0], 3, true, wk]);
+  }
   // podmínka musí trvat několik sekund (žádné planá poplachy)
-  for (const k of ['cool', 'chg', 'bat']) if (!L.some(x => x[0] === k)) delete AL.since[k]; else AL.since[k] = AL.since[k] || now;
+  for (const k of ['cool', 'chg', 'bat', 'dtc', 'cwarn']) if (!L.some(x => x[0] === k)) delete AL.since[k]; else AL.since[k] = AL.since[k] || now;
   const act = L.filter(x => now - AL.since[x[0]] >= x[4] * 1000).sort((a, b) => b[1] - a[1])[0] || null;
   if (!act) { AL.cur = null; alrt.classList.remove('on', 'crit'); return; }
   const crit = act[1] === 2, nw = !AL.cur || AL.cur[0] !== act[0] || AL.cur[1] !== act[1];
   AL.cur = act; alrt.querySelector('.alT').textContent = act[2]; alrt.querySelector('.alS').textContent = act[3];
   if (now < AL.muteTo && !crit) { alrt.classList.remove('on', 'crit'); return; } // ztlumeno (kritické přehřátí se ukáže vždy)
   alrt.classList.toggle('crit', crit); alrt.classList.add('on');
-  if (nw || now - AL.lastSnd > (crit ? 15e3 : 60e3)) { AL.lastSnd = now; beep(crit); }
+  if (!act[5] && (nw || now - AL.lastSnd > (crit ? 15e3 : 60e3))) { AL.lastSnd = now; beep(crit); }
 }
 alrt.addEventListener('pointerdown', e => e.stopPropagation());
-alrt.querySelector('.alM').addEventListener('click', () => { AL.muteTo = Date.now() + 6e5; AL.lastSnd = Date.now(); if (!alrt.classList.contains('crit')) alrt.classList.remove('on'); say('Výstraha ztlumena na 10 minut'); });
+alrt.querySelector('.alM').addEventListener('click', () => { if (AL.cur && AL.cur[0] === 'dtc') AL.ackDtc = AL.cur[6]; if (AL.cur && AL.cur[0] === 'cwarn') AL.ackWarn = AL.cur[6]; AL.muteTo = Date.now() + 6e5; AL.lastSnd = Date.now(); if (!alrt.classList.contains('crit')) alrt.classList.remove('on'); say('Výstraha ztlumena na 10 minut'); });
 setInterval(alarmCheck, 1000);
+// 4.7.0: Kontrola po nastartování (SET.diagAuto) – motor běží 20 s (otáčky z OBD) → Kontrola vozu; závada = upozornění
+{ let on0 = 0, done = false, at = 0;
+  setInterval(() => {
+    if (!SET.diagAuto) return; const now = Date.now();
+    if (!(D.rpm > 400)) { on0 = 0; done = false; return; }
+    on0 = on0 || now; if (done || now - on0 < 2e4) return; done = true;
+    if (now - at < 6e5 || SC.run) return; at = now; runScan();
+    const t = setInterval(() => { if (SC.run) return; clearInterval(t); const [c, txt] = summary(); if (c === 'warn') { say(txt.length > 110 ? txt.slice(0, 107) + '…' : txt); beep(false); } }, 500);
+  }, 1000);
+  globalThis.DIAGAUTO = () => ({ on0, done, at });
+}
 
 // --- 3.2.2: okno Databáze chybových kódů (přes plochu Diagnostika) ---
 let DW = null, dwF = 'all';
@@ -2086,7 +2105,18 @@ renderAll(); live(); setInterval(live, 500);
 // ===== 1.4: Klimatizace =====
 {
 const K = { on: true, auto: true, ac: true, rec: false, fan: 4, wind: false, face: true, feet: true, tl: 21, tr: 21, mono: false, rear: false, demist: null, page: 0 };
-const TMIN = 15, TMAX = 27, OUT = 8; // venkovní teplota: ukázková hodnota
+const TMIN = 15, TMAX = 27;
+// 4.7.0: venkovní teplota – čidlo auta přes OBD (PID 46), jinak počasí podle polohy; v sandboxu ukázka
+const outT = () => { const D = globalThis.CAR; if (D.amb != null) return D.amb + ' °C'; const W = globalThis.WXT; if (W && Date.now() - W.at < 3 * 36e5) return Math.round(W.t) + ' °C (počasí)'; return NAT ? '—' : '8 °C'; };
+// 4.7.0: v rádiu stav ze CAN boxu (rámec 0x21, rozložení Raise – na 407 neověřené). Ovládání z Meridianu zatím ne:
+// příkazy pro klimatizaci přes CAN box nejsou ověřené a špatný příkaz by mohl auto zmást. Ovládá se v autě.
+const KCAN = () => { const L = globalThis.CANL; return NAT && L && L.ac && Date.now() - L.t < 5000 ? L.ac : null; };
+function fromCan() {
+  if (!NAT) return; const a = KCAN(); root.classList.toggle('ro', true); root.classList.toggle('nodata', !a); if (!a) return;
+  const tv = v => typeof v === 'number' ? Math.max(TMIN, Math.min(TMAX, Math.round(v * 2) / 2)) : v === 'HI' ? TMAX : v === 'LO' ? TMIN : null;
+  Object.assign(K, { on: !!a.on, auto: !!a.auto, ac: !!a.ac, rec: !!a.rec, rear: !!a.rear, wind: !!a.wind, face: !!a.face, feet: !!a.feet, fan: Math.max(0, Math.min(8, a.fan | 0)), mono: !a.dual });
+  const l = tv(a.tl), r = tv(a.tr); if (l != null) K.tl = l; if (r != null) K.tr = r;
+}
 const root = world.querySelector('.kl');
 const $k = s => root.querySelector(s);
 const ft = v => (Number.isInteger(v) ? String(v) : String(v).replace('.', ','));
@@ -2124,7 +2154,8 @@ function draw() {
     b.classList.toggle('on', on && (K.on || k === 'on'));
   }
   const fanTxt = !K.on ? 'Vypnuto' : K.auto ? 'Automatický režim' : 'Ruční režim';
-  $k('.kl-st span').textContent = fanTxt + ' · venku ' + OUT + ' °C';
+  const src = !NAT ? '' : KCAN() ? ' · stav z CAN boxu (neověřeno)' : ' · stav z CAN boxu zatím nepřišel';
+  $k('.kl-st span').textContent = (NAT && !KCAN() ? 'Klimatizaci ovládej v autě' : fanTxt) + ' · venku ' + outT() + src;
   for (const [g, k] of [['g-face', 'face'], ['g-feet', 'feet'], ['g-wind', 'wind']]) air.querySelector('.' + g).classList.toggle('off', !K[k] || !K.on);
   const lvl = K.auto ? 3 : K.fan;
   air.style.setProperty('--sp', (2.6 - lvl * .22).toFixed(2) + 's');
@@ -2159,6 +2190,7 @@ const ACT = {
 };
 root.addEventListener('click', e => {
   const b = e.target.closest('[data-ka]'); if (!b) return;
+  if (NAT && b.dataset.ka !== 'page') { say('Meridian klimatizaci jen zobrazuje (z CAN boxu) – ovládání přes CAN box zatím není ověřené'); return; }
   if (!K.on && !['on', 'page', 'rear'].includes(b.dataset.ka)) { say('Klimatizace je vypnutá'); return; }
   ACT[b.dataset.ka](b); draw();
 });
@@ -2166,7 +2198,7 @@ root.addEventListener('click', e => {
 for (const w of root.querySelectorAll('.whl')) {
   const side = w.classList.contains('l') ? 'l' : 'r';
   let y0 = 0, v0 = 0, moved = false;
-  w.addEventListener('pointerdown', e => { if (!K.on) { say('Klimatizace je vypnutá'); return; } y0 = e.clientY; v0 = side === 'l' ? K.tl : (K.mono ? K.tl : K.tr); moved = false; w.setPointerCapture(e.pointerId); w.dataset.drag = '1'; });
+  w.addEventListener('pointerdown', e => { if (NAT) { say('Teplotu nastav ovladačem v autě – Meridian ji zatím jen zobrazuje'); return; } if (!K.on) { say('Klimatizace je vypnutá'); return; } y0 = e.clientY; v0 = side === 'l' ? K.tl : (K.mono ? K.tl : K.tr); moved = false; w.setPointerCapture(e.pointerId); w.dataset.drag = '1'; });
   w.addEventListener('pointermove', e => {
     if (!w.dataset.drag) return; const dy = (e.clientY - y0) / scale;
     if (Math.abs(dy) > 8) moved = true;
@@ -2179,7 +2211,8 @@ for (const w of root.querySelectorAll('.whl')) {
   w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
 }
 draw();
-globalThis.KLIMA = { K, act: k => ACT[k](), draw: () => { draw(); if (globalThis.HOME) globalThis.HOME.qs(); } };
+if (NAT) setInterval(() => { fromCan(); draw(); }, 1000); else setInterval(() => { $k('.kl-st span').textContent = (!K.on ? 'Vypnuto' : K.auto ? 'Automatický režim' : 'Ruční režim') + ' · venku ' + outT(); }, 5000);
+globalThis.KLIMA = { K, ro: !!NAT, act: k => { if (NAT) { say('Meridian klimatizaci jen zobrazuje – ovládej ji v autě'); return; } ACT[k](); }, draw: () => { draw(); if (globalThis.HOME) globalThis.HOME.qs(); } };
 }
 document.getElementById('bKlima').addEventListener('click', () => { if (!intro.classList.contains('out')) finishIntro(); if (editing) setEdit(false); go(PAGES.find(p => p.id === 'down')); });
 // ===== 1.5: Domů =====
@@ -2260,7 +2293,7 @@ if (NAT) {
     const G = globalThis.GPSFIX; if (!G || Date.now() - wxAt < 30 * 6e4) return; wxAt = Date.now();
     fetch(`https://api.open-meteo.com/v1/forecast?latitude=${G.lat.toFixed(2)}&longitude=${G.lon.toFixed(2)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6`)
       .then(r => r.json()).then(j => {
-        const c = j.current, [k, w] = WN(c.weather_code), d = j.daily;
+        const c = j.current, [k, w] = WN(c.weather_code), d = j.daily; globalThis.WXT = { t: c.temperature_2m, at: Date.now() }; // 4.7.0: venkovní teplota i pro Klimatizaci
         wxSet(Math.round(c.temperature_2m) + '°', w, 'podle polohy vozu', `pocitově ${Math.round(c.apparent_temperature)}° · vítr ${Math.round(c.wind_speed_10m)} km/h`);
         $h('#hmWi').innerHTML = wxIcon(k); $h('#wxNowI').innerHTML = wxIcon(k);
         $h('#wxDays').innerHTML = d.time.slice(1, 6).map((t, i) => `<div class="tile">${days[new Date(t).getDay()]}${wxIcon(WN(d.weather_code[i + 1])[0])}<b>${Math.round(d.temperature_2m_max[i + 1])}°</b><small>${Math.round(d.temperature_2m_min[i + 1])}°</small></div>`).join('');
@@ -2356,6 +2389,7 @@ HQ.addEventListener('pointerup', hqUp); HQ.addEventListener('pointercancel', hqU
 HQ.addEventListener('click', e => {
   const KL = globalThis.KLIMA; if (!KL) return; const K = KL.K;
   const f = e.target.closest('[data-qf]'), b = e.target.closest('[data-qk]'); if (!f && !b) return;
+  if (KL.ro) { KL.act(''); return; } // 4.7.0: v rádiu jen zobrazení stavu z CAN boxu
   if (!K.on && !(b && b.dataset.qk === 'rear')) { K.on = true; }
   if (f) { K.fan = +f.dataset.qf; K.auto = false; } else KL.act(b.dataset.qk);
   KL.draw(); hqDraw(); hqPoke();
@@ -2863,20 +2897,21 @@ const WIN = {
     ['h', 'OKNA'], ['s', 'wa', 'Průhlednost oken', Object.entries(WAN), 'Lehká = víc prosvítá pozadí, neprůhledná = lepší čitelnost na slunci'],
     ['n', 'Barvy ovládání jsou pevné: vypnuto modře, zapnuto zeleně.']]],
   diag: ['Diagnostika vozidla', 'Kontrola vozu a chybové kódy', '#3DDC84', [
-    ['h', 'KONTROLA'], ['t', 'diagAuto', 'Kontrola po nastartování', 'Projde motor, dobíjení, dveře a výstrahy'],
-    ['t', 'diagWarn', 'Upozornit na výstrahy a chybové kódy', 'Při jízdě jen nenápadné upozornění'],
+    ['h', 'KONTROLA'], ['t', 'diagAuto', 'Kontrola po nastartování', 'Za 20 s po nastartování projde motor, dobíjení, dveře a výstrahy; při závadě se ozve'],
+    ['t', 'diagWarn', 'Upozornit na výstrahy a chybové kódy', 'Nový chybový kód nebo hlášení vozu ukáže nahoře pruh (bez zvuku); „Ztlumit“ ho schová, dokud nepřijde jiný'],
     ['h', 'HLÍDÁNÍ MOTORU A BATERIE'], ['t', 'watch', 'Hlídat teplotu chladiva a napětí', 'Výstražný pruh nahoře na každé ploše'],
     ['s', 'coolWarn', 'Upozornit od teploty', [[100, '100 °C'], [105, '105 °C'], [110, '110 °C']], 'O 7 °C výš je to kritické přehřátí (červeně, častější zvuk)'],
     ['t', 'alarmSnd', 'Zvukové varování'], ['s', 'alarmVol', 'Hlasitost varování', [[.3, 'Tiché'], [.6, 'Střední'], [1, 'Hlasité']]],
     ['b', 'Zvuk varování', 'Vyzkoušet', () => globalThis.alarmTest()],
     ...(globalThis.MeridianAndroid ? [['h', 'CAN BOX'], ['v', 'Stav', () => { const K = globalThis.CANL || {}; return C.can ? 'připojen · ' + K.frames + ' druhů dat' : K.lk ? 'spojeno s rádiem, data nechodí' : 'nepřipojen'; }],
-      ['n', 'Dveře, ruční brzda, světla, spotřeba, dojezd a výstrahy jdou z CAN boxu. Význam dat z CAN boxu u 407 ověříme v autě.']] : []),
+      ['b', 'Záznam rámců (pro ověření v autě)', 'Uložit', () => { const N = globalThis.MeridianAndroid; try { const t = N.canLog(), b64 = btoa(unescape(encodeURIComponent(t))), d = new Date(); const r = String(N.saveFile(`Meridian-CAN-${d.toISOString().slice(0, 16).replace(/[-:T]/g, '')}.txt`, 'text/plain', b64)); say(r.startsWith('ok:') ? 'Uloženo: ' + r.slice(3) : 'Uložení se nepovedlo: ' + r.slice(4)); } catch (e) { say('Záznam rámců vyžaduje Meridian 4.7.0'); } }],
+      ['n', 'Dveře, ruční brzda, světla, spotřeba, dojezd, výstrahy a klimatizace jdou z CAN boxu. Význam dat u 407 ověříme v autě: změň teplotu nebo ventilátor, ulož záznam rámců a pošli ho Claudovi.']] : []),
     ['h', 'DATABÁZE KÓDŮ'], ['v', 'Kódů v databázi', () => (typeof DTC_DB !== 'undefined' ? Object.keys(DTC_DB).length : 0) + ' · offline · česky'], ['b', 'Vyhledat kód', 'Otevřít', () => { openPg('left'); setTimeout(() => globalThis.dtcOpen && globalThis.dtcOpen(''), 650); }],
     ['b', 'Diagnostika', 'Otevřít', () => openPg('left')]]],
   obd: ['Nastavení OBD', 'Adaptér Vgate iCar Pro (Bluetooth)', '#4FD8E0', [
     ['h', 'ADAPTÉR'], ['i', 'obdName', 'Název zařízení', 'Na Androidu se páruje klasicky jako „Android-Vlink“ s PINem z návodu'],
     ['t', 'obdAuto', 'Připojit automaticky po nastartování'],
-    ['s', 'obdProto', 'Protokol', Object.entries(PRN), 'Peugeot 407 – automaticky (adaptér protokol pozná sám)'],
+    ['s', 'obdProto', 'Protokol', Object.entries(PRN), 'Automaticky = adaptér pozná sám (doporučeno). Platí od dalšího připojení (tlačítko Připojit).'],
     ['s', 'obdInt', 'Obnovení dat', [[.5, '0,5 s'], [1, '1 s'], [2, '2 s']]],
     ...(globalThis.MeridianAndroid ? [['h', 'STAV'], ['v', 'Spojení', () => (globalThis.OBDL || {}).st || 'nepřipojeno'],
       ['v', 'Spárovaná zařízení', () => { try { return JSON.parse(globalThis.MeridianAndroid.obdDevices()).join(', ') || 'žádná'; } catch (e) { return '—'; } }],
@@ -2961,7 +2996,7 @@ globalThis.SETUI = { open: openS };
 hupd(); qs(); setInterval(hupd, 500);
 }
 // OBD adaptér v aplikaci: připojit podle Nastavení (automaticky = zkoušet znovu, dokud se auto nenastartuje)
-const obdGo = () => { if (NAT) try { NAT.obdConnect(SET.obdName || '', Math.round(SET.obdInt * 1000), !!SET.obdAuto); } catch (e) { /* starší aplikace */ } };
+const obdGo = () => { if (NAT) try { if (NAT.obdProto) NAT.obdProto(SET.obdProto || 'auto'); NAT.obdConnect(SET.obdName || '', Math.round(SET.obdInt * 1000), !!SET.obdAuto); } catch (e) { /* starší aplikace */ } };
 globalThis.OBDGO = obdGo;
 // Zprávy z aplikace pro rádio: poloha, tlačítko Domů a Zpět
 globalThis.meridianNative = (type, data) => {

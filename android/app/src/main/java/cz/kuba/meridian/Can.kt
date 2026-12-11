@@ -46,6 +46,13 @@ class Can(private val context: Context, private val out: (String, String) -> Uni
     @Volatile private var trip2: JSONObject? = null
     @Volatile private var warn: List<Int> = emptyList()
     @Volatile private var odo: Int? = null
+    /** 4.7.0: stav klimatizace z rámce 0x21 (rozložení podle protokolu Raise; na 407 neověřené). */
+    @Volatile private var clima: JSONObject? = null
+    @Volatile private var climaAt = 0L
+    /** 4.7.0: záznam rámců pro ověření v autě – každá změna obsahu rámce (čas, zdroj, hex), nejvýš 3000 řádků. */
+    private val log = ArrayDeque<String>()
+    private val lastHex = HashMap<String, String>()
+    private val seen = HashMap<String, Int>()
 
     private val callback = object : Binder() {
         init { attachInterface(null, IFACE_LISTENER) }
@@ -90,6 +97,7 @@ class Can(private val context: Context, private val out: (String, String) -> Uni
         if (t.length() > 0) o.put("trips", t)
         o.put("warn", JSONArray(warn))
         odo?.let { o.put("odo", it) }
+        clima?.let { if (System.currentTimeMillis() - climaAt < 15_000) o.put("ac", it) }
         if (prefs.contains("odo_type")) o.put("odoLearned", true)
         return o
     }
@@ -122,7 +130,9 @@ class Can(private val context: Context, private val out: (String, String) -> Uni
 
     private fun handle(m: ByteArray) {
         lastAt = System.currentTimeMillis()
-        when (m[0].toInt() and 0xFF) {
+        val cmd = m[0].toInt() and 0xFF
+        if (cmd != MSG_CAN) record(String.format("MCU %02X", cmd), m, 1)
+        when (cmd) {
             MSG_CAN -> accept(m, 1)
             MSG_HEADLIGHTS -> if (m.size > 1) lights = m[1].toInt() == 0
             MSG_HANDBRAKE -> if (m.size > 1) handbrake = m[1].toInt() == 1
@@ -154,8 +164,34 @@ class Can(private val context: Context, private val out: (String, String) -> Uni
 
     private fun word(d: ByteArray, i: Int) = ((d[i].toInt() and 0xFF) shl 8) or (d[i + 1].toInt() and 0xFF)
 
+    /** 4.7.0: zapíše rámec do záznamu, jen když se změnil jeho obsah. */
+    @Synchronized
+    private fun record(key: String, d: ByteArray, from: Int) {
+        val sb = StringBuilder()
+        for (i in from until d.size) { if (sb.isNotEmpty()) sb.append(' '); sb.append(String.format("%02X", d[i].toInt() and 0xFF)) }
+        val hex = sb.toString()
+        seen[key] = (seen[key] ?: 0) + 1
+        if (lastHex[key] == hex) return
+        lastHex[key] = hex
+        val t = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
+        log.addLast("$t  $key  $hex")
+        while (log.size > 3000) log.removeFirst()
+    }
+
+    /** Text záznamu pro uložení do Stažených (Nastavení → Diagnostika vozidla). */
+    @Synchronized
+    fun logText(): String {
+        val sb = StringBuilder("Meridian – záznam rámců CAN boxu a MCU rádia\n")
+        sb.append("Řádek = změna obsahu rámce: čas, zdroj (RZC typ / MCU příkaz), data v hex.\n\nPOSLEDNÍ STAV\n")
+        for (k in lastHex.keys.sorted()) sb.append("$k  ×${seen[k]}  ${lastHex[k]}\n")
+        sb.append("\nZMĚNY\n")
+        for (l in log) sb.append(l).append('\n')
+        return sb.toString()
+    }
+
     private fun decode(type: Int, d: ByteArray) {
         frames[type] = d.copyOf()
+        record(String.format("RZC %02X", type), d, 0)
         readOdo(type, d)
         when (type) {
             TRIP_NOW -> if (d.size >= 4) {
@@ -175,6 +211,18 @@ class Can(private val context: Context, private val out: (String, String) -> Uni
                 val b = d[0].toInt() and 0xFF
                 doors = JSONObject().put("fl", b and 0x80 != 0).put("fr", b and 0x40 != 0).put("rl", b and 0x20 != 0)
                     .put("rr", b and 0x10 != 0).put("tail", b and 0x08 != 0).put("bonnet", b and 0x04 != 0)
+            }
+            CLIMA -> if (d.size >= 4) {
+                // Kandidát podle protokolu Raise (rámec 0x21 „informace o klimatizaci“). Na 407 NEOVĚŘENO –
+                // Meridian ho jen zobrazuje se štítkem „neověřeno“; význam potvrdí záznam rámců z auta.
+                val a = d[0].toInt() and 0xFF; val b = d[1].toInt() and 0xFF
+                fun temp(v: Int): Any = when (v) { 0x00 -> "LO"; 0x1F, 0xFF -> "HI"; else -> if (v in 0x20..0x40) v / 2.0 else if (v in 1..0x1E) 17.5 + v / 2.0 else JSONObject.NULL }
+                clima = JSONObject().put("on", a and 0x80 != 0).put("ac", a and 0x40 != 0).put("rec", a and 0x20 != 0)
+                    .put("auto", a and 0x18 != 0).put("dual", a and 0x04 != 0).put("max", a and 0x02 != 0).put("rear", a and 0x01 != 0)
+                    .put("wind", b and 0x80 != 0).put("face", b and 0x40 != 0).put("feet", b and 0x20 != 0).put("fan", b and 0x0F)
+                    .put("tl", temp(d[2].toInt() and 0xFF)).put("tr", temp(d[3].toInt() and 0xFF))
+                    .put("raw", lastHex["RZC 21"] ?: "")
+                climaAt = System.currentTimeMillis()
             }
             WARNINGS -> if (d.isNotEmpty()) {
                 val c = minOf(d[0].toInt() and 0xFF, d.size - 1)
@@ -264,6 +312,7 @@ class Can(private val context: Context, private val out: (String, String) -> Uni
         private const val TRIP_2 = 0x35
         private const val DOORS = 0x38
         private const val WARNINGS = 0x3A
+        private const val CLIMA = 0x21
         private const val ASK = 0x8F
     }
 }

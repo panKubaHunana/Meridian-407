@@ -2,6 +2,15 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.7.0 – 11. 12. 2026 (Klimatizace ze CAN boxu, diagnostika)
+- Klimatizace: v rádiu ukazuje skutečný stav z CAN boxu (zapnutí, A/C, AUTO, recirkulace, ventilátor, teploty) – význam dat ověříme v autě
+- Klimatizace: venkovní teplota z čidla auta (OBD), jinak z počasí podle polohy
+- Diagnostika: kontrola vozu sama po nastartování a nenápadný pruh při novém chybovém kódu nebo hlášení vozu
+- Nastavení OBD: volba protokolu (automaticky, CAN, KWP) se opravdu použije při připojení
+- Diagnostika: záznam rámců CAN boxu do Stažených – podklad pro ověření klimatizace a výstrah v autě
+- Ovládání klimatizace z Meridianu zatím není: příkazy pro CAN box nejsou ověřené, Meridian stav jen zobrazuje
+- Neověřeno v autě: význam rámce klimatizace 0x21 (rozložení podle protokolu Raise), protokol OBD CAN/KWP
+
 ## 4.6.0 – 11. 12. 2026 (Kniha jízd podle Dashe, obsahuje 4.5.1)
 - Kniha jízd: km se počítají i na pozadí (Mapy.com, YouTube Music) a jízdy jdou i bez OBD – podle zapnutí rádia a GPS
 - Kniha jízd: místo souřadnic název místa (obec, ulice), průměrná rychlost a tlačítko Ukončit jízdu

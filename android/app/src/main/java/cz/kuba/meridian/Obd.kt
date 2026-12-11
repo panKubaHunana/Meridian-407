@@ -26,6 +26,8 @@ class Obd(private val context: Context, private val out: (String, String) -> Uni
     @Volatile private var stop = false
     @Volatile private var auto = false
     @Volatile private var hint = ""
+    /** 4.7.0: protokol z Nastavení (auto | can | kwp). */
+    @Volatile var proto = "auto"
     @Volatile private var intervalMs = 1000L
     @Volatile private var wantDtc = false
     @Volatile private var wantClear = false
@@ -100,7 +102,9 @@ class Obd(private val context: Context, private val out: (String, String) -> Uni
         try {
             val port = Port(socket.inputStream, socket.outputStream)
             val ver = clean(port.ask("ATZ", 3500))
-            for (c in listOf("ATE0", "ATL0", "ATS0", "ATH0", "ATSP0")) port.ask(c, 1500)
+            // 4.7.0: protokol z Nastavení (auto = adaptér hledá sám, can = ISO 15765-4 CAN 500 kb/s, kwp = ISO 14230-4 KWP rychlý start)
+            val sp = when (proto) { "can" -> "ATSP6"; "kwp" -> "ATSP5"; else -> "ATSP0" }
+            for (c in listOf("ATE0", "ATL0", "ATS0", "ATH0", sp)) port.ask(c, 1500)
             state("Připojeno · hledám řídicí jednotku…", true)
             val probe = clean(port.ask("0100", 8000)).replace(" ", "")
             if (probe.contains("UNABLE") || probe.contains("ERROR") || probe.contains("NODATA")) {

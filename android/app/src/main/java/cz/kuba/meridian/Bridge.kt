@@ -184,6 +184,14 @@ class Bridge(private val activity: Activity, private val web: WebView) {
     @JavascriptInterface
     fun canForgetOdo() = can.forgetOdo()
 
+    /** 4.7.0: záznam rámců CAN boxu a MCU (text) – Meridian ho uloží do Stažených přes [saveFile]. */
+    @JavascriptInterface
+    fun canLog(): String = can.logText()
+
+    /** 4.7.0: protokol OBD z Nastavení: auto | can | kwp (platí od dalšího připojení). */
+    @JavascriptInterface
+    fun obdProto(p: String) { obd.proto = p }
+
     /** Událost do Meridianu, např. push("gps", "50.2,15.8,42,180"). */
     fun push(type: String, data: String) {
         val js = "window.meridianNative && window.meridianNative(${JSONObject.quote(type)}, ${JSONObject.quote(data)})"

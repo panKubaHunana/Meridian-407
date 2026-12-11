@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Meridian 1.0 – sandbox</title>
+<title>Meridian 5.1.1 – sandbox</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -876,7 +876,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 4.5.0</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 5.1.1</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -1107,6 +1107,24 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 <script src="dtc-cs.js"></script>
 <script>
 {
+// 5.1.1: šetření procesoru rádia. Když je Meridian skrytý (vpředu jiná aplikace, zhasnutá obrazovka),
+// běží časovače kratší než 5 s nejvýš jednou za 5 s. Kniha jízd nic neztratí – km počítá Android (Drive.kt).
+const BG_MS = 5000;
+let bgNat = false; // zpráva "vis" od aplikace pro rádio (Meridian na pozadí)
+const bgOn = () => document.hidden || bgNat;
+globalThis.MERIDIAN_BG = { on: bgOn, set: v => { const was = bgOn(); bgNat = !!v; if (was && !bgOn()) bgWake(); } };
+const bgWaiters = new Map(); // číslo časovače → obnova po návratu do popředí
+function bgWake() { for (const f of [...bgWaiters.values()]) try { f(); } catch (e) { /* další časovače poběží dál */ } }
+document.addEventListener('visibilitychange', () => { if (!bgOn()) bgWake(); });
+const setIntervalFast = globalThis.setInterval.bind(globalThis), clearIntervalFast = globalThis.clearInterval.bind(globalThis);
+const setInterval = (f, ms, ...a) => { // stejné použití jako běžný setInterval
+  let last = 0;
+  const run = () => { last = Date.now(); f(...a); };
+  const id = setIntervalFast(() => { if (ms < BG_MS && bgOn() && Date.now() - last < BG_MS) return; run(); }, ms);
+  if (ms < BG_MS) bgWaiters.set(id, () => { if (Date.now() - last > ms) run(); }); // po návratu hned obnovit
+  return id;
+};
+const clearInterval = id => { bgWaiters.delete(id); clearIntervalFast(id); };
 const NAT = globalThis.MeridianAndroid || null; // aplikace pro rádio (Android WebView)
 if (NAT) document.body.classList.add('native');
 // Sandbox (repo Sandbox_Meridian407): Meridian běží v rámečku rádia 768 × 710 (adresa ?ram=1&h=710) – měřítko 1:1 jako v rádiu, bez pruhu pod obrazovkou
@@ -1299,6 +1317,8 @@ const sheet = document.getElementById('sheet'), ghost = document.getElementById(
 let editing = false, sel = null, op = null, lpT = 0, undo = [];
 let layout = {};
 try { layout = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { layout = {}; }
+if (!layout || typeof layout !== 'object' || Array.isArray(layout)) layout = {};
+for (const k in layout) if (Array.isArray(layout[k])) layout[k] = layout[k].filter(w => w && typeof w === 'object'); // 5.1.1: prázdné položky pryč
 if (!layout.home) layout.home = [{ id: 'w1', type: 'clock', x: 1, y: 1, w: 12, h: 6 }];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(layout)); } catch (e) {} };
 // 4.5.0: uložené rozložení se přepočítá na nový počet řad (jako LayoutStore.setRows v Dashi):
@@ -1308,7 +1328,7 @@ function fitRows() {
   for (const p of PAGES) {
     if (p.fixed || !layout[p.id]) continue;
     const r = p.res || 0, e = v => v <= r ? v : r + Math.round((v - r) * (GR - r) / (from - r));
-    layout[p.id] = layout[p.id].map(w => { const y = e(w.y); return { ...w, y, h: Math.max(1, Math.min(GR, e(w.y + w.h)) - y) }; });
+    layout[p.id] = layout[p.id].map(w => { if (!w || !Number.isFinite(w.y) || !Number.isFinite(w.h)) return w; const y = e(w.y); return { ...w, y, h: Math.max(1, Math.min(GR, e(w.y + w.h)) - y) }; });
   }
   layout.rows = GR; undo = []; save();
 }
@@ -1316,20 +1336,25 @@ const list = () => (layout[cur.id] = layout[cur.id] || []);
 const gridOf = id => world.querySelector(`.page[data-id="${id}"] .grid`);
 const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const gcn = () => GC - (cur.rc || 0);
-const fits = (r, skip) => r.x >= 0 && r.y >= (cur.res || 0) && r.x + r.w <= gcn() && r.y + r.h <= GR && !list().some(o => o.id !== skip && hit(r, o));
+// 5.1.1: widget neznámého typu nebo s poškozenou polohou (např. z jiné verze) se přeskočí – nesmí shodit celou plochu ani blokovat místo
+const wOk = w => !!(w && TYPES[w.type] && [w.x, w.y, w.w, w.h].every(Number.isFinite));
+const fits = (r, skip) => r.x >= 0 && r.y >= (cur.res || 0) && r.x + r.w <= gcn() && r.y + r.h <= GR && !list().some(o => o.id !== skip && wOk(o) && hit(r, o));
 function say(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), Math.max(1800, Math.min(6000, String(t).length * 55))); } // 5.1.0: delší text = déle vidět
 
 function renderPage(pid) {
   const g = gridOf(pid); g.textContent = '';
   for (const w of layout[pid] || []) {
-    const el = document.createElement('div');
-    el.className = 'wg' + (editing && pid === cur.id && sel === w.id ? ' sel' : '');
-    el.dataset.id = w.id; el.dataset.type = w.type;
-    Object.assign(el.style, { left: w.x * C + 'px', top: w.y * CY + 'px', width: w.w * C + 'px', height: w.h * CY + 'px' });
-    el.innerHTML = '<div class="in">' + TYPES[w.type].html(w) + '</div><span class="sz"></span><div class="rs" aria-hidden="true"></div>';
-    el.querySelector('.sz').textContent = w.w + ' × ' + w.h;
-    g.appendChild(el);
-    if (TYPES[w.type].upd) TYPES[w.type].upd(el, w);
+    if (!wOk(w)) continue; // 5.1.1: neznámý / poškozený widget přeskočit (zůstane uložený, nic se nemaže)
+    try {
+      const el = document.createElement('div');
+      el.className = 'wg' + (editing && pid === cur.id && sel === w.id ? ' sel' : '');
+      el.dataset.id = w.id; el.dataset.type = w.type;
+      Object.assign(el.style, { left: w.x * C + 'px', top: w.y * CY + 'px', width: w.w * C + 'px', height: w.h * CY + 'px' });
+      el.innerHTML = '<div class="in">' + TYPES[w.type].html(w) + '</div><span class="sz"></span><div class="rs" aria-hidden="true"></div>';
+      el.querySelector('.sz').textContent = w.w + ' × ' + w.h;
+      g.appendChild(el);
+      if (TYPES[w.type].upd) TYPES[w.type].upd(el, w);
+    } catch (e) { /* chyba jednoho widgetu nesmí zastavit ostatní */ }
   }
   tick();
 }
@@ -1709,7 +1734,7 @@ function runScan() {
   Object.assign(SC, { run: true, done: false, i: 0, pct: 0 });
   for (const b of document.querySelectorAll('.wg .sc')) { b.classList.remove('scan'); void b.offsetWidth; }
   refresh('scan');
-  const step = setInterval(() => {
+  const step = setIntervalFast(() => { // 5.1.1: krátká animace kontroly – nezpomalovat ani na pozadí
     SC.pct += 10; if (SC.pct > 100) { SC.pct = 0; SC.i++; }
     if (SC.i >= ROWS.length) {
       clearInterval(step); sample();
@@ -2091,9 +2116,9 @@ fitRows();
 // --- Obnova widgetů ---
 function refresh(only) {
   for (const p of PAGES) for (const w of layout[p.id] || []) {
-    if (only && w.type !== only) continue;
+    if (!w || (only && w.type !== only)) continue;
     const el = world.querySelector(`.page[data-id="${p.id}"] .wg[data-id="${w.id}"]`);
-    if (el && TYPES[w.type] && TYPES[w.type].upd) TYPES[w.type].upd(el, w);
+    if (el && TYPES[w.type] && TYPES[w.type].upd) try { TYPES[w.type].upd(el, w); } catch (e) { /* 5.1.1: chyba jednoho widgetu nezastaví obnovu ostatních */ }
   }
   if (!only && sheet.classList.contains('on')) for (const b of cat.querySelectorAll('.ci')) { const t = TYPES[b.dataset.type]; if (t.upd) t.upd(b.querySelector('.pv'), {}); }
 }
@@ -3031,6 +3056,8 @@ const WIN = {
     ['b', 'Zvuk varování', 'Vyzkoušet', () => globalThis.alarmTest()],
     ...(globalThis.MeridianAndroid ? [['h', 'CAN BOX'], ['v', 'Stav', () => { const K = globalThis.CANL || {}; return C.can ? 'připojen · ' + K.frames + ' druhů dat' : K.lk ? 'spojeno s rádiem, data nechodí' : 'nepřipojen'; }],
       ['v', 'Aplikace klimatizace rádia', () => { try { return globalThis.MeridianAndroid.climateName() || 'nenalezena'; } catch (e) { return '—'; } }],
+      ['b', 'Tlačítko „Ovládat v rádiu“ otevře', 'Vybrat', () => climaPick()], // 5.1.1: ruční výběr
+      ['b', 'Aplikace klimatizace', 'Vyzkoušet', () => { const N = globalThis.MeridianAndroid; if (!(N.open && N.open('climate'))) say('Aplikaci klimatizace jsem nenašel – vyber ji tlačítkem Vybrat'); }],
       ['v', 'Poslední záznam povelů', () => globalThis.SNIFF_LAST || 'zatím žádný'],
       ['b', 'Povely klimatizace rádia (2 min)', 'Zachytit', () => { const N = globalThis.MeridianAndroid, r = N.sniff ? String(N.sniff(120)) : 'old';
         say(r === 'ok' ? 'Zaznamenávám 2 minuty – teď ovládej klimatizaci v rádiu (lišta, aplikace) i panelem v autě' : r === 'perm' ? 'Nejdřív jednou adb: pm grant cz.kuba.meridian android.permission.READ_LOGS' : r === 'busy' ? 'Záznam už běží' : 'Tahle verze aplikace záznam neumí'); }],
@@ -3108,6 +3135,28 @@ function openS(k) {
   $s('.sw2 h2').textContent = ti; $s('.sw2 .hd p').textContent = sub;
   const sb = $s('.sb'); sb.innerHTML = body(); sb.scrollTop = 0; cross.classList.remove('on');
 }
+// 5.1.1: ruční výběr aplikace klimatizace rádia (seznam aplikací v okně Diagnostika vozidla)
+function climaPick() {
+  const N = globalThis.MeridianAndroid;
+  if (!N || !N.climateApps) { say('Výběr aplikace klimatizace vyžaduje aplikaci Meridian 5.1.1'); return; }
+  let L = []; try { L = JSON.parse(N.climateApps()); } catch (e) { L = []; }
+  const row = (a, i) => `<button type="button" class="sr ca${a.s ? ' on' : ''}" data-ca="${i}" style="width:100%;text-align:left;cursor:pointer"><div class="l">${e2(a.n)}<small>${e2(a.p)}${a.g ? ' · odhad podle názvu' : ''}</small></div><span class="v">${a.s ? 'vybráno' : ''}</span></button>`;
+  $s('.sb').innerHTML = '<h4>VYBER APLIKACI KLIMATIZACE</h4><p class="sn">Klepni na aplikaci, kterou má otevřít tlačítko „Ovládat v rádiu“ na ploše Klimatizace.</p>'
+    + '<div class="sr"><div class="l">Automaticky<small>odhad podle názvu (klimatizace, climate, HVAC…)</small></div><button class="sbt" type="button" data-ca="auto">Použít</button></div>'
+    + (L.length ? L.map(row).join('') : '<p class="sn">Seznam aplikací se nepodařilo načíst.</p>')
+    + '<div class="sr"><div class="l">Zpět do nastavení</div><button class="sbt" type="button" data-ca="back">Zpět</button></div>';
+  $s('.sb').scrollTop = 0;
+  climaPick.L = L;
+}
+SP.addEventListener('click', e => {
+  const t = e.target.closest('[data-ca]'); if (!t) return; e.stopPropagation();
+  const N = globalThis.MeridianAndroid, k = t.dataset.ca;
+  if (k === 'back') { openS('diag'); return; }
+  const a = k === 'auto' ? null : (climaPick.L || [])[+k];
+  const ok = N && N.setClimateApp && N.setClimateApp(a ? a.p : '', a ? a.c : '');
+  say(!ok ? 'Volbu se nepodařilo uložit' : a ? 'Ovládat v rádiu otevře: ' + a.n : 'Aplikace klimatizace se zase hledá automaticky');
+  openS('diag');
+}, true);
 function openPg(id, w) { openS(null); go(PAGES.find(p => p.id === id)); if (w) setTimeout(() => globalThis.BOOK.open(w), 650); }
 SP.addEventListener('click', e => {
   const t = e.target.closest('[data-s], [data-st], [data-ss], [data-sa]'); if (!t) return;
@@ -3163,7 +3212,8 @@ const obdGo = () => { if (NAT) try { if (NAT.obdProto) NAT.obdProto(SET.obdProto
 globalThis.OBDGO = obdGo;
 // Zprávy z aplikace pro rádio: poloha, tlačítko Domů a Zpět
 globalThis.meridianNative = (type, data) => {
-  if (type === 'can') { try { globalThis.CANL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
+  if (type === 'vis') globalThis.MERIDIAN_BG.set(String(data) === '0'); // 5.1.1: Meridian na pozadí / zpět vpředu
+  else if (type === 'can') { try { globalThis.CANL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'obd') { try { globalThis.OBDL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'dtc') { try { globalThis.obdDtc(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'sniff') { const r = String(data); globalThis.SNIFF_LAST = (r.startsWith('ok:') ? r.slice(3) : 'nepovedl se: ' + r.replace(/^err:/, '')) + ' · ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }); say(r.startsWith('ok:') ? 'Záznam povelů uložen: ' + r.slice(3) : 'Záznam povelů se nepodařilo uložit: ' + r.replace(/^err:/, '')); }

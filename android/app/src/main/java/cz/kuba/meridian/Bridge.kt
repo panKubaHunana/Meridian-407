@@ -83,26 +83,75 @@ class Bridge(private val activity: Activity, private val web: WebView) {
      */
     private fun climateApp(): android.content.ComponentName? = climateHit()?.let { android.content.ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
 
-    /** Nejdřív shoda v názvu obrazovky (aktivity), až pak v názvu balíčku; počasí se přeskočí. Vrací přesně tu obrazovku. */
-    private fun climateHit(): android.content.pm.ResolveInfo? {
-        val keys = listOf("klimatiz", "centrální ovládání", "centralni ovladani", "climate", "hvac", "aircon", "air condition")
-        val skip = listOf("weather", "počasí", "pocasi", "meteo")
+    private val CLIMA_KEYS = listOf("klimatiz", "centrální ovládání", "centralni ovladani", "climate", "hvac", "aircon", "air condition")
+    private val CLIMA_SKIP = listOf("weather", "počasí", "pocasi", "meteo")
+    private fun prefs() = activity.getSharedPreferences("meridian_set", Context.MODE_PRIVATE)
+
+    /** Všechny spustitelné obrazovky rádia (kromě Meridianu), seřazené podle názvu. */
+    private fun launchers(): List<android.content.pm.ResolveInfo> {
         val pm = activity.packageManager
-        return try {
-            val list = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
-                .filter { it.activityInfo.packageName != activity.packageName }
-                .map { it to it.loadLabel(pm).toString() }
-                .filter { (r, l) -> skip.none { k -> l.contains(k, true) || r.activityInfo.packageName.contains(k, true) } }
-            (list.firstOrNull { (_, l) -> keys.any { k -> l.contains(k, true) } }
-                ?: list.firstOrNull { (r, _) -> listOf("hvac", "aircon", "climate").any { k -> r.activityInfo.packageName.contains(k, true) } })?.first
-        } catch (e: Exception) { null }
+        return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .filter { it.activityInfo.packageName != activity.packageName }
+            .sortedBy { it.loadLabel(pm).toString().lowercase() }
+    }
+
+    /** Odhad podle názvu: nejdřív shoda v názvu obrazovky, až pak v názvu balíčku; počasí se přeskočí. */
+    private fun climateGuess(all: List<android.content.pm.ResolveInfo>): android.content.pm.ResolveInfo? {
+        val pm = activity.packageManager
+        val list = all.map { it to it.loadLabel(pm).toString() }
+            .filter { (r, l) -> CLIMA_SKIP.none { k -> l.contains(k, true) || r.activityInfo.packageName.contains(k, true) } }
+        return (list.firstOrNull { (_, l) -> CLIMA_KEYS.any { k -> l.contains(k, true) } }
+            ?: list.firstOrNull { (r, _) -> listOf("hvac", "aircon", "climate").any { k -> r.activityInfo.packageName.contains(k, true) } })?.first
+    }
+
+    /**
+     * Obrazovka klimatizace: 5.1.1 přednost má ruční výběr z Nastavení (uložený balíček + obrazovka),
+     * pokud v rádiu pořád je; jinak odhad podle názvu.
+     */
+    private fun climateHit(): android.content.pm.ResolveInfo? = try { climateIn(launchers()) } catch (e: Exception) { null }
+
+    private fun climateIn(all: List<android.content.pm.ResolveInfo>): android.content.pm.ResolveInfo? {
+        val pkg = prefs().getString("clima_pkg", null); val cls = prefs().getString("clima_cls", null)
+        return all.firstOrNull { pkg != null && it.activityInfo.packageName == pkg && it.activityInfo.name == cls } ?: climateGuess(all)
     }
 
     /** 5.1.0: název nalezené obrazovky klimatizace rádia a její balíček, nebo "" (Nastavení, hlavička záznamu). */
     @JavascriptInterface
     fun climateName(): String = try {
-        climateHit()?.let { it.loadLabel(activity.packageManager).toString() + " (" + it.activityInfo.packageName + ")" } ?: ""
+        climateHit()?.let {
+            val manual = prefs().getString("clima_pkg", null) == it.activityInfo.packageName && prefs().getString("clima_cls", null) == it.activityInfo.name
+            it.loadLabel(activity.packageManager).toString() + " (" + it.activityInfo.packageName + ")" + if (manual) " · vybráno ručně" else " · odhad podle názvu"
+        } ?: ""
     } catch (e: Exception) { "" }
+
+    /**
+     * 5.1.1: seznam aplikací rádia pro ruční výběr klimatizace (Nastavení → Diagnostika vozidla).
+     * JSON pole {n: název, p: balíček, c: obrazovka, g: odhad podle názvu, s: právě vybraná}; odhad a vybraná nahoře.
+     */
+    @JavascriptInterface
+    fun climateApps(): String {
+        val out = org.json.JSONArray()
+        try {
+            val pm = activity.packageManager
+            val all = launchers(); val guess = climateGuess(all); val cur = climateIn(all) // stejné objekty → porovnání ===
+            val sorted = all.sortedByDescending { (if (it === cur) 2 else 0) + (if (it === guess) 1 else 0) }
+            for (r in sorted) out.put(JSONObject().put("n", r.loadLabel(pm).toString()).put("p", r.activityInfo.packageName)
+                .put("c", r.activityInfo.name).put("g", r === guess).put("s", r === cur))
+        } catch (e: Exception) { }
+        return out.toString()
+    }
+
+    /** 5.1.1: uloží ručně vybranou aplikaci klimatizace; prázdný balíček = zpět na odhad podle názvu. */
+    @JavascriptInterface
+    fun setClimateApp(pkg: String, cls: String): Boolean = try {
+        val e = prefs().edit()
+        if (pkg.isBlank()) e.remove("clima_pkg").remove("clima_cls") else e.putString("clima_pkg", pkg).putString("clima_cls", cls)
+        e.apply(); true
+    } catch (e: Exception) { false }
+
+    /** 5.1.1: zkusí otevřít vybranou aplikaci (tlačítko Vyzkoušet v Nastavení). */
+    @JavascriptInterface
+    fun openClimate(): Boolean = open("climate")
 
     @Volatile private var sniffing = false
 
@@ -358,9 +407,27 @@ class Bridge(private val activity: Activity, private val web: WebView) {
     @JavascriptInterface
     fun obdProto(p: String) { obd.proto = p }
 
+    /**
+     * 5.1.1: Meridian na pozadí (vpředu jiná aplikace nebo zhasnutá obrazovka). Průběžná data (CAN box, GPS, OBD)
+     * se pak do stránky posílají nejvýš jednou za [BG_PUSH_MS] – šetří procesor rádia. Kniha jízd počítá v [Drive] dál naplno.
+     */
+    @Volatile var background = false
+        set(v) { field = v; push("vis", if (v) "0" else "1") }
+    private val lastPush = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
     /** Událost do Meridianu, např. push("gps", "50.2,15.8,42,180"). */
     fun push(type: String, data: String) {
+        // odpojení OBD ("on":false) projde vždy, ať Meridian neukazuje starý stav
+        if (background && (type == "can" || type == "gps" || (type == "obd" && !data.contains("\"on\":false")))) {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - (lastPush[type] ?: 0L) < BG_PUSH_MS) return
+            lastPush[type] = now
+        }
         val js = "window.meridianNative && window.meridianNative(${JSONObject.quote(type)}, ${JSONObject.quote(data)})"
         web.post { web.evaluateJavascript(js, null) }
+    }
+
+    private companion object {
+        const val BG_PUSH_MS = 3_000L
     }
 }

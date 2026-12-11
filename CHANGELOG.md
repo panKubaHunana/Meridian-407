@@ -2,6 +2,12 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 5.1.1 – 11. 12. 2026 (návrh: výkon na pozadí, výběr klimatizace, odolnost)
+- Klimatizace: v Nastavení → Diagnostika vozidla jde ručně vybrat aplikaci, kterou otevře tlačítko Ovládat v rádiu (a vyzkoušet ji)
+- Výkon: když je Meridian na pozadí nebo zhasne obrazovka, obnovuje se nejvýš jednou za 5 s a Android posílá data jednou za 3 s – méně zatěžuje rádio, Kniha jízd počítá dál
+- Odolnost: widget neznámého typu nebo poškozený záznam v rozložení se přeskočí a nezastaví vykreslení plochy
+- Neověřeno v autě: výběr aplikace klimatizace, chování na pozadí (testováno s napodobeným rádiem)
+
 ## 5.1.0 – 11. 12. 2026 (klimatizace: bezpečné ovládání přes rádio)
 - Klimatizace: tlačítko Ovládat v rádiu (vpravo nahoře) otevře vlastní ovládání klimatizace rádia
 - Klimatizace: Meridian dál ukazuje stav z CAN boxu a sám do auta nic neposílá – povely pro 407 nejsou ověřené

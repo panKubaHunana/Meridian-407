@@ -145,6 +145,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
+        bridge.background = false // 5.1.1: Meridian zase vpředu – plné obnovování
         // Poloha (GPS) a od Androidu 12 i Bluetooth (OBD adaptér) – zeptat se najednou.
         val need = mutableListOf<String>()
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) startGps()
@@ -159,6 +160,7 @@ class MainActivity : Activity() {
     // 4.5.1: GPS se při přepnutí na jinou aplikaci už nevypíná (dřív gps.stop() v onPause → km se nepočítaly).
     override fun onPause() {
         super.onPause()
+        bridge.background = true // 5.1.1: na pozadí / zhasnutá obrazovka – šetřit procesor
         Drive.save()
         web.onPause()
     }

@@ -66,6 +66,7 @@ class Bridge(private val activity: Activity, private val web: WebView) {
             "music" -> pm.getLaunchIntentForPackage("com.google.android.apps.youtube.music")
             "waze" -> pm.getLaunchIntentForPackage("com.waze")
             "phone" -> Intent(Intent.ACTION_DIAL)
+            "climate" -> climateApp()?.let { pm.getLaunchIntentForPackage(it) }
             else -> null
         } ?: return false
         return try {
@@ -74,6 +75,66 @@ class Bridge(private val activity: Activity, private val web: WebView) {
         } catch (e: Exception) {
             false
         }
+    }
+
+    /**
+     * 5.1.0: vlastní aplikace klimatizace rádia (jako zkratka v Dashi): první spustitelná aplikace,
+     * jejíž název nebo balíček obsahuje některé z klíčových slov. Meridian sám do CAN boxu nic neposílá.
+     */
+    private fun climateApp(): String? {
+        val keys = listOf("klimatiz", "centrální ovládání", "centralni ovladani", "climate", "hvac", "aircon", "air condition")
+        val pm = activity.packageManager
+        val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return try {
+            pm.queryIntentActivities(main, 0).firstOrNull { r ->
+                val pkg = r.activityInfo.packageName
+                val label = r.loadLabel(pm).toString()
+                pkg != activity.packageName && keys.any { k -> label.contains(k, true) || pkg.contains(k.replace(" ", ""), true) }
+            }?.activityInfo?.packageName
+        } catch (e: Exception) { null }
+    }
+
+    /** 5.1.0: název nalezené aplikace klimatizace rádia, nebo "" (pro text v Nastavení). */
+    @JavascriptInterface
+    fun climateName(): String = try {
+        val pkg = climateApp() ?: return ""
+        val pm = activity.packageManager
+        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() + " (" + pkg + ")"
+    } catch (e: Exception) { "" }
+
+    @Volatile private var sniffing = false
+
+    /**
+     * 5.1.0: záznam povelů klimatizace. Po dobu [sec] sekund čte systémový log rádia (logcat) a uloží řádky
+     * od aplikací rádia a MCU/CAN boxu, k nim záznam rámců z CAN boxu, do Stažených. Podle toho se dá zjistit,
+     * jaké povely posílá vlastní ovládání klimatizace rádia. Jen čte – nic neposílá.
+     * Vrací "ok" (běží, výsledek přijde jako zpráva "sniff"), "perm" (chybí READ_LOGS) nebo "busy".
+     */
+    @JavascriptInterface
+    fun sniff(sec: Int): String {
+        if (activity.checkSelfPermission("android.permission.READ_LOGS") != PackageManager.PERMISSION_GRANTED) return "perm"
+        if (sniffing) return "busy"
+        sniffing = true
+        val dur = sec.coerceIn(10, 300)
+        Thread {
+            val sb = StringBuilder("Meridian – záznam povelů klimatizace (" + dur + " s), " + java.util.Date() + "\n")
+            sb.append("Aplikace klimatizace rádia: ").append(climateName().ifBlank { "nenalezena" }).append("\n\n--- Systémový log (filtrováno) ---\n")
+            val keys = Regex("(?i)mcu|canbus|can_?box|rzc|raise|hvac|clima|aircon|air_?con|airc|\\bac\\b|qf\\.|navigationbar|carinfo|carset|serial|uart|tty")
+            try {
+                val p = Runtime.getRuntime().exec(arrayOf("logcat", "-v", "time", "-T", "1"))
+                val stop = Thread { try { Thread.sleep(dur * 1000L) } catch (e: InterruptedException) { }; p.destroy() }
+                stop.start()
+                p.inputStream.bufferedReader().useLines { lines ->
+                    for (l in lines) if (keys.containsMatchIn(l) && sb.length < 3_000_000) sb.append(l).append('\n')
+                }
+            } catch (e: Exception) { sb.append("Log nejde číst: ").append(e.message).append('\n') }
+            sb.append("\n--- Rámce z CAN boxu ---\n").append(can.logText())
+            val name = "Meridian-povely-klima-" + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date()) + ".txt"
+            val res = writeDownload(name, "text/plain", sb.toString().toByteArray(), false)
+            sniffing = false
+            push("sniff", res)
+        }.start()
+        return "ok"
     }
 
     /**
@@ -125,10 +186,14 @@ class Bridge(private val activity: Activity, private val web: WebView) {
      * Vrací "ok:Stažené soubory/Meridian/<název>" nebo "err:<důvod>".
      */
     @JavascriptInterface
-    fun saveFile(name: String, mime: String, b64: String): String {
+    fun saveFile(name: String, mime: String, b64: String): String = try {
+        writeDownload(name, mime, android.util.Base64.decode(b64, android.util.Base64.DEFAULT), true)
+    } catch (e: Exception) { "err:" + (e.message ?: e.javaClass.simpleName) }
+
+    /** Zápis do Stažených soubory/Meridian (MediaStore, Android 10+); [share] = nabídnout sdílení. */
+    private fun writeDownload(name: String, mime: String, bytes: ByteArray, share: Boolean): String {
         val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "Meridian.xlsx" }
         return try {
-            val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
             val values = android.content.ContentValues().apply {
                 put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safe)
                 put(android.provider.MediaStore.Downloads.MIME_TYPE, mime)
@@ -138,7 +203,7 @@ class Bridge(private val activity: Activity, private val web: WebView) {
             val uri = r.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                 ?: return "err:Do Stažených souborů nejde zapisovat"
             (r.openOutputStream(uri) ?: return "err:Soubor nejde otevřít").use { it.write(bytes) }
-            activity.runOnUiThread {
+            if (share) activity.runOnUiThread {
                 try {
                     val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

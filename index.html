@@ -375,6 +375,10 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .kl-bot{position:absolute;left:0;right:0;top:922px;display:flex;justify-content:center;gap:28px}
 .rb.s{width:74px;height:74px}
 .kl-note{position:absolute;left:250px;right:250px;top:846px;text-align:center;font-size:12px;line-height:1.4;color:#6E7A8A}
+/* 5.1.0: v rádiu místo poznámky tlačítko do aplikace klimatizace rádia */
+.klr{position:absolute;right:24px;top:62px;height:38px;padding:0 18px;border:0;border-radius:19px;font:500 14px Inter,sans-serif;color:#EAF2F8;cursor:pointer;z-index:2;
+  background:linear-gradient(160deg,rgba(57,215,204,.28),rgba(57,215,204,.10));box-shadow:inset 0 0 0 1.5px rgba(57,215,204,.6),0 0 18px rgba(57,215,204,.25);white-space:nowrap}
+.klr:active{background:rgba(57,215,204,.4)}
 .kl.off .kl-stage,.kl.off .kl-st{opacity:.35}
 .kl.nodata .kl-stage{opacity:.35}/* 4.7.0: v rádiu bez stavu z CAN boxu */
 .mo .mil{position:absolute;right:14px;top:12px;font-size:12px;color:#8DF0B5}.mo .mil.on{color:#FF9B57}
@@ -1313,7 +1317,7 @@ const gridOf = id => world.querySelector(`.page[data-id="${id}"] .grid`);
 const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const gcn = () => GC - (cur.rc || 0);
 const fits = (r, skip) => r.x >= 0 && r.y >= (cur.res || 0) && r.x + r.w <= gcn() && r.y + r.h <= GR && !list().some(o => o.id !== skip && hit(r, o));
-function say(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), 1800); }
+function say(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), Math.max(1800, Math.min(6000, String(t).length * 55))); } // 5.1.0: delší text = déle vidět
 
 function renderPage(pid) {
   const g = gridOf(pid); g.textContent = '';
@@ -2166,6 +2170,7 @@ function fromCan() {
   const l = tv(a.tl), r = tv(a.tr); if (l != null) K.tl = l; if (r != null) K.tr = r;
 }
 const root = world.querySelector('.kl');
+if (NAT) { const n = root.querySelector('.kl-note'); if (n) n.outerHTML = '<button class="klr" type="button" data-ka="radio">Ovládat v rádiu ›</button>'; } // 5.1.0
 const $k = s => root.querySelector(s);
 const ft = v => (Number.isInteger(v) ? String(v) : String(v).replace('.', ','));
 // Proudění vzduchu: čáry od palubní desky k sedadlu (obličej, nohy, čelní sklo)
@@ -2203,7 +2208,7 @@ function draw() {
   }
   const fanTxt = !K.on ? 'Vypnuto' : K.auto ? 'Automatický režim' : 'Ruční režim';
   const src = !NAT ? '' : KCAN() ? ' · stav z CAN boxu (neověřeno)' : ' · stav z CAN boxu zatím nepřišel';
-  $k('.kl-st span').textContent = (NAT && !KCAN() ? 'Klimatizaci ovládej v autě' : fanTxt) + ' · venku ' + outT() + src;
+  $k('.kl-st span').textContent = (NAT && !KCAN() ? 'Ovládej v rádiu nebo panelem v autě' : fanTxt) + ' · venku ' + outT() + src;
   for (const [g, k] of [['g-face', 'face'], ['g-feet', 'feet'], ['g-wind', 'wind']]) air.querySelector('.' + g).classList.toggle('off', !K[k] || !K.on);
   const lvl = K.auto ? 3 : K.fan;
   air.style.setProperty('--sp', (2.6 - lvl * .22).toFixed(2) + 's');
@@ -2238,7 +2243,9 @@ const ACT = {
 };
 root.addEventListener('click', e => {
   const b = e.target.closest('[data-ka]'); if (!b) return;
-  if (NAT && b.dataset.ka !== 'page') { say('Meridian klimatizaci jen zobrazuje (z CAN boxu) – ovládání přes CAN box zatím není ověřené'); return; }
+  // 5.1.0: ovládá se vlastní aplikací klimatizace rádia (Meridian sám do CAN boxu nic neposílá – povely pro 407 nejsou ověřené)
+  if (NAT && b.dataset.ka === 'radio') { if (!(NAT.open && NAT.open('climate'))) say('Aplikaci klimatizace v rádiu jsem nenašel – použij spodní lištu rádia nebo panel v autě'); return; }
+  if (NAT && b.dataset.ka !== 'page') { say('Ovládání: tlačítko „Ovládat v rádiu“ vpravo nahoře nebo panel v autě – Meridian stav jen zobrazuje'); return; }
   if (!K.on && !['on', 'page', 'rear'].includes(b.dataset.ka)) { say('Klimatizace je vypnutá'); return; }
   ACT[b.dataset.ka](b); draw();
 });
@@ -3023,6 +3030,8 @@ const WIN = {
     ['t', 'alarmSnd', 'Zvukové varování'], ['s', 'alarmVol', 'Hlasitost varování', [[.3, 'Tiché'], [.6, 'Střední'], [1, 'Hlasité']]],
     ['b', 'Zvuk varování', 'Vyzkoušet', () => globalThis.alarmTest()],
     ...(globalThis.MeridianAndroid ? [['h', 'CAN BOX'], ['v', 'Stav', () => { const K = globalThis.CANL || {}; return C.can ? 'připojen · ' + K.frames + ' druhů dat' : K.lk ? 'spojeno s rádiem, data nechodí' : 'nepřipojen'; }],
+      ['b', 'Povely klimatizace rádia (2 min)', 'Zachytit', () => { const N = globalThis.MeridianAndroid, r = N.sniff ? String(N.sniff(120)) : 'old';
+        say(r === 'ok' ? 'Zaznamenávám 2 minuty – teď ovládej klimatizaci v rádiu (lišta, aplikace) i panelem v autě' : r === 'perm' ? 'Nejdřív jednou adb: pm grant cz.kuba.meridian android.permission.READ_LOGS' : r === 'busy' ? 'Záznam už běží' : 'Tahle verze aplikace záznam neumí'); }],
       ['b', 'Záznam rámců (pro ověření v autě)', 'Uložit', () => { const N = globalThis.MeridianAndroid; try { const t = N.canLog(), b64 = btoa(unescape(encodeURIComponent(t))), d = new Date(); const r = String(N.saveFile(`Meridian-CAN-${d.toISOString().slice(0, 16).replace(/[-:T]/g, '')}.txt`, 'text/plain', b64)); say(r.startsWith('ok:') ? 'Uloženo: ' + r.slice(3) : 'Uložení se nepovedlo: ' + r.slice(4)); } catch (e) { say('Záznam rámců vyžaduje Meridian 4.7.0'); } }],
       ['n', 'Dveře, ruční brzda, světla, spotřeba, dojezd, výstrahy a klimatizace jdou z CAN boxu. Význam dat u 407 ověříme v autě: změň teplotu nebo ventilátor, ulož záznam rámců a pošli ho Claudovi.']] : []),
     ['h', 'DATABÁZE KÓDŮ'], ['v', 'Kódů v databázi', () => (typeof DTC_DB !== 'undefined' ? Object.keys(DTC_DB).length : 0) + ' · offline · česky'], ['b', 'Vyhledat kód', 'Otevřít', () => { openPg('left'); setTimeout(() => globalThis.dtcOpen && globalThis.dtcOpen(''), 650); }],
@@ -3155,6 +3164,7 @@ globalThis.meridianNative = (type, data) => {
   if (type === 'can') { try { globalThis.CANL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'obd') { try { globalThis.OBDL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'dtc') { try { globalThis.obdDtc(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
+  else if (type === 'sniff') { const r = String(data); say(r.startsWith('ok:') ? 'Záznam povelů uložen: ' + r.slice(3) : 'Záznam povelů se nepodařilo uložit: ' + r.replace(/^err:/, '')); }
   else if (type === 'perm') { if (SET.obdAuto) obdGo(); globalThis.HOME.perm(); }
   else if (type === 'media') { try { globalThis.MUS.set(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'share') { try { const j = JSON.parse(data); globalThis.ytShare(j.text, j.subject); } catch (e) { /* vadná zpráva */ } }

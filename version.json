@@ -1,12 +1,11 @@
 {
   "app": "Meridian",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "date": "2026-12-11",
   "notes": [
-    "Hudba: okno i widget ovládají skutečný přehrávač – jednou povol přístup k oznámením (okno Hudba › klepni na text)",
-    "Rychlá volba a playlisty YouTube Music: kontakty z telefonu, playlist přidáš přes Sdílet → Meridian",
-    "Navigace: Domů, Práce, pumpa a parkoviště otevřou Mapy.com s trasou (adresy v Nastavení › Chování aplikace)",
-    "Klimatizace: stav z CAN boxu jen zobrazuje, ovládání zatím není; kontrola vozu sama po nastartování",
-    "Nastavení: start s rádiem, první plocha a zavírání oken fungují – vše zatím neověřeno v autě"
+    "Klimatizace: tlačítko Ovládat klimatizaci v rádiu otevře vlastní ovládání klimatizace rádia",
+    "Klimatizace: Meridian dál ukazuje stav z CAN boxu; sám do auta zatím nic neposílá (povely pro 407 nejsou ověřené)",
+    "Diagnostika: záznam povelů klimatizace (2 min) – podklad pro přímé ovládání v příští verzi",
+    "Hlášky: delší text zůstane na obrazovce déle"
   ]
 }

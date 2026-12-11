@@ -25,6 +25,10 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         xmlns:tools="http://schemas.android.com/tools" tools:ignore="ProtectedPermissions" />
 
+    <!-- 5.1.0: záznam povelů klimatizace z aplikací rádia (logcat). Povoluje se jednou přes adb pm grant. -->
+    <uses-permission android:name="android.permission.READ_LOGS"
+        xmlns:tools="http://schemas.android.com/tools" tools:ignore="ProtectedPermissions" />
+
     <!-- Aplikace, které Meridian spouští (Android 11+ je jinak nevidí). -->
     <queries>
         <package android:name="cz.seznam.mapy" />

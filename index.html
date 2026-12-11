@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Meridian 5.1.1 – sandbox</title>
+<title>Meridian 5.2.0 – sandbox</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -876,7 +876,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 5.1.1</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 5.2.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -1142,7 +1142,8 @@ const PAGES = [
 // Nastavení Meridianu (plocha Nastavení) – uložené v prohlížeči / v rádiu
 const SET_DEF = { bg: 'kov', wa: 'std', font: 'std', anim: true, fx3d: true, intro: true, secs: false, hqMs: 3, logo: true, wx: true, bars: true, hqKl: true,
   tripAuto: true, tripMin: .3, tripPurpose: false, fuelAsk: true, fuelPrice: 'l', fuelWarn: 15, svcWarn: 1500, svcDate: true, diagAuto: true, diagWarn: true, watch: true, coolWarn: 105, alarmSnd: true, alarmVol: .6,
-  obdName: 'Android-Vlink', obdAuto: true, obdProto: 'auto', obdInt: 1, start: true, startPage: 'home', bars0: true, winAuto: 0, homeAddr: '', workAddr: '', upd: true };
+  obdName: 'Android-Vlink', obdAuto: true, obdProto: 'auto', obdInt: 1, start: true, startPage: 'home', bars0: true, winAuto: 0, homeAddr: '', workAddr: '', upd: true,
+  xlsxRange: 'mesic', upAuto: true, upRepo: 'panKubaHunana/Meridian-data' };
 const SET = globalThis.SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(localStorage.getItem('meridian.set.v1')) || {}; } catch { return {}; } })());
 const W = 768, CELL = 25; // rozestup buněk kříže v px
 // 4.4.0: výška obrazovky. Rádio (firmware QF) pouští aplikace jen do 768 × 710 mezi své lišty,
@@ -2621,10 +2622,10 @@ const pos = () => { if (!NAT) return [C.lat, C.lon]; const G = globalThis.GPSFIX
 // 4.4.2: spotřeba jízdy jen z palubního počítače (CAN box). Bez něj „—“ (dřív odhad 0,8 l/h dával nesmysly).
 const tripAvg = t => t.km > .1 && t.fk >= t.km * .8 ? +(t.fuel / t.km * 100).toFixed(1) : null;
 function finish(t, end, b) {
-  if (t.km >= Math.max(.05, SET.tripMin)) B.trips.push({ s: t.s, e: Math.max(end, t.s), a: t.a, b, o0: +t.o0.toFixed(1), o1: +(t.o1 != null ? t.o1 : t.o0 + t.km).toFixed(1), km: +t.km.toFixed(1), avg: tripAvg(t) });
+  if (t.km >= Math.max(.05, SET.tripMin)) B.trips.push({ s: t.s, e: Math.max(end, t.s), a: t.a, b, o0: +t.o0.toFixed(1), o1: +(t.o1 != null ? t.o1 : t.o0 + t.km).toFixed(1), km: +t.km.toFixed(1), avg: tripAvg(t), mv: t.mv != null ? Math.round(t.mv) : undefined, vx: t.vx > 0 ? Math.round(t.vx * 10) / 10 : undefined });
 }
 function engine(on) {
-  if (on && !trip) { trip = { s: Date.now(), a: pos(), o0: B.odo, km: 0, fuel: 0, fk: 0, u: Date.now(), p: pos() }; B.cur = trip; save(); }
+  if (on && !trip) { trip = { s: Date.now(), a: pos(), o0: B.odo, km: 0, fuel: 0, fk: 0, u: Date.now(), p: pos(), mv: 0, vx: 0 }; B.cur = trip; save(); upMark(); }
   else if (!on && trip) { finish(trip, Date.now(), pos() || trip.p); trip = null; delete B.cur; save(); }
   draw();
 }
@@ -2638,7 +2639,13 @@ if (B.cur) { const c = B.cur; delete B.cur; c.fk = c.fk || 0; if (DRV ? true : D
 const dPos = e => e && e.lat != null ? [e.lat, e.lon] : null;
 // ujeto = větší z počítadel OBD (rychlost) a GPS od začátku jízdy (OBD se mohlo připojit až cestou, GPS vypadává v tunelu)
 const dKm = (t, d) => Math.max(0, d.obd - t.k0o, d.gps - t.k0g);
-function dSet(t, d) { const k = Math.max(t.km, dKm(t, d)), dk = k - t.km; t.km = k; t.o1 = t.o0 + k; if (B.odo < t.o1) B.odo = t.o1; return dk; }
+function dSet(t, d) {
+  const k = Math.max(t.km, dKm(t, d)), dk = k - t.km; t.km = k; t.o1 = t.o0 + k; if (B.odo < t.o1) B.odo = t.o1;
+  // 5.2.0: čas v pohybu a max. rychlost z Androidu (počítá i na pozadí); u ručně rozdělené jízdy max. z aktuální rychlosti
+  if (d.mv != null) { if (t.k0m == null) t.k0m = d.mv - (t.mv || 0); t.mv = Math.max(t.mv || 0, d.mv - t.k0m); }
+  t.vx = Math.max(t.vx || 0, t.split ? C.speed || 0 : d.vx || 0);
+  return dk;
+}
 function dEnd(t, d, at, p) { dSet(t, d); finish(t, at, p || t.p); trip = null; delete B.cur; }
 function dRead() {
   let d; try { d = JSON.parse(NAT.drive(B.drv && B.drv.born ? B.drv.seq : 0)); } catch { return null; }
@@ -2647,19 +2654,20 @@ function dRead() {
     if (trip && trip.born && trip.born !== d.born) { const pv = d.prev && d.prev.born === trip.born ? d.prev : null; if (pv) dEnd(trip, pv, Math.max(pv.at, trip.u), dPos(pv)); else { finish(trip, trip.u, trip.p); trip = null; delete B.cur; } }
     B.drv = { born: d.born, seq: 0 }; d = JSON.parse(NAT.drive(0));
   }
-  if (trip && trip.born !== d.born) Object.assign(trip, { born: d.born, k0o: d.obd - trip.km, k0g: d.gps - trip.km }); // jízda z 4.5.0 pokračuje
+  if (trip && trip.born !== d.born) Object.assign(trip, { born: d.born, k0o: d.obd - trip.km, k0g: d.gps - trip.km, k0m: d.mv != null ? d.mv - (trip.mv || 0) : undefined }); // jízda z 4.5.0 pokračuje
   for (const e of d.ev || []) {
     B.drv.seq = Math.max(B.drv.seq, e.n);
+    if (e.on) upMark(); // 5.2.0: po nastartování export Knihy jízd na internet
     if (e.on && !trip && SET.tripAuto) dStart(e.at, d.born, e);
     else if (!e.on && trip) dEnd(trip, e, e.at, dPos(e));
   }
   return d;
 }
-function dStart(at, born, e) { const p = dPos(e); trip = { s: at, a: p, o0: B.odo, km: 0, fuel: 0, fk: 0, u: at, p, born, k0o: e.obd, k0g: e.gps, src: e.src }; B.cur = trip; }
+function dStart(at, born, e, split) { const p = dPos(e); trip = { s: at, a: p, o0: B.odo, km: 0, fuel: 0, fk: 0, u: at, p, born, k0o: e.obd, k0g: e.gps, k0m: e.mv, mv: 0, vx: 0, split: split || undefined, src: e.src }; B.cur = trip; }
 // Ruční ukončení jízdy (jako podržení widgetu v Dashi): když motor dál běží, hned začne nová jízda
 function dSplit() {
   const d = dRead(); if (!d || !trip) return;
-  dEnd(trip, d, Date.now(), dPos(d)); if (d.run && SET.tripAuto) dStart(Date.now(), d.born, d);
+  dEnd(trip, d, Date.now(), dPos(d)); if (d.run && SET.tripAuto) dStart(Date.now(), d.born, d, true);
   save(); draw(); say('Jízda ukončena a zapsána');
 }
 let saveAt = 0, dAt = 0;
@@ -2679,6 +2687,7 @@ setInterval(() => { // přičítání km (v autě z počítadel Androidu, v sand
   if (trip && slept) { finish(trip, trip.u, trip.p); trip = null; delete B.cur; save(); draw(); return; }
   if (!trip || !C.obd) return;
   const dk = (C.speed || 0) * dh; trip.km += dk; B.odo += dk;
+  if ((C.speed || 0) >= 3) trip.mv = (trip.mv || 0) + dh * 36e5; trip.vx = Math.max(trip.vx || 0, C.speed || 0); // 5.2.0: v pohybu, max. rychlost
   if (C.can && C.inst != null && C.speed > 0) { trip.fuel += C.inst * dk / 100; trip.fk += dk; } // palubní počítač vozu
   else if (C.can && !C.speed) trip.fuel += .8 * dh; // stání: volnoběh nafty ~0,8 l/h (jen když CAN box jede)
   trip.u = now; trip.o1 = B.odo; const p = pos(); if (p) trip.p = p;
@@ -2688,7 +2697,8 @@ setInterval(() => { // přičítání km (v autě z počítadel Androidu, v sand
 function fuelStats() {
   const f = B.fuel.slice().sort((a, b) => a.t - b.t);
   // spotřeba mezi plnými: litry dotankované při dalším plném / ujeté km
-  const per = []; let pf = null; for (const x of f) if (x.full) { if (pf && x.o > pf.o) per.push({ x, km: x.o - pf.o, c: x.l / (x.o - pf.o) * 100 }); pf = x; }
+  // 5.2.0: jako Dash – počítají se i litry z částečných tankování mezi dvěma plnými
+  const per = []; let pf = null, ls = 0; for (const x of f) { if (!pf) { if (x.full) { pf = x; ls = 0; } continue; } ls += x.l; if (x.full) { if (x.o > pf.o) per.push({ x, km: x.o - pf.o, c: ls / (x.o - pf.o) * 100 }); pf = x; ls = 0; } }
   return per;
 }
 // Trend spotřeby: poslední úsek (plná–plná) proti váženému průměru předchozích
@@ -2776,71 +2786,195 @@ function nextSrv() { // nejbližší úkon podle km (poslední záznam každého
   return Object.values(lastBy).map(x => ({ ...x, at: x.o + x.n })).sort((a, b) => a.at - b.at)[0];
 }
 // --- Export do Excelu (.xlsx – vlastní zápis bez knihoven) ---
+// 5.2.0: sešit přesně podle vzoru Kniha_jizd_RRRR-MM-DD_mesic.xlsx z Dashe (DriveLog.writeXlsx):
+// listy Kniha jízd · Tankování · Statistika, stejné sloupce, šířky, styly (0 běžný, 1 záhlaví, 2 0,0, 3 celé, 4 souřadnice,
+// 5 tučný součet 0,0, 6 tučný celé, 7 Kč #,##0.00), zamrazený 1. řádek, datum „1. 12. 2026“, řádek Celkem se vzorci SUM.
 const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 const crc32 = u => { let c = ~0; for (const b of u) c = crcT[(c ^ b) & 255] ^ (c >>> 8); return (~c) >>> 0; };
-function zip(files) { // ZIP bez komprese (stored)
-  const te = new TextEncoder(), parts = [], cen = []; let off = 0;
+async function deflate(u) { // komprese jako u souboru z Dashe; starší WebView bez CompressionStream uloží bez komprese
+  try { if (typeof CompressionStream === 'undefined') return null; return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch (e) { return null; }
+}
+async function zip(files) {
+  const te = new TextEncoder(), parts = [], cen = [], d = new Date(); let off = 0;
+  const dTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
   for (const [name, txt] of files) {
-    const nm = te.encode(name), data = te.encode(txt), c = crc32(data), h = new DataView(new ArrayBuffer(30));
-    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
-    parts.push(h, nm, data);
-    const z = new DataView(new ArrayBuffer(46)); z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint32(16, c, true); z.setUint32(20, data.length, true); z.setUint32(24, data.length, true); z.setUint16(28, nm.length, true); z.setUint32(42, off, true);
-    cen.push(z, nm); off += 30 + nm.length + data.length;
+    const nm = te.encode(name), data = te.encode(txt), c = crc32(data), z0 = await deflate(data), m = z0 && z0.length < data.length ? 8 : 0, body = m ? z0 : data;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, m, true); h.setUint16(10, dTime, true); h.setUint16(12, dDate, true);
+    h.setUint32(14, c, true); h.setUint32(18, body.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, body);
+    const z = new DataView(new ArrayBuffer(46)); z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint16(10, m, true);
+    z.setUint16(12, dTime, true); z.setUint16(14, dDate, true); z.setUint32(16, c, true); z.setUint32(20, body.length, true); z.setUint32(24, data.length, true); z.setUint16(28, nm.length, true); z.setUint32(42, off, true);
+    cen.push(new Uint8Array(z.buffer), nm); off += 30 + nm.length + body.length;
   }
-  const cs = cen.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  const cs = cen.reduce((s, x) => s + x.length, 0), e = new DataView(new ArrayBuffer(22));
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
-  return new Blob([...parts, ...cen, e], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const all = [...parts, ...cen, new Uint8Array(e.buffer)], out = new Uint8Array(all.reduce((s, x) => s + x.length, 0)); let p = 0;
+  for (const x of all) { out.set(x, p); p += x.length; }
+  return out;
 }
-const xe = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function sheet(rows, widths) {
-  const col = i => String.fromCharCode(65 + i);
-  const r = rows.map((row, ri) => `<row r="${ri + 1}">` + row.map((v, ci) => {
-    const ref = col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
-    return typeof v === 'number' && isFinite(v) ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${st}><is><t>${xe(v ?? '')}</t></is></c>`;
-  }).join('') + '</row>').join('');
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${r}</sheetData></worksheet>`;
+const XMIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const xe = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Jeden list: buňky text / číslo / vzorec se stylem; prázdná hodnota = buňka se vynechá (jako v Dashi)
+class XSheet {
+  constructor(name, widths) { this.name = name; this.widths = widths; this.rows = ''; this.row = 0; this.cells = ''; this.col = 0; }
+  ref() { return String.fromCharCode(65 + this.col) + this.row; }
+  begin() { this.row++; this.col = 0; this.cells = ''; }
+  text(v, s = 0) { if (v != null && v !== '') this.cells += `<c r="${this.ref()}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xe(v)}</t></is></c>`; this.col++; }
+  num(v, s) { if (v != null && isFinite(v)) this.cells += `<c r="${this.ref()}" s="${s}"><v>${Number(v).toFixed(6)}</v></c>`; this.col++; }
+  formula(f, s) { this.cells += `<c r="${this.ref()}" s="${s}"><f>${f}</f></c>`; this.col++; }
+  skip(n = 1) { this.col += n; }
+  end() { this.rows += `<row r="${this.row}">${this.cells}</row>`; }
+  header(...h) { this.begin(); for (const x of h) this.text(x, 1); this.end(); }
+  xml() {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+      + '<cols>' + this.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>' + this.rows + '</sheetData></worksheet>';
+  }
 }
-function xlsx(first) {
-  const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
-  const S = {
-    trips: ['Kniha jízd', [['Datum', 'Odjezd', 'Příjezd', 'Odkud', 'Kam', 'Start GPS', 'Cíl GPS', 'Tachometr začátek (km)', 'Tachometr konec (km)', 'Vzdálenost (km)', 'Průměrná rychlost (km/h)', 'Průměrná spotřeba (l/100 km)', 'Účel', 'Poznámka']]
-      .concat(B.trips.slice().sort((a, b) => a.s - b.s).map(t => [dt(t.s), tm(t.s), tm(t.e), t.fa || '', t.fb || '', gps(...(t.a || [])), gps(...(t.b || [])), r1(t.o0), r1(t.o1), r1(t.km), t.e > t.s ? Math.round(t.km / ((t.e - t.s) / 36e5)) : '', t.avg == null ? '' : r1(t.avg), PPN[t.pp] || '', t.tx || ''])), [12, 9, 9, 26, 26, 22, 22, 14, 14, 12, 14, 16, 11, 30]],
-    fuel: ['Tankování', [['Datum', 'Tachometr (km)', 'Litry', 'Cena celkem (Kč)', 'Cena za litr (Kč)', 'Plná nádrž', 'Spotřeba (l/100 km)', 'Čerpací stanice']]
-      .concat((() => { const per = fuelStats(); return B.fuel.slice().sort((a, b) => a.t - b.t).map(x => { const p = per.find(q => q.x === x); return [dt(x.t), r1(x.o), r2(x.l), r2(x.k), r2(x.k / x.l), x.full ? 'ano' : 'ne', p ? r1(p.c) : '', x.st || '']; }); })()), [12, 14, 9, 15, 15, 11, 16, 24]],
-    srv: ['Servis', [['Datum', 'Tachometr (km)', 'Úkon', 'Cena (Kč)', 'Příště za (km)', 'Příště při (km)', 'Příště do (datum)', 'Poznámka']]
-      .concat(B.srv.slice().sort((a, b) => a.t - b.t).map(x => [dt(x.t), r1(x.o), x.it, x.k || '', x.n || '', x.n ? x.o + x.n : '', x.dn ? dt(x.dn) : '', x.tx || ''])), [12, 14, 26, 11, 13, 13, 15, 24]]
-  };
-  const order = [first, ...['trips', 'fuel', 'srv'].filter(k => k !== first)];
+const X_STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="0.000000"/><numFmt numFmtId="166" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="1" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function xBook(sheets) { // soubory sešitu (stejné části a pořadí jako vzor)
   const NS = 'http://schemas.openxmlformats.org/', X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  const files = [
-    ['[Content_Types].xml', X + `<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${order.map((k, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+  return [
+    ['[Content_Types].xml', X + `<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'],
     ['_rels/.rels', X + `<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ['xl/workbook.xml', X + `<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets>${order.map((k, i) => `<sheet name="${S[k][0]}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
-    ['xl/_rels/workbook.xml.rels', X + `<Relationships xmlns="${NS}package/2006/relationships">${order.map((k, i) => `<Relationship Id="rId${i + 1}" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId9" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-    ['xl/styles.xml', X + `<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>`],
-    ...order.map((k, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheet(S[k][1], S[k][2])])
+    ['xl/workbook.xml', X + `<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets>` + sheets.map((s, i) => `<sheet name="${xe(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', X + `<Relationships xmlns="${NS}package/2006/relationships">` + sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length + 1}" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', X_STYLES],
+    ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, s.xml()])
   ];
-  const name = `Meridian-kniha-vozu-${new Date().toISOString().slice(0, 10)}.xlsx`, blob = zip(files);
+}
+const xD = t => { const d = new Date(t); return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`; };
+const xT = t => { const d = new Date(t); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const xHM = ms => { const m = Math.floor(Math.max(0, ms) / 6e4); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+const X_DAYS = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
+const X_MON = ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
+const p2 = n => String(n).padStart(2, '0');
+function isoWeek(d0) { const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()), wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd + 3); const y = d.getFullYear(), j4 = new Date(y, 0, 4); return [y, 1 + Math.round(((d - j4) / 864e5 - 3 + ((j4.getDay() + 6) % 7)) / 7)]; }
+// Statistika po dnech / týdnech / měsících / rocích (Dash DriveLog.stats): počet jízd, km, čas jízdy, čas v pohybu; nejnovější nahoře
+function xStats(list, per) {
+  const g = new Map();
+  for (const t of list) {
+    const d = new Date(t.s), [wy, wn] = isoWeek(d);
+    const k = per === 'Den' ? `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}` : per === 'Týden' ? `${wy}-${p2(wn)}` : per === 'Měsíc' ? `${d.getFullYear()}-${p2(d.getMonth() + 1)}` : String(d.getFullYear());
+    if (!g.has(k)) g.set(k, []); g.get(k).push(t);
+  }
+  return [...g.entries()].map(([k, rs]) => {
+    const d = new Date(Math.min(...rs.map(t => t.s)));
+    let label;
+    if (per === 'Den') label = `${X_DAYS[d.getDay()]} ${xD(d)}`;
+    else if (per === 'Týden') { const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7), sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6); label = `${isoWeek(d)[1]}. týden (${mon.getDate()}. ${mon.getMonth() + 1}. – ${sun.getDate()}. ${sun.getMonth() + 1}. ${sun.getFullYear()})`; }
+    else if (per === 'Měsíc') label = `${X_MON[d.getMonth()]} ${d.getFullYear()}`;
+    else label = String(d.getFullYear());
+    return { k, label, n: rs.length, km: rs.reduce((s, t) => s + t.km, 0), ms: rs.reduce((s, t) => s + Math.max(0, t.e - t.s), 0), mv: rs.reduce((s, t) => s + (t.mv || 0), 0) };
+  }).sort((a, b) => (a.k < b.k ? 1 : a.k > b.k ? -1 : 0));
+}
+// Sešit Knihy jízd za období [from, to): jízdy podle začátku, tankování podle data; spotřeba a ceny ze všech tankování
+function xKniha(from, to) {
+  const inR = t => t >= from && t < to;
+  const trips = B.trips.filter(t => inR(t.s)).sort((a, b) => a.s - b.s), refs = B.fuel.filter(x => inR(x.t)).sort((a, b) => a.t - b.t);
+  const per = fuelStats(), pkm = per.reduce((s, p) => s + p.km, 0), avg = pkm ? per.reduce((s, p) => s + p.c * p.km, 0) / pkm : null;
+  const withL = B.fuel.filter(x => x.l > 0).sort((a, b) => a.t - b.t);
+  const kcl = t => { const b0 = withL.filter(x => x.t <= t).pop() || withL[0]; return b0 && b0.k > 0 ? b0.k / b0.l : null; }; // Kč/l z posledního tankování před jízdou
+  const dr = new XSheet('Kniha jízd', [11, 8, 8, 28, 28, 12, 12, 10, 12, 11, 11, 10, 11, 13, 13, 13, 13, 30]);
+  dr.header('Datum', 'Začátek', 'Konec', 'Odkud', 'Kam', 'Tachometr začátek', 'Tachometr konec', 'Ujeto km', 'Čas jízdy (h:mm)', 'V pohybu (h:mm)', 'Průměr km/h', 'Max km/h', 'Palivo l (odhad)', 'Náklady Kč (odhad)', 'Start šířka', 'Start délka', 'Cíl šířka', 'Cíl délka', 'Poznámka');
+  for (const t of trips) {
+    const c = t.avg != null ? t.avg : avg, l = c != null ? t.km * c / 100 : null, pl = kcl(t.s), hrs = (t.mv > 0 ? t.mv : t.e - t.s) / 36e5;
+    dr.begin();
+    dr.text(xD(t.s)); dr.text(xT(t.s)); dr.text(xT(t.e)); dr.text(t.fa || ''); dr.text(t.fb || '');
+    dr.num(t.o0 != null ? Math.round(t.o0) : null, 3); dr.num(t.o1 != null ? Math.round(t.o1) : null, 3);
+    dr.num(t.km, 2); dr.text(xHM(t.e - t.s)); dr.text(t.mv != null ? xHM(t.mv) : '');
+    dr.num(hrs > 0 ? t.km / hrs : null, 3); dr.num(t.vx > 0 ? t.vx : null, 3);
+    dr.num(l, 2); dr.num(l != null && pl != null ? l * pl : null, 7);
+    dr.num(t.a ? t.a[0] : null, 4); dr.num(t.a ? t.a[1] : null, 4); dr.num(t.b ? t.b[0] : null, 4); dr.num(t.b ? t.b[1] : null, 4);
+    dr.text([PPN[t.pp] ? PPN[t.pp][0].toUpperCase() + PPN[t.pp].slice(1) : '', t.tx || ''].filter(Boolean).join(' – '));
+    dr.end();
+  }
+  if (trips.length) { const last = dr.row; dr.begin(); dr.text('Celkem', 1); dr.skip(6); dr.formula(`SUM(H2:H${last})`, 5); dr.skip(4); dr.formula(`SUM(M2:M${last})`, 5); dr.formula(`SUM(N2:N${last})`, 7); dr.end(); }
+  const fu = new XSheet('Tankování', [11, 8, 28, 12, 10, 11, 10, 11, 12, 13, 13]);
+  fu.header('Datum', 'Čas', 'Čerpací stanice', 'Tachometr', 'Litry', 'Cena Kč', 'Kč/l', 'Plná nádrž', 'Spotřeba l/100', 'Šířka', 'Délka');
+  for (const x of refs) {
+    const p = per.find(q => q.x === x);
+    fu.begin(); fu.text(xD(x.t)); fu.text(xT(x.t)); fu.text(x.st || '');
+    fu.num(x.o, 3); fu.num(x.l, 2); fu.num(x.k, 7); fu.num(x.l > 0 ? x.k / x.l : null, 7);
+    fu.text(x.full ? 'ano' : 'ne'); fu.num(p ? p.c : null, 2); fu.num(x.at ? x.at[0] : null, 4); fu.num(x.at ? x.at[1] : null, 4); fu.end();
+  }
+  const st = new XSheet('Statistika', [10, 40, 8, 12, 15, 15]);
+  st.header('Období', '', 'Jízd', 'Ujeto km', 'Čas jízdy (h:mm)', 'V pohybu (h:mm)');
+  for (const pp of ['Den', 'Týden', 'Měsíc', 'Rok']) for (const x of xStats(trips, pp)) { st.begin(); st.text(pp); st.text(x.label); st.num(x.n, 3); st.num(x.km, 2); st.text(xHM(x.ms)); st.text(xHM(x.mv)); st.end(); }
+  return { files: xBook([dr, fu, st]), n: trips.length + refs.length };
+}
+// Servisní knížka zvlášť (vzor má jen jízdy, tankování a statistiku) – stejné styly
+function xServis() {
+  const sv = new XSheet('Servis', [11, 12, 28, 11, 12, 12, 12, 30]);
+  sv.header('Datum', 'Tachometr', 'Úkon', 'Cena Kč', 'Příště za km', 'Příště při km', 'Příště do', 'Poznámka');
+  for (const x of B.srv.slice().sort((a, b) => a.t - b.t)) { sv.begin(); sv.text(xD(x.t)); sv.num(x.o, 3); sv.text(x.it); sv.num(x.k || null, 7); sv.num(x.n || null, 3); sv.num(x.n ? x.o + x.n : null, 3); sv.text(x.dn ? xD(x.dn) : ''); sv.text(x.tx || ''); sv.end(); }
+  return { files: xBook([sv]), n: B.srv.length };
+}
+// Období exportu (jako Dash): dnes, týden od pondělí, měsíc od 1., rok od 1. 1., vše
+const X_RNG = { dnes: 'Dnes', tyden: 'Týden', mesic: 'Měsíc', rok: 'Rok', vse: 'Vše' };
+function xFrom(r) { const n = new Date(), d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()); if (r === 'dnes') return +d0; if (r === 'tyden') return +d0 - ((n.getDay() + 6) % 7) * 864e5; if (r === 'mesic') return +new Date(n.getFullYear(), n.getMonth(), 1); if (r === 'rok') return +new Date(n.getFullYear(), 0, 1); return 0; }
+const ymdX = t => { const d = new Date(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+async function xlsx(first) {
+  const r = X_RNG[SET.xlsxRange] ? SET.xlsxRange : 'mesic';
+  const bk = first === 'srv' ? xServis() : xKniha(xFrom(r), Infinity);
+  if (!bk.n) { say(first === 'srv' ? 'Servisní knížka je prázdná' : `Za období ${X_RNG[r].toLowerCase()} nejsou žádné jízdy ani tankování`); return; }
+  const name = first === 'srv' ? `Servisni_knizka_${ymdX(Date.now())}.xlsx` : `Kniha_jizd_${ymdX(Date.now())}_${r}.xlsx`;
+  let bytes; try { bytes = await zip(bk.files); } catch (e) { say('Export se nepovedl'); return; }
+  const blob = new Blob([bytes], { type: XMIME });
   if (DL) { DL.save({ filename: name, data: blob }).then(() => say('Uloženo: ' + name), er => say(er && er.code === 'declined' ? 'Export zrušen' : 'Export tady nejde uložit')); return; }
   // 4.4.2: v rádiu uloží soubor Android (WebView sám stahovat neumí) – Stažené soubory/Meridian + sdílení
   if (NAT) {
     if (!NAT.saveFile) { say('Export vyžaduje novější aplikaci – aktualizuj Meridian'); return; }
-    blob.arrayBuffer().then(buf => {
-      const u = new Uint8Array(buf); let s = '';
-      for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-      const r = String(NAT.saveFile(name, blob.type, btoa(s)));
-      say(r.startsWith('ok:') ? 'Uloženo: ' + r.slice(3) : 'Export se nepovedl: ' + r.replace(/^err:/, ''));
-    }).catch(() => say('Export se nepovedl'));
+    const res = String(NAT.saveFile(name, XMIME, b64(bytes)));
+    say(res.startsWith('ok:') ? 'Uloženo: ' + res.slice(3) : 'Export se nepovedl: ' + res.replace(/^err:/, ''));
     return;
   }
-  // V rádiu / sandboxu: běžné stažení souboru (v Android verzi uložení do Stažených nebo sdílení)
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   say('Uloženo: ' + name);
 }
+// 5.2.0: po každém nastartování export na internet (soukromé repo na GitHubu, nahrává Android – Upload.kt, fronta bez internetu).
+// Do repa jdou: Kniha_jizd_vse.xlsx (všechno) a mesice/Kniha_jizd_RRRR-MM_mesic.xlsx (aktuální měsíc; po přelomu měsíce i ten minulý).
+const UPK = 'meridian.upload.v1'; let UP; try { UP = JSON.parse(localStorage.getItem(UPK)) || {}; } catch { UP = {}; }
+const upSave = () => { try { localStorage.setItem(UPK, JSON.stringify(UP)); } catch {} };
+const UPOK = () => !!(NAT && NAT.uploadQueue);
+function upMark() { if (!UPOK() || !SET.upAuto) return; if (UP.pend && Date.now() - UP.pend < 12e4) return; UP.pend = Date.now(); upSave(); }
+let upBusy = false;
+async function upRun(manual) {
+  if (!UPOK()) { say('Nahrávání umí jen aplikace v rádiu'); return; }
+  const repo = String(SET.upRepo || '').trim(); if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { if (manual) say('V Nastavení › Kniha jízd zadej repo ve tvaru vlastník/název'); return; }
+  if (upBusy) return; upBusy = true;
+  try {
+    // názvy míst startu a cíle (Nominatim) ještě před exportem – nejvýš 60 s
+    await Promise.race([places(), wait(6e4)]);
+    const n = new Date(), mk = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}`, cur = mk(n), list = [['Kniha_jizd_vse.xlsx', 0, Infinity]];
+    const mon = (y, m) => [`mesice/Kniha_jizd_${y}-${p2(m + 1)}_mesic.xlsx`, +new Date(y, m, 1), +new Date(y, m + 1, 1)];
+    list.push(mon(n.getFullYear(), n.getMonth()));
+    if (UP.month && UP.month !== cur) { const [y, m] = UP.month.split('-').map(Number); list.push(mon(y, m - 1)); }
+    let ok = 0, err = '';
+    for (const [path, from, to] of list) {
+      const r = String(NAT.uploadQueue(repo, path, b64(await zip(xKniha(from, to).files))));
+      if (r === 'ok') ok++; else err = r.replace(/^err:/, '');
+    }
+    UP.month = cur; UP.pend = 0; UP.at = Date.now(); upSave();
+    if (manual) say(err ? 'Nahrání se nepovedlo připravit: ' + err : `Export připraven (${ok} soubory) – nahraje se, jakmile bude internet`);
+  } catch (e) { if (manual) say('Export se nepovedl'); } finally { upBusy = false; }
+}
+// čeká se 40 s po startu (síť SIM, názvy míst); bez internetu nejvýš 30 min, pak se zařadí do fronty Androidu i tak
+setInterval(() => { if (UP.pend && Date.now() - UP.pend > 4e4 && (navigator.onLine !== false || Date.now() - UP.pend > 18e5)) upRun(false); }, 15e3);
+function upText() {
+  if (!UPOK()) return 'jen v rádiu';
+  let s; try { s = JSON.parse(NAT.uploadStatus()); } catch (e) { return '—'; }
+  const when = t => t ? `${xD(t)} ${xT(t)}` : '';
+  if (!s.token) return 'chybí token';
+  if (!s.at) return s.pend ? `ve frontě ${s.pend}` : 'zatím nic';
+  return (s.ok ? 'OK · ' + when(s.okAt) : s.msg + (s.okAt ? ` · naposledy OK ${when(s.okAt)}` : '')) + (s.pend ? ` · ve frontě ${s.pend}` : '');
+}
 // Náhled v Claude: soubor se ukládá přes schválené stahování
 let DL = null; if (globalThis.claude && typeof globalThis.claude.use === 'function') globalThis.claude.use('downloads').then(d => { DL = d; }, () => {});
-globalThis.BOOK = { setOdo: v => { B.odo = v; if (trip) { trip.o0 = v - trip.km; trip.o1 = v; } save(); draw(); }, trend: () => fuelTrend(), xlsx, get: () => B, next: () => nextSrv(), nextDate: () => nextDate(), open: w => openB(w), trip: () => trip, places, fs: () => FS, shut: () => { if (ow && !BP.querySelector('.bf.on')) openB(ow); } };
+globalThis.BOOK = { up: () => upRun(true), upText, upOk: UPOK, xbytes: (f, t) => zip(xKniha(f || 0, t || Infinity).files), setOdo: v => { B.odo = v; if (trip) { trip.o0 = v - trip.km; trip.o1 = v; } save(); draw(); }, trend: () => fuelTrend(), xlsx, get: () => B, next: () => nextSrv(), nextDate: () => nextDate(), open: w => openB(w), trip: () => trip, places, fs: () => FS, shut: () => { if (ow && !BP.querySelector('.bf.on')) openB(ow); } };
 // --- Okna ---
 let ow = null;
 function openB(w) {
@@ -3030,7 +3164,15 @@ const WIN = {
       ['b', 'Číst tachometr z CAN boxu', 'Najít', () => { const v = parseInt(String(SET.odoIn || '').replace(/\D/g, ''), 10); if (!(v > 0)) { say('Nejdřív zadej stav tachometru'); return; } say(globalThis.MeridianAndroid.canLearnOdo(v)); }],
       ['v', 'Tachometr z CAN boxu', () => (globalThis.CANL || {}).odo ? Number(globalThis.CANL.odo).toLocaleString('cs-CZ') + ' km' : (globalThis.CANL || {}).odoLearned ? 'naučeno, čeká na data' : 'nenaučeno']] : []),
     ['h', 'DATA'], ['v', 'Dnes', () => jz(todayTrips())], ['v', 'Celkem v knize', () => jz(B().trips.length)],
-    ['b', 'Export do Excelu', 'Uložit .xlsx', () => globalThis.BOOK.xlsx('trips')], ['b', 'Kniha jízd', 'Otevřít', () => openPg('right', 'trips')]]],
+    ['s', 'xlsxRange', 'Export do Excelu za', [['tyden', 'Týden'], ['mesic', 'Měsíc'], ['rok', 'Rok'], ['vse', 'Vše']], 'Sešit Kniha jízd · Tankování · Statistika, název Kniha_jizd_RRRR-MM-DD_období.xlsx'],
+    ['b', 'Export do Excelu', 'Uložit .xlsx', () => globalThis.BOOK.xlsx('trips')], ['b', 'Kniha jízd', 'Otevřít', () => openPg('right', 'trips')],
+    // 5.2.0: záloha na internet (soukromé repo na GitHubu, token jen v Androidu)
+    ['h', 'ZÁLOHA NA INTERNET'], ['t', 'upAuto', 'Nahrát po každém nastartování', 'Export Knihy jízd a Tankování (.xlsx) se nahraje do soukromého repa na GitHubu – z domova ho stáhneš na github.com. Bez internetu počká a nahraje se později.'],
+    ['i', 'upRepo', 'Repo na GitHubu', 'vlastník/název, např. panKubaHunana/Meridian-data'],
+    ...(globalThis.MeridianAndroid ? [['p', 'Token GitHubu', 'Fine-grained token jen pro toto repo (Contents: Read and write). Uloží se jen v rádiu.'],
+      ['v', 'Poslední nahrání', () => globalThis.BOOK.upText()],
+      ['b', 'Spojení s repem', 'Ověřit', () => { const N = globalThis.MeridianAndroid; if (!N.uploadTest) { say('Vyžaduje aplikaci Meridian 5.2.0'); return; } N.uploadTest(String(SET.upRepo || '')); say('Ověřuji…'); setTimeout(() => { if (cw === 'trips') openS('trips'); say(globalThis.BOOK.upText()); }, 4000); }],
+      ['b', 'Export na internet', 'Nahrát teď', () => { globalThis.BOOK.up(); setTimeout(() => { const N = globalThis.MeridianAndroid; if (N.uploadNow) N.uploadNow(); }, 70000); }]] : [['n', 'Nahrávání běží jen v aplikaci v rádiu (token se zadává tam).']])]],
   fuel: ['Evidence tankování', 'Litry, cena a skutečná spotřeba', '#FFB020', [
     ['h', 'ZÁZNAM'], ['t', 'fuelAsk', 'Nabídnout zápis po natankování', 'Když auto stojí aspoň minutu u čerpací stanice (GPS + mapa OpenStreetMap), nabídne „Tankoval jsi?“ s předvyplněným tachometrem'],
     ['s', 'fuelPrice', 'Zadávat cenu', [['l', 'Celkem v Kč'], ['pl', 'Za litr']], 'Za litr: Meridian cenu celkem dopočítá z litrů'],
@@ -3123,6 +3265,8 @@ function body() {
     if (t === 's') return `<div class="sr"><div class="l">${r[2]}${hint(r[4])}</div><div class="sg2">${r[3].map(([v, l]) => `<button type="button" class="${String(SET[r[1]]) === String(v) ? 'on' : ''}" data-ss="${r[1]}" data-v="${v}">${l}</button>`).join('')}</div></div>`;
     if (t === 'i') return `<div class="sr"><div class="l">${r[2]}${hint(r[3])}</div><input data-si="${r[1]}" value="${e2(SET[r[1]])}" placeholder="nezadáno" autocomplete="off"></div>`;
     if (t === 'v') return `<div class="sr"><div class="l">${r[1]}</div><span class="v">${e2(r[2]())}</span></div>`;
+    if (t === 'p') { let has = false; try { has = JSON.parse(globalThis.MeridianAndroid.uploadStatus()).token; } catch (e) { /* starší aplikace */ }
+      return `<div class="sr"><div class="l">${r[1]}${hint(r[2])}</div><input type="password" data-sp="1" value="" placeholder="${has ? 'vložen ✓ (nový přepíše)' : 'nezadán'}" autocomplete="off"></div>`; }
     if (t === 'b') { acts.push(r[3]); return `<div class="sr"><div class="l">${r[1]}</div><button class="sbt" type="button" data-sa="${acts.length - 1}">${r[2]}</button></div>`; }
     return '';
   }).join('');
@@ -3167,6 +3311,7 @@ SP.addEventListener('click', e => {
   saveSet(); applySet();
 });
 SP.addEventListener('input', e => { const k = e.target.dataset.si; if (k) { SET[k] = e.target.value.slice(0, 120); saveSet(); } });
+SP.addEventListener('change', e => { if (e.target.dataset.sp) { const N = globalThis.MeridianAndroid, v = String(e.target.value).trim(); if (!N || !N.uploadToken) { say('Vyžaduje aplikaci Meridian 5.2.0'); return; } N.uploadToken(v); e.target.value = ''; e.target.placeholder = v ? 'vložen ✓ (nový přepíše)' : 'nezadán'; say(v ? 'Token uložen v rádiu' : 'Token smazán'); return; } });
 SP.addEventListener('change', e => { if (e.target.dataset.si === 'odoIn') { const v = parseInt(String(e.target.value).replace(/\D/g, ''), 10); if (v > 0 && v < 2e6) { globalThis.BOOK.setOdo(v); say('Tachometr nastaven na ' + v.toLocaleString('cs-CZ') + ' km'); } } });
 screen.addEventListener('pointerdown', e => { if (cw && cur.id === 'settings' && !e.target.closest('.sw2, .mw')) openS(null); }, true);
 applySet(); summary(); setInterval(() => { if (cur.id === 'settings' && !cw) summary(); }, 2000);

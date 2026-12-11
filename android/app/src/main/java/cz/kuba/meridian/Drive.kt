@@ -49,6 +49,9 @@ object Drive {
     private var gLon = 0.0
     private var gAt = 0L
     private var gpsSeen = 0L
+    /** 5.2.0: čas v pohybu (ms, rychlost aspoň 3 km/h) a nejvyšší rychlost od posledního startu motoru – pro export Knihy jízd. */
+    private var movMs = 0L
+    private var vmax = 0.0
     /** Poslední přesná poloha (pro start / cíl jízdy). */
     private var lat: Double? = null
     private var lon: Double? = null
@@ -111,7 +114,11 @@ object Drive {
         synchronized(this) {
             if (kmh != null) {
                 val dt = now - obdAt
-                if (obdAt > 0 && obdPrev >= 0 && dt in 1..10_000) obdKm += (obdPrev + kmh) / 2.0 * dt / 3_600_000.0
+                if (obdAt > 0 && obdPrev >= 0 && dt in 1..10_000) {
+                    obdKm += (obdPrev + kmh) / 2.0 * dt / 3_600_000.0
+                    if ((obdPrev + kmh) / 2.0 >= 3) movMs += dt
+                }
+                if (kmh in 1..250) vmax = maxOf(vmax, kmh.toDouble())
                 obdPrev = kmh; obdAt = now; obdSeen = now
             } else { obdAt = 0L; obdPrev = -1 }
             if (firstAskAt == 0L) firstAskAt = now
@@ -148,7 +155,11 @@ object Drive {
             if (gAt > 0 && dt in 1..10_000) {
                 val d = distance(gLat, gLon, la, lo)
                 val v = speedKmh ?: (d / dt * 3600.0).toFloat()
-                if (v >= 3f && d <= 400) gpsKm += d / 1000.0
+                if (v >= 3f && d <= 400) {
+                    gpsKm += d / 1000.0
+                    // bez OBD (nebo když OBD mlčí) čas v pohybu a max. rychlost z GPS
+                    if (System.currentTimeMillis() - obdSeen > 5_000) { movMs += dt; if (v < 250f) vmax = maxOf(vmax, v.toDouble()) }
+                }
             }
             gLat = la; gLon = lo; gAt = time
             lat = la; lon = lo; fixAt = System.currentTimeMillis()
@@ -196,7 +207,8 @@ object Drive {
     private fun change(run: Boolean, src: String, at: Long) {
         running = run
         val e = JSONObject().put("n", ++seq).put("on", run).put("at", at).put("src", src)
-            .put("obd", obdKm).put("gps", gpsKm)
+            .put("obd", obdKm).put("gps", gpsKm).put("mv", movMs).put("vx", vmax)
+        if (run) vmax = 0.0 // nová jízda: max. rychlost od nuly
         if (lat != null && System.currentTimeMillis() - fixAt < 120_000) e.put("lat", lat).put("lon", lon)
         events.add(e)
         while (events.size > 40) events.removeAt(0)
@@ -204,7 +216,7 @@ object Drive {
 
     private fun state(): JSONObject = JSONObject()
         .put("born", born).put("at", System.currentTimeMillis())
-        .put("obd", obdKm).put("ot", obdSeen).put("gps", gpsKm).put("gt", gpsSeen)
+        .put("obd", obdKm).put("ot", obdSeen).put("gps", gpsKm).put("gt", gpsSeen).put("mv", movMs).put("vx", vmax)
         .put("acc", accOn).put("run", running).put("src", source).put("seq", seq)
         .also { o -> if (lat != null && System.currentTimeMillis() - fixAt < 120_000) o.put("lat", lat).put("lon", lon) }
 

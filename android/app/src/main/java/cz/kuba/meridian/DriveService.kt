@@ -23,6 +23,7 @@ class DriveService : Service() {
     override fun onCreate() {
         super.onCreate()
         Drive.init(this)
+        Upload.init(this)
         try {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(NotificationChannel(CHANNEL, "Jízda", NotificationManager.IMPORTANCE_MIN))

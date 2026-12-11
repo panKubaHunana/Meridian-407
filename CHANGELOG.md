@@ -2,7 +2,15 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
-## 4.5.1 – 11. 12. 2026 (Kniha jízd i na pozadí)
+## 4.6.0 – 11. 12. 2026 (Kniha jízd podle Dashe, obsahuje 4.5.1)
+- Kniha jízd: km se počítají i na pozadí (Mapy.com, YouTube Music) a jízdy jdou i bez OBD – podle zapnutí rádia a GPS
+- Kniha jízd: místo souřadnic název místa (obec, ulice), průměrná rychlost a tlačítko Ukončit jízdu
+- Kniha jízd: účel jízdy soukromá / služební a poznámka – klepni na jízdu; účel jde i do Excelu
+- Tankování: „Tankoval jsi?“ – když auto stojí minutu u čerpací stanice, nabídne zápis; cena jde zadat i za litr
+- Servis: hlídání data (STK, roční prohlídka) – měsíc předem se dlaždice zbarví
+- Neověřeno v autě: počítání km na pozadí, jízdy podle zapnutí rádia, nabídka u čerpací stanice (testováno jen s napodobeným rádiem)
+
+## 4.5.1 – 11. 12. 2026 (návrh, vydán jako součást 4.6.0)
 - Kniha jízd: km se počítají i na pozadí – když je navrchu Mapy.com nebo YouTube Music
 - Kniha jízd: jízdy jdou i bez OBD – začnou zapnutím rádia (zapalování) a skončí jeho vypnutím, km podle GPS
 - Kniha jízd: s OBD podle otáček motoru; ujetá vzdálenost = větší z OBD a GPS (výpadek GPS v tunelu nevadí)

@@ -128,6 +128,8 @@ class MainActivity : Activity() {
     fun applyBars() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return // od Androidu 11 nastavení neexistuje
         if (checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != PackageManager.PERMISSION_GRANTED) return
+        // Zkouška: vlastní horní lišta Meridianu (BarService) – schová jen horní lištu rádia, klimatizace zůstane.
+        if (Bar.wanted(this)) { Bar.enable(this); return }
         // 4.8.0: řídí volba Nastavení → Chování aplikace → Skrýt lišty rádia (bars0)
         val hide = getSharedPreferences("meridian_set", MODE_PRIVATE).getBoolean("bars0", true)
         try {

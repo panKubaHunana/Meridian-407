@@ -2,6 +2,13 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.5.1 – 11. 12. 2026 (Kniha jízd i na pozadí)
+- Kniha jízd: km se počítají i na pozadí – když je navrchu Mapy.com nebo YouTube Music
+- Kniha jízd: jízdy jdou i bez OBD – začnou zapnutím rádia (zapalování) a skončí jeho vypnutím, km podle GPS
+- Kniha jízd: s OBD podle otáček motoru; ujetá vzdálenost = větší z OBD a GPS (výpadek GPS v tunelu nevadí)
+- Kniha jízd: rozjetá jízda se po vypnutí rádia nebo pádu aplikace uzavře k poslednímu známému místu
+- Kniha jízd: tlačítko Ukončit jízdu – zapíše jízdu hned, když motor běží dál
+
 ## 4.5.0 – 10. 12. 2026 (plocha jako Dash)
 - Plocha jako v Dashi: mřížka 24 × 21 se čtvercovými poli 32 px pro okno rádia 768 × 710
 - Diagnostika: nové výchozí rozložení pro okno rádia; vlastní rozložení se samo přepočítá a widgety zůstanou na místě

@@ -140,6 +140,8 @@ class Obd(private val context: Context, private val out: (String, String) -> Uni
                 pid(port, "0104", 1)?.let { o.put("load", it[0] * 100 / 255) }
                 pid(port, "0111", 1)?.let { o.put("thr", it[0] * 100 / 255) }
                 volts(port.ask("ATRV", 1500))?.let { o.put("v", it) }
+                // 4.5.1: km a start/stop motoru i s Meridianem na pozadí
+                Drive.obd(if (o.has("spd")) o.getInt("spd") else null, if (o.has("rpm")) o.getInt("rpm") else null)
                 if (o.has("rpm") || o.has("spd")) {
                     // 4.4.0: hodnoty HDi (jen když je auto vrací)
                     opt("0110", 2)?.let { o.put("maf", (it[0] * 256 + it[1]) / 100.0) }          // g/s
@@ -166,6 +168,7 @@ class Obd(private val context: Context, private val out: (String, String) -> Uni
             }
         } finally {
             try { socket.close() } catch (e: Exception) { }
+            Drive.obdLost()
         }
     }
 

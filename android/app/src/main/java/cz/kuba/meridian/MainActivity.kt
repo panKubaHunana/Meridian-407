@@ -27,7 +27,6 @@ import androidx.webkit.WebViewClientCompat
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var bridge: Bridge
-    private lateinit var gps: Gps
     private var asked = false
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -60,7 +59,9 @@ class MainActivity : Activity() {
         }
         bridge = Bridge(this, web)
         web.addJavascriptInterface(bridge, "MeridianAndroid")
-        gps = Gps(this) { lat, lon, speedKmh, heading -> bridge.push("gps", "$lat,$lon,$speedKmh,$heading") }
+        // 4.5.1: jedno GPS pro celou aplikaci (běží i na pozadí), zapalování a počítadla km v [Drive]
+        Drive.init(this)
+        Gps.sink = { lat, lon, speedKmh, heading -> bridge.push("gps", "$lat,$lon,$speedKmh,$heading") }
         // Firmware rádia (QF) dává každé aplikaci jen rámeček [0,160]–[768,870] mezi svými lištami
         // (StatusBar 160 px, com.qf.navigationbar 154 px). Pokus o celou obrazovku 768 × 1024 (4.3.7).
         @Suppress("DEPRECATION")
@@ -133,7 +134,7 @@ class MainActivity : Activity() {
         web.onResume()
         // Poloha (GPS) a od Androidu 12 i Bluetooth (OBD adaptér) – zeptat se najednou.
         val need = mutableListOf<String>()
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) gps.start()
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) startGps()
         else need.add(Manifest.permission.ACCESS_FINE_LOCATION)
         if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)
             need.add(Manifest.permission.BLUETOOTH_CONNECT)
@@ -141,15 +142,21 @@ class MainActivity : Activity() {
         Updater.resumeAfterPermission(this)
     }
 
+    // 4.5.1: GPS se při přepnutí na jinou aplikaci už nevypíná (dřív gps.stop() v onPause → km se nepočítaly).
     override fun onPause() {
         super.onPause()
-        gps.stop()
+        Drive.save()
         web.onPause()
+    }
+
+    private fun startGps() {
+        Gps.start(this)
+        DriveService.start(this)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_GPS && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) gps.start()
+        if (requestCode == REQ_GPS && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) startGps()
         bridge.push("perm", "")
     }
 
@@ -167,6 +174,8 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         bridge.obd.disconnect()
+        Gps.sink = null
+        Drive.save()
         web.destroy()
         super.onDestroy()
     }

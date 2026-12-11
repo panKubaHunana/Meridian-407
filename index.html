@@ -2428,12 +2428,52 @@ function engine(on) {
 // 4.4.2: rozjetá jízda se ukládá průběžně (B.cur). Když rádio usne nebo se vypne dřív, než Meridian pozná zhasnutí,
 // jízda se nezahodí: po probuzení / novém spuštění se uzavře k času posledního záznamu.
 const GAP = 12e4; // déle než 2 min bez běhu Meridianu = rádio spalo → jízda skončila
-if (B.cur) { const c = B.cur; delete B.cur; c.fk = c.fk || 0; if (Date.now() - (c.u || c.s) < GAP) { trip = c; B.cur = trip; } else finish(c, c.u || c.s, c.p || null); save(); }
-let saveAt = 0;
-setInterval(() => { // přičítání km z rychlosti (v autě z OBD / CAN boxu)
+// 4.5.1: v aplikaci pro rádio řídí jízdy Android (Drive.kt) – i když je Meridian na pozadí a prohlížeč mu brzdí časovače:
+// události start/stop motoru (otáčky z OBD, bez OBD zapalování = obrazovka rádia) a počítadla km z OBD a GPS.
+const DRV = !!(NAT && typeof NAT.drive === 'function');
+if (B.cur) { const c = B.cur; delete B.cur; c.fk = c.fk || 0; if (DRV ? true : Date.now() - (c.u || c.s) < GAP) { trip = c; B.cur = trip; } else finish(c, c.u || c.s, c.p || null); save(); }
+const dPos = e => e && e.lat != null ? [e.lat, e.lon] : null;
+// ujeto = větší z počítadel OBD (rychlost) a GPS od začátku jízdy (OBD se mohlo připojit až cestou, GPS vypadává v tunelu)
+const dKm = (t, d) => Math.max(0, d.obd - t.k0o, d.gps - t.k0g);
+function dSet(t, d) { const k = Math.max(t.km, dKm(t, d)), dk = k - t.km; t.km = k; t.o1 = t.o0 + k; if (B.odo < t.o1) B.odo = t.o1; return dk; }
+function dEnd(t, d, at, p) { dSet(t, d); finish(t, at, p || t.p); trip = null; delete B.cur; }
+function dRead() {
+  let d; try { d = JSON.parse(NAT.drive(B.drv && B.drv.born ? B.drv.seq : 0)); } catch { return null; }
+  if (!B.drv || B.drv.born !== d.born) {
+    // aplikace se od minula spustila znovu (vypnuté rádio, pád): rozjetou jízdu uzavřít k poslednímu uloženému stavu
+    if (trip && trip.born && trip.born !== d.born) { const pv = d.prev && d.prev.born === trip.born ? d.prev : null; if (pv) dEnd(trip, pv, Math.max(pv.at, trip.u), dPos(pv)); else { finish(trip, trip.u, trip.p); trip = null; delete B.cur; } }
+    B.drv = { born: d.born, seq: 0 }; d = JSON.parse(NAT.drive(0));
+  }
+  if (trip && trip.born !== d.born) Object.assign(trip, { born: d.born, k0o: d.obd - trip.km, k0g: d.gps - trip.km }); // jízda z 4.5.0 pokračuje
+  for (const e of d.ev || []) {
+    B.drv.seq = Math.max(B.drv.seq, e.n);
+    if (e.on && !trip && SET.tripAuto) dStart(e.at, d.born, e);
+    else if (!e.on && trip) dEnd(trip, e, e.at, dPos(e));
+  }
+  return d;
+}
+function dStart(at, born, e) { const p = dPos(e); trip = { s: at, a: p, o0: B.odo, km: 0, fuel: 0, fk: 0, u: at, p, born, k0o: e.obd, k0g: e.gps, src: e.src }; B.cur = trip; }
+// Ruční ukončení jízdy (jako podržení widgetu v Dashi): když motor dál běží, hned začne nová jízda
+function dSplit() {
+  const d = dRead(); if (!d || !trip) return;
+  dEnd(trip, d, Date.now(), dPos(d)); if (d.run && SET.tripAuto) dStart(Date.now(), d.born, d);
+  save(); draw(); say('Jízda ukončena a zapsána');
+}
+let saveAt = 0, dAt = 0;
+setInterval(() => { // přičítání km (v autě z počítadel Androidu, v sandboxu z rychlosti simulace)
   const t = performance.now(), now = Date.now(), dh = Math.min(t - last, 5000) / 36e5, slept = now - lastAt > GAP; last = t; lastAt = now;
-  if (trip && slept) { finish(trip, trip.u, trip.p); trip = null; delete B.cur; save(); draw(); return; }
   if (C.odoCan && (C.odoCan > B.odo || B.odo - C.odoCan > 2)) { B.odo = C.odoCan; save(); } // tachometr z CAN boxu má přednost
+  if (DRV) {
+    if (now - dAt < 1000) return; dAt = now;
+    const n0t = trip, d = dRead(); if (!d) return;
+    if (trip !== n0t) { save(); draw(); }
+    if (!trip) return;
+    const dk = dSet(trip, d); trip.u = d.at; const p = dPos(d); if (p) trip.p = p;
+    if (C.can && C.inst != null && C.speed > 0 && dk > 0) { trip.fuel += C.inst * dk / 100; trip.fk += dk; } // palubní počítač vozu
+    if (now - saveAt > 15e3) { saveAt = now; save(); }
+    return;
+  }
+  if (trip && slept) { finish(trip, trip.u, trip.p); trip = null; delete B.cur; save(); draw(); return; }
   if (!trip || !C.obd) return;
   const dk = (C.speed || 0) * dh; trip.km += dk; B.odo += dk;
   if (C.can && C.inst != null && C.speed > 0) { trip.fuel += C.inst * dk / 100; trip.fk += dk; } // palubní počítač vozu
@@ -2484,7 +2524,7 @@ function draw() {
   const lv = $b('.live'); lv.classList.toggle('off', !trip);
   $b('.lvT').textContent = trip ? 'Jízda probíhá · odjezd ' + tm(trip.s) : 'Motor je vypnutý';
   $b('.lvS').textContent = trip ? `${n0(trip.km, 1)} km · Ø ${tripAvg(trip) == null ? '—' : n0(tripAvg(trip), 1)} l/100 km · tachometr ${n0(B.odo, 1)} km` : 'Jízda se zapíše sama po nastartování';
-  $b('[data-b="eng"]').textContent = trip ? 'Ukázka: zhasnout' : 'Ukázka: nastartovat';
+  const eb = $b('[data-b="eng"]'); eb.textContent = DRV ? 'Ukončit jízdu' : trip ? 'Ukázka: zhasnout' : 'Ukázka: nastartovat'; eb.hidden = DRV && !trip;
   // seznam jízd po dnech
   let h = '', lastD = '';
   for (const t of B.trips.slice().sort((a, b) => b.s - a.s)) {
@@ -2582,7 +2622,7 @@ function xlsx(first) {
 }
 // Náhled v Claude: soubor se ukládá přes schválené stahování
 let DL = null; if (globalThis.claude && typeof globalThis.claude.use === 'function') globalThis.claude.use('downloads').then(d => { DL = d; }, () => {});
-globalThis.BOOK = { setOdo: v => { B.odo = v; save(); draw(); }, trend: () => fuelTrend(), xlsx, get: () => B, next: () => nextSrv(), open: w => openB(w), trip: () => trip };
+globalThis.BOOK = { setOdo: v => { B.odo = v; if (trip) { trip.o0 = v - trip.km; trip.o1 = v; } save(); draw(); }, trend: () => fuelTrend(), xlsx, get: () => B, next: () => nextSrv(), open: w => openB(w), trip: () => trip };
 // --- Okna ---
 let ow = null;
 function openB(w) {
@@ -2611,7 +2651,7 @@ BP.addEventListener('click', e => {
   const a = b.dataset.b || 'close';
   if (a === 'open') openB(b.dataset.w);
   else if (a === 'close') openB(null);
-  else if (a === 'eng') engine(!trip);
+  else if (a === 'eng') { if (DRV) dSplit(); else engine(!trip); }
   else if (a === 'xlsx') xlsx(ow || 'trips');
   else if (a === 'addF' || a === 'addS') formOpen(a === 'addF' ? 'fuel' : 'srv', null);
   else if (a === 'ed') formOpen(b.dataset.k, (b.dataset.k === 'fuel' ? B.fuel : B.srv).find(x => String(x.t) === b.dataset.t) || null);
@@ -2643,7 +2683,7 @@ BP.addEventListener('submit', e => {
 });
 screen.addEventListener('pointerdown', e => { if (ow && cur.id === 'right' && !e.target.closest('.hw, .dock')) openB(null); }, true);
 if (!globalThis.MeridianAndroid) engine(true); // ukázka: motor běží od spuštění sandboxu
-else { // v autě: nastartováno = otáčky nad 400 aspoň 3 s, zhasnuto = bez otáček 10 s
+else if (!DRV) { // starší aplikace bez Drive.kt: nastartováno = otáčky nad 400 aspoň 3 s, zhasnuto = bez otáček 10 s
   let on0 = 0, off0 = 0;
   setInterval(() => {
     if (!SET.tripAuto) return; const run = C.obd && C.rpm > 400, now = Date.now();
@@ -2676,7 +2716,7 @@ const nf = (v, d = 0) => Number(v).toLocaleString('cs-CZ', { minimumFractionDigi
 // · ['i', klíč, popis, nápověda] text · ['v', popis, () => hodnota] · ['b', popis, text tlačítka, akce] · ['n', poznámka]
 const WIN = {
   trips: ['Kniha jízd', 'Záznam jízd od nastartování do zhasnutí motoru', '#4FA3FF', [
-    ['h', 'ZÁZNAM'], ['t', 'tripAuto', 'Zapisovat jízdy automaticky', 'Jízda začne nastartováním a skončí zhasnutím motoru'],
+    ['h', 'ZÁZNAM'], ['t', 'tripAuto', 'Zapisovat jízdy automaticky', 'Jízda začne nastartováním a skončí zhasnutím motoru (s OBD podle otáček, bez OBD podle zapnutí rádia). Km se počítají i na pozadí.'],
     ['s', 'tripMin', 'Nejkratší jízda k zápisu', [[.1, '0,1 km'], [.3, '0,3 km'], [.5, '0,5 km'], [1, '1 km']], 'Kratší popojetí (např. přeparkování) se nezapíše'],
     ['t', 'tripPurpose', 'Ptát se na účel jízdy', 'Soukromá / služební – hodí se pro firemní knihu jízd'],
     ...(globalThis.MeridianAndroid ? [['h', 'TACHOMETR'], ['i', 'odoIn', 'Stav tachometru (km)', 'Opiš z přístrojového štítu – dál se přičítá podle ujetých km'],

@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Počasí, mapa a kontrola aktualizací na GitHubu. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 4.5.1: služba Jízda drží GPS i s Meridianem na pozadí (km do Knihy jízd). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- OBD adaptér přes Bluetooth (4.2.0) -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
@@ -57,6 +60,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".DriveService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
         <receiver
             android:name=".UpdateReceiver"

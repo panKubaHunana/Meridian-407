@@ -151,6 +151,10 @@ class Bridge(private val activity: Activity, private val web: WebView) {
         }
     }
 
+    /** 4.5.1: počítadla km, start/stop motoru a události od čísla [since] pro Knihu jízd (viz [Drive]). */
+    @JavascriptInterface
+    fun drive(since: Int): String = Drive.json(since)
+
     /** Ruční kontrola aktualizace (Nastavení → Chování aplikace). */
     @JavascriptInterface
     fun checkUpdate() = Updater.check(activity, manual = true)

@@ -1,12 +1,11 @@
 {
   "app": "Meridian",
-  "version": "4.8.0",
+  "version": "4.8.1",
   "date": "2026-12-11",
   "notes": [
-    "Hudba: okno i widget ukazují a ovládají skutečný přehrávač (YouTube Music) – jednou povol přístup k oznámením",
-    "Rychlá volba: 6 kontaktů z telefonu, vytočení jedním klepnutím, klávesnice a poslední hovory",
-    "YouTube Music: vlastní playlisty – přidáš je sdílením (Sdílet → Meridian) nebo odkazem",
-    "Navigace: Domů, Práce, čerpací stanice a parkoviště otevřou aplikaci Mapy.com s trasou",
-    "Nastavení: start s rádiem, první plocha, automatické zavírání oken, skrytí lišt a nabídka aktualizací fungují"
+    "Kontrola: všech 27 widgetů prověřeno ve třech režimech (sandbox, rádio bez dat, rádio s OBD a CAN boxem)",
+    "Hudba a Navigace: čitelné i v nejmenší velikosti widgetu",
+    "Stav vozu: bez CAN boxu ukazuje pomlčku místo vymyšleného stavu ruční brzdy a světel",
+    "Počasí: dlouhý text se už nepřelévá přes okraj widgetu"
   ]
 }

@@ -2,6 +2,13 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.8.1 – 11. 12. 2026 (audit widgetů a diagnostiky)
+- Kontrola: všech 27 widgetů prověřeno ve třech režimech (sandbox, rádio bez dat, rádio s OBD a CAN boxem) – bez chyb skriptu
+- Hudba a Navigace: čitelné i v nejmenší velikosti widgetu
+- Stav vozu: bez CAN boxu ukazuje pomlčku místo vymyšleného stavu ruční brzdy a světel
+- Počasí: dlouhý text se už nepřelévá přes okraj widgetu
+- Kontrolní seznam pro zkoušku v autě: PDF v souborech projektu (navody/)
+
 ## 4.8.0 – 11. 12. 2026 (Hudba, rychlá volba, YouTube, Navigace, Nastavení)
 - Hudba: okno i widget ukazují a ovládají skutečný přehrávač (YouTube Music) – jednou povol přístup k oznámením
 - Rychlá volba: 6 kontaktů z telefonu, vytočení jedním klepnutím, klávesnice a poslední hovory

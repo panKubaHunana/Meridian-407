@@ -545,6 +545,10 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .wxw svg{width:clamp(36px,30cqh,64px);height:auto;color:#E3EAF1;flex:none}
 .wxw b{display:block;font-size:clamp(28px,26cqh,48px);font-weight:200;line-height:1}
 .wxw span{display:block;margin-top:4px;font-size:14px;color:#DCE3EA}.wxw small{display:block;font-size:12px;color:#8E99A6}
+.wxw .in2>div{min-width:0}.wxw span,.wxw small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 4.8.1: malé widgety Hudba a Navigace (audit nejmenších velikostí) */
+@container (max-height:200px){.mu .art,.mu .pb,.mu .tt span{display:none}.mu .tt{left:16px;top:40px}.mu .ct{left:16px}}
+@container (max-width:340px){.nv .gd{gap:8px}.nv .gd button{font-size:13px;gap:6px;padding:0 10px}.nv .gd svg{width:20px;height:20px}}
 .hm-top{position:absolute;left:24px;right:24px;top:24px;height:150px;border-radius:28px;display:flex;align-items:center;padding:0 34px;
   background:linear-gradient(160deg,rgba(46,56,68,.55),rgba(12,16,21,.62));-webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.4);animation:vsIn .9s cubic-bezier(.2,.85,.2,1) both}
@@ -1725,8 +1729,8 @@ function carUpd(el) {
   bd.classList.toggle('warn', o.length > 0);
   el.querySelector('.ds').textContent = !D.can ? 'Bez dat' : o.length ? 'Otevřeno: ' + o.length : 'Vše zavřeno';
   for (const d of el.querySelectorAll('.dm')) d.classList.toggle('on', !!D.doors[d.dataset.d]);
-  el.querySelector('.hb').textContent = D.handbrake ? 'zatažená' : 'uvolněná';
-  el.querySelector('.lt').textContent = D.lights ? 'zapnutá' : 'vypnutá';
+  el.querySelector('.hb').textContent = !D.can && NAT ? '—' : D.handbrake ? 'zatažená' : 'uvolněná';
+  el.querySelector('.lt').textContent = !D.can && NAT ? '—' : D.lights ? 'zapnutá' : 'vypnutá';
   const wg = el.closest('.wg');
   if (wg && wg.classList.contains('open')) {
     el.querySelector('.dd').innerHTML = Object.entries(DOORS).map(([k, n]) => `<div class="${D.doors[k] ? 'wr' : ''}">${n.charAt(0).toUpperCase() + n.slice(1)}<b>${D.doors[k] ? 'otevřeno' : 'zavřeno'}</b></div>`).join('');
@@ -2022,7 +2026,7 @@ const MUI = { prev: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h
 function muHTML() {
   return box('mu', 200, '<h3>HUDBA · YOUTUBE MUSIC</h3><div class="art"></div><div class="tt" data-act="mu" data-m="tt"><b></b><span></span></div><div class="pb"><i></i></div>'
     + `<div class="ct"><button type="button" data-act="mu" data-m="prev" aria-label="Předchozí">${MUI.prev}</button><button class="pl" type="button" data-act="mu" data-m="play" aria-label="Přehrát nebo pozastavit"></button><button type="button" data-act="mu" data-m="next" aria-label="Další">${MUI.next}</button></div>`,
-    'Ovládání přehrávání v aplikaci YouTube Music. Hlasitost je v liště vpravo.', 'YouTube Music (ověříme v rádiu)');
+    'Ovládá přehrávač, který v rádiu právě hraje (přednost má YouTube Music). Hlasitost najdeš v rychlém panelu na Domů.', 'přehrávač v rádiu přes přístup k oznámením');
 }
 function muUpd(el) {
   const s = MUS.get(), [a, b] = muTxt(s); el.querySelector('.tt b').textContent = a; el.querySelector('.tt span').textContent = b;
@@ -2046,7 +2050,7 @@ const NVI = {
 };
 function nvHTML() {
   return box('nv', 200, '<h3>NAVIGACE</h3><div class="gd">' + Object.entries(NVI).map(([k, [n, c, d]]) => `<button type="button" data-act="nav" data-n="${k}" style="--k:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>${n}</button>`).join('') + '</div>',
-    'Rychlá volba cíle. V autě otevře navigaci (Mapy.com nebo Waze) s vybraným cílem. Adresy Domů a Práce si nastavíš v Nastavení.', 'aplikace navigace v rádiu');
+    'Rychlá volba cíle. Otevře aplikaci Mapy.com s trasou (Domů, Práce) nebo s hledáním kolem auta. Adresy nastavíš v Nastavení › Chování aplikace.', 'aplikace Mapy.com, adresy přes OpenStreetMap');
 }
 function wxwHTML() {
   return '<div class="w"><div class="bd wxw"><div class="in2"><i class="wi"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34h22a8 8 0 000-16 11 11 0 00-21-2 9 9 0 00-1 18z"/></svg></i><div><b>—</b><span>—</span><small>—</small></div></div></div></div>';

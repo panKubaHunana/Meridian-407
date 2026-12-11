@@ -148,6 +148,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
+        Bar.enable(this) // zkouška: lišta Meridianu se zapne i při návratu do Meridianu
         bridge.background = false // 5.1.1: Meridian zase vpředu – plné obnovování
         // Poloha (GPS) a od Androidu 12 i Bluetooth (OBD adaptér) – zeptat se najednou.
         val need = mutableListOf<String>()

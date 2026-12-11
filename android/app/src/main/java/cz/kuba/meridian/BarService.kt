@@ -132,12 +132,17 @@ class BarView(private val svc: BarService) : View(svc) {
     private var downAt = 0L
     private val tick = object : Runnable { override fun run() { invalidate(); postDelayed(this, 5000) } }
 
-    // Tlačítka: střed x, poloměr
-    private val btn = listOf(70f, 180f, 290f, 568f, 698f) // domů, zpět, nedávné, hlasitost −, +
-    private val r = 46f
+    // Tlačítka ve stylu spodních tlačítek Domů (.dk): tmavý disk 98 px, svítící barevný kroužek, barevná ikona.
+    private val btn = listOf(62f, 170f, 278f, 572f, 706f) // domů, zpět, nedávné, hlasitost −, +
+    private val col = intArrayOf(0xFFC9D2DD.toInt(), 0xFF4FA3FF.toInt(), 0xFFB07CFF.toInt(), 0xFF2ED3C9.toInt(), 0xFF2ED3C9.toInt())
+    private val r = 49f
+
+    init { setLayerType(LAYER_TYPE_SOFTWARE, null) } // kvůli záři (setShadowLayer)
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); post(tick) }
     override fun onDetachedFromWindow() { removeCallbacks(tick); super.onDetachedFromWindow() }
+
+    private fun alpha(c: Int, a: Int) = Color.argb(a, Color.red(c), Color.green(c), Color.blue(c))
 
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat(); val cy = h / 2
@@ -145,34 +150,43 @@ class BarView(private val svc: BarService) : View(svc) {
         p.shader = LinearGradient(0f, 0f, 0f, h, Color.rgb(0x0A, 0x0E, 0x14), Color.rgb(0x14, 0x1B, 0x25), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w, h, p); p.shader = null
         p.color = Color.argb(90, 0x3D, 0x9B, 0xFF); c.drawRect(0f, h - 2f, w, h, p)
-        // Tlačítka
         btn.forEachIndexed { i, x ->
+            val k = col[i]; val on = pressed == i
+            // vnější disk se stínem
+            p.style = Paint.Style.FILL; p.setShadowLayer(12f, 0f, 6f, Color.argb(140, 0, 0, 0))
+            p.shader = android.graphics.RadialGradient(x, cy - r * .2f, r, Color.rgb(0x2A, 0x2F, 0x36), Color.rgb(0x11, 0x14, 0x18), Shader.TileMode.CLAMP)
+            c.drawCircle(x, cy, r, p); p.shader = null; p.clearShadowLayer()
+            // svítící kroužek (inset 7 px, 3 px)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 3f
+            p.color = alpha(k, if (on) 255 else 128); p.setShadowLayer(if (on) 18f else 8f, 0f, 0f, alpha(k, if (on) 230 else 115))
+            c.drawCircle(x, cy, r - 8.5f, p); p.clearShadowLayer()
+            // vnitřní disk (inset 14 px)
             p.style = Paint.Style.FILL
-            p.color = if (pressed == i) Color.argb(70, 0x3D, 0x9B, 0xFF) else Color.argb(28, 255, 255, 255)
-            c.drawCircle(x, cy, r, p)
-            p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f; p.color = Color.argb(200, 0x3D, 0x9B, 0xFF)
-            c.drawCircle(x, cy, r, p)
-            p.strokeWidth = 4.5f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; p.color = Color.rgb(0xE8, 0xF2, 0xFF)
+            p.shader = android.graphics.RadialGradient(x, cy - r * .3f, r - 14, Color.rgb(0x24, 0x29, 0x2F), Color.rgb(0x0E, 0x11, 0x14), Shader.TileMode.CLAMP)
+            c.drawCircle(x, cy, r - 14, p); p.shader = null
+            // ikona v barvě tlačítka se září
+            p.style = Paint.Style.STROKE; p.strokeWidth = 3.6f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
+            p.color = k; p.setShadowLayer(6f, 0f, 0f, alpha(k, 150))
             val g = Path()
             when (i) {
-                0 -> { g.moveTo(x - 20, cy - 2); g.lineTo(x, cy - 20); g.lineTo(x + 20, cy - 2); g.moveTo(x - 14, cy - 6); g.lineTo(x - 14, cy + 18); g.lineTo(x + 14, cy + 18); g.lineTo(x + 14, cy - 6) }
-                1 -> { g.moveTo(x + 6, cy - 18); g.lineTo(x - 12, cy); g.lineTo(x + 6, cy + 18) }
-                2 -> { g.addRoundRect(x - 16, cy - 16, x + 16, cy + 16, 6f, 6f, Path.Direction.CW) }
-                3 -> { g.moveTo(x - 16, cy); g.lineTo(x + 16, cy) }
-                4 -> { g.moveTo(x - 16, cy); g.lineTo(x + 16, cy); g.moveTo(x, cy - 16); g.lineTo(x, cy + 16) }
+                0 -> { g.moveTo(x - 16, cy - 1); g.lineTo(x, cy - 15); g.lineTo(x + 16, cy - 1); g.moveTo(x - 11, cy - 5); g.lineTo(x - 11, cy + 14); g.lineTo(x + 11, cy + 14); g.lineTo(x + 11, cy - 5) }
+                1 -> { g.moveTo(x + 5, cy - 14); g.lineTo(x - 9, cy); g.lineTo(x + 5, cy + 14) }
+                2 -> { g.addRoundRect(x - 12, cy - 12, x + 12, cy + 12, 5f, 5f, Path.Direction.CW) }
+                3 -> { g.moveTo(x - 13, cy); g.lineTo(x + 13, cy) }
+                4 -> { g.moveTo(x - 13, cy); g.lineTo(x + 13, cy); g.moveTo(x, cy - 13); g.lineTo(x, cy + 13) }
             }
-            c.drawPath(g, p)
+            c.drawPath(g, p); p.clearShadowLayer()
         }
         // Čas a datum
         val now = java.util.Calendar.getInstance()
         p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER; p.color = Color.WHITE
         p.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL); p.textSize = 64f
-        c.drawText(String.format("%d:%02d", now.get(java.util.Calendar.HOUR_OF_DAY), now.get(java.util.Calendar.MINUTE)), 429f, cy + 12, p)
+        c.drawText(String.format("%d:%02d", now.get(java.util.Calendar.HOUR_OF_DAY), now.get(java.util.Calendar.MINUTE)), 425f, cy + 12, p)
         p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); p.textSize = 19f; p.color = Color.rgb(0x9A, 0xA5, 0xB2)
-        c.drawText("${days[now.get(java.util.Calendar.DAY_OF_WEEK) - 1]} ${now.get(java.util.Calendar.DAY_OF_MONTH)}. ${months[now.get(java.util.Calendar.MONTH)]}", 429f, cy + 46, p)
+        c.drawText("${days[now.get(java.util.Calendar.DAY_OF_WEEK) - 1]} ${now.get(java.util.Calendar.DAY_OF_MONTH)}. ${months[now.get(java.util.Calendar.MONTH)]}", 425f, cy + 46, p)
         // Hlasitost mezi − a +
         p.color = Color.WHITE; p.textSize = 30f
-        c.drawText(audio.getStreamVolume(AudioManager.STREAM_MUSIC).toString(), 633f, cy + 11, p)
+        c.drawText(audio.getStreamVolume(AudioManager.STREAM_MUSIC).toString(), 639f, cy + 11, p)
     }
 
     private fun hit(x: Float, y: Float): Int {

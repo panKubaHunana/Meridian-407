@@ -155,6 +155,96 @@ class Bridge(private val activity: Activity, private val web: WebView) {
     @JavascriptInterface
     fun drive(since: Int): String = Drive.json(since)
 
+    // ----- 4.8.0: hudba, rychlá volba, odkazy do aplikací, volby pro Android -----
+    /** Právě hraje (JSON viz [NowPlaying.json]); allowed=false = chybí přístup k oznámením. */
+    @JavascriptInterface
+    fun media(): String = NowPlaying.json()
+
+    /** play (přehrát / pozastavit) | next | prev */
+    @JavascriptInterface
+    fun mediaCmd(cmd: String) = NowPlaying.command(cmd)
+
+    /** Otevře v Androidu nastavení Přístup k oznámením (povolení pro čtení přehrávače). */
+    @JavascriptInterface
+    fun mediaAccess(): Boolean = try {
+        activity.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+    } catch (e: Exception) { false }
+
+    /** Kontakty z telefonu spárovaného s rádiem (jméno + číslo), nejvýš 500. Prázdné pole = bez oprávnění. */
+    @JavascriptInterface
+    fun contacts(): String {
+        val out = org.json.JSONArray()
+        if (activity.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return out.toString()
+        try {
+            activity.contentResolver.query(
+                android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER, android.provider.ContactsContract.CommonDataKinds.Phone.STARRED),
+                null, null, android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC"
+            )?.use { c ->
+                while (c.moveToNext() && out.length() < 500) out.put(JSONObject().put("n", c.getString(0) ?: "").put("num", c.getString(1) ?: "").put("fav", c.getInt(2) == 1))
+            }
+        } catch (e: Exception) { }
+        return out.toString()
+    }
+
+    /** Požádá o oprávnění ke kontaktům a k vytáčení (rychlá volba). */
+    @JavascriptInterface
+    fun askContacts() = activity.runOnUiThread {
+        try { activity.requestPermissions(arrayOf(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.CALL_PHONE), 7) } catch (e: Exception) { }
+    }
+
+    /** Zavolá číslo (s oprávněním rovnou, jinak otevře vytáčení s předvyplněným číslem). */
+    @JavascriptInterface
+    fun call(number: String): Boolean {
+        val uri = android.net.Uri.parse("tel:" + android.net.Uri.encode(number))
+        val direct = activity.checkSelfPermission(android.Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+        return try {
+            activity.startActivity(Intent(if (direct) Intent.ACTION_CALL else Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+        } catch (e: Exception) {
+            try { activity.startActivity(Intent(Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (e2: Exception) { false }
+        }
+    }
+
+    /** Telefon rádia: keypad (vytáčení), contacts (kontakty), log (poslední hovory). */
+    @JavascriptInterface
+    fun phone(kind: String): Boolean {
+        val i = when (kind) {
+            "contacts" -> Intent(Intent.ACTION_VIEW, android.provider.ContactsContract.Contacts.CONTENT_URI)
+            "log" -> Intent(Intent.ACTION_VIEW).setType(android.provider.CallLog.Calls.CONTENT_TYPE)
+            else -> Intent(Intent.ACTION_DIAL)
+        }
+        return try { activity.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (e: Exception) {
+            try { activity.startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (e2: Exception) { false }
+        }
+    }
+
+    /** Otevře odkaz v aplikaci [pkg] (YouTube Music playlist, Mapy.com hledání / trasa); bez aplikace v čemkoli, co ho umí. */
+    @JavascriptInterface
+    fun openUrl(url: String, pkg: String): Boolean {
+        val uri = android.net.Uri.parse(url)
+        if (uri.scheme != "https") return false
+        val i = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return try { activity.startActivity(Intent(i).setPackage(pkg.ifBlank { null })); true } catch (e: Exception) {
+            try { activity.startActivity(i); true } catch (e2: Exception) { false }
+        }
+    }
+
+    /** 4.8.0: text sdílený do Meridianu při jeho spuštění (jednou, pak prázdný). */
+    @JavascriptInterface
+    fun takeShare(): String { val s = MainActivity.pendingShare ?: ""; MainActivity.pendingShare = null; return s }
+
+    /** Volby z Nastavení, které potřebuje Android (start s rádiem, lišty, aktualizace). */
+    @JavascriptInterface
+    fun setPrefs(json: String) {
+        try {
+            val o = JSONObject(json)
+            activity.getSharedPreferences("meridian_set", Context.MODE_PRIVATE).edit()
+                .putBoolean("start", o.optBoolean("start", true)).putBoolean("bars0", o.optBoolean("bars0", true))
+                .putBoolean("upd", o.optBoolean("upd", true)).apply()
+            (activity as? MainActivity)?.let { a -> a.runOnUiThread { a.applyBars() } }
+        } catch (e: Exception) { }
+    }
+
     /** Ruční kontrola aktualizace (Nastavení → Chování aplikace). */
     @JavascriptInterface
     fun checkUpdate() = Updater.check(activity, manual = true)

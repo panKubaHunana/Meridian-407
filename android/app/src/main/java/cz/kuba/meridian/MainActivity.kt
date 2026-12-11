@@ -62,6 +62,7 @@ class MainActivity : Activity() {
         // 4.5.1: jedno GPS pro celou aplikaci (běží i na pozadí), zapalování a počítadla km v [Drive]
         Drive.init(this)
         Gps.sink = { lat, lon, speedKmh, heading -> bridge.push("gps", "$lat,$lon,$speedKmh,$heading") }
+        NowPlaying.sink = { j -> bridge.push("media", j) } // 4.8.0: hudba
         // Firmware rádia (QF) dává každé aplikaci jen rámeček [0,160]–[768,870] mezi svými lištami
         // (StatusBar 160 px, com.qf.navigationbar 154 px). Pokus o celou obrazovku 768 × 1024 (4.3.7).
         @Suppress("DEPRECATION")
@@ -77,11 +78,20 @@ class MainActivity : Activity() {
             @Suppress("DEPRECATION")
             v.onApplyWindowInsets(insets.consumeSystemWindowInsets())
         }
-        hideBarsBySetting()
+        applyBars()
         hideBars()
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         Updater.onStart(this)
         bridge.can.start()
+        share(intent, false)
+    }
+
+    /** 4.8.0: Sdílet → Meridian. Při studeném startu si text vyzvedne stránka (Bridge.takeShare), jinak hned zpráva "share". */
+    private fun share(i: Intent?, live: Boolean) {
+        if (i?.action != Intent.ACTION_SEND) return
+        val text = i.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        val j = org.json.JSONObject().put("text", text).put("subject", i.getStringExtra(Intent.EXTRA_SUBJECT) ?: "").toString()
+        if (live) bridge.push("share", j) else pendingShare = j
     }
 
     /**
@@ -114,13 +124,16 @@ class MainActivity : Activity() {
      * policy_control. Zapíše ho sám, pokud mu ho Jakub jednou povolil přes adb
      * (pm grant cz.kuba.meridian android.permission.WRITE_SECURE_SETTINGS); jinak nic nedělá.
      */
-    private fun hideBarsBySetting() {
+    fun applyBars() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return // od Androidu 11 nastavení neexistuje
         if (checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != PackageManager.PERMISSION_GRANTED) return
+        // 4.8.0: řídí volba Nastavení → Chování aplikace → Skrýt lišty rádia (bars0)
+        val hide = getSharedPreferences("meridian_set", MODE_PRIVATE).getBoolean("bars0", true)
         try {
-            val want = "immersive.full=$packageName"
-            if (android.provider.Settings.Global.getString(contentResolver, "policy_control") != want)
-                android.provider.Settings.Global.putString(contentResolver, "policy_control", want)
+            val want = if (hide) "immersive.full=$packageName" else null
+            val now = android.provider.Settings.Global.getString(contentResolver, "policy_control")
+            if (hide && now != want) android.provider.Settings.Global.putString(contentResolver, "policy_control", want)
+            else if (!hide && now == "immersive.full=$packageName") android.provider.Settings.Global.putString(contentResolver, "policy_control", null)
         } catch (e: Throwable) { /* rádio nastavení nepovolí – lišty zůstanou */ }
     }
 
@@ -140,6 +153,7 @@ class MainActivity : Activity() {
             need.add(Manifest.permission.BLUETOOTH_CONNECT)
         if (need.isNotEmpty() && !asked) { asked = true; requestPermissions(need.toTypedArray(), REQ_GPS) }
         Updater.resumeAfterPermission(this)
+        NowPlaying.refresh(this)
     }
 
     // 4.5.1: GPS se při přepnutí na jinou aplikaci už nevypíná (dřív gps.stop() v onPause → km se nepočítaly).
@@ -158,12 +172,14 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_GPS && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) startGps()
         bridge.push("perm", "")
+        NowPlaying.refresh(this)
     }
 
     /** Tlačítko Domů, když už je Meridian vpředu: zpět na plochu Domů. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) bridge.push("home", "")
+        share(intent, true)
     }
 
     /** Zpět: zavře otevřené okno v Meridianu (spouštěč nemá kam „odejít“). */
@@ -175,6 +191,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         bridge.obd.disconnect()
         Gps.sink = null
+        NowPlaying.sink = null
         Drive.save()
         web.destroy()
         super.onDestroy()
@@ -182,5 +199,6 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQ_GPS = 1
+        @Volatile var pendingShare: String? = null
     }
 }

@@ -46,6 +46,8 @@ object Updater {
         showChangelogIfUpdated(a)
         if (checked) return
         checked = true
+        // 4.8.0: Nastavení → Chování aplikace → Nabízet nové verze (upd)
+        if (!a.getSharedPreferences("meridian_set", Context.MODE_PRIVATE).getBoolean("upd", true)) return
         check(a, manual = false)
     }
 

@@ -409,6 +409,9 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 #screen.sh .hm-sw{height:calc(var(--sh) - 304px)}
 #screen.sh .hq{top:120px}
 #screen.sh .hw{top:96px;height:calc(var(--sh) - 236px)}
+#screen.sh .hw[data-w="music"] .np{margin-top:10px}#screen.sh .hw[data-w="music"] .art{width:96px;height:96px;border-radius:18px}
+#screen.sh .hw[data-w="music"] .prg{margin-top:12px}#screen.sh .hw[data-w="music"] .ctl{margin-top:4px}#screen.sh .hw[data-w="music"] .ctl button{width:58px;height:58px}#screen.sh .hw[data-w="music"] .ctl button.big{width:70px;height:70px}
+#screen.sh .hw[data-w="music"] .rg{margin-top:8px}
 /* Navigace */
 #screen.sh .nv-em{top:170px}
 #screen.sh .nv-w{height:calc(var(--sh) - 294px)}
@@ -526,6 +529,18 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .nv .gd{position:absolute;left:12px;right:12px;top:40px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nv .gd button{border:0;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);color:#EEF2F6;font:500 14px Inter,sans-serif;display:flex;align-items:center;gap:10px;padding:0 14px;cursor:pointer;text-align:left}
 .nv .gd svg{width:24px;height:24px;flex:none;color:var(--k)}
+.wxw .wi{display:contents}
+/* 4.8.0: formulář rychlé volby a playlistů v oknech Domů */
+.hm .qf{position:absolute;left:24px;right:24px;top:96px;bottom:24px;display:none;flex-direction:column;gap:14px;padding:20px;border-radius:24px;background:rgba(14,19,26,.97);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent);z-index:3}
+.hm .qf.on{display:flex}.hm .qf h3{font-size:20px;font-weight:500}
+.hm .qf label{display:grid;gap:6px;font-size:13px;color:#AEB8C5;letter-spacing:.04em}
+.hm .qf input,.hm .qf select{width:100%;min-width:0;box-sizing:border-box;height:56px;border:0;border-radius:16px;padding:0 16px;font:400 19px Inter,sans-serif;color:#EEF2F6;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);outline:none}
+.hm .qf select option{background:#151B23}.hm .qf .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hm .qf .bx{display:flex;gap:10px;margin-top:auto}.hm .qf .bx button{flex:1;height:56px;border:0;border-radius:16px;font:500 16px Inter,sans-serif;color:#EEF2F6;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.hm .qf .bx .x{color:#8DF0B5;box-shadow:inset 0 0 0 1.5px rgba(61,220,132,.6)}.hm .qf .del{display:none;color:#FF9B8A}.hm .qf.ed .del{display:block}
+.hm .hw.edit .tile.qs1{box-shadow:inset 0 0 0 1.5px var(--c)}.hm .tile.qdE.on,.hm .tile.ytE.on{color:#fff;background:color-mix(in srgb,var(--c) 30%,transparent)}
+.hm .tile .em2{opacity:.55}
+.hm .np .art{background-size:cover;background-position:center}
 .wxw .in2{position:absolute;inset:0;display:flex;align-items:center;gap:16px;padding:0 20px}
 .wxw svg{width:clamp(36px,30cqh,64px);height:auto;color:#E3EAF1;flex:none}
 .wxw b{display:block;font-size:clamp(28px,26cqh,48px);font-weight:200;line-height:1}
@@ -875,29 +890,26 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 
   <section class="hw" data-w="phone" style="--c:#3DDC84">
     <button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
-    <h2>Rychlá volba</h2><p class="sub">Klepnutím vytočíš</p>
-    <div class="tl" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px">
-      <button class="tile" type="button" data-h="call" data-n="Domů"><div class="av" style="--c:#3DDC84">D</div>Domů<small>mobil</small></button>
-      <button class="tile" type="button" data-h="call" data-n="Práce"><div class="av" style="--c:#4FA3FF">P</div>Práce<small>mobil</small></button>
-      <button class="tile" type="button" data-h="call" data-n="Servis"><div class="av" style="--c:#FFB300">S</div>Servis<small>pevná linka</small></button>
-      <button class="tile" type="button" data-h="call" data-n="Asistence"><div class="av" style="--c:#E5484D">A</div>Asistence<small>silniční služba</small></button>
-      <button class="tile" type="button" data-h="call" data-n="Kontakt 5"><div class="av" style="--c:#B07CFF">5</div>Kontakt 5<small>mobil</small></button>
-      <button class="tile" type="button" data-h="call" data-n="Kontakt 6"><div class="av" style="--c:#2ED3C9">6</div>Kontakt 6<small>mobil</small></button>
-    </div>
-    <div class="pb"><button class="tile" type="button" data-h="toast" data-t="Klávesnice">Klávesnice</button><button class="tile" type="button" data-h="toast" data-t="Poslední hovory">Poslední hovory</button><button class="tile" type="button" data-h="toast" data-t="Kontakty">Kontakty</button></div>
-    <p class="note">Ukázková jména. V autě se kontakty rychlé volby načtou z rádia, stejně jako v Dashi.</p>
+    <h2>Rychlá volba</h2><p class="sub qdSub">Klepnutím vytočíš · Upravit = nastavit kontakty</p>
+    <div class="tl qd" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px"></div>
+    <div class="pb"><button class="tile" type="button" data-h="ph" data-k="keypad">Klávesnice</button><button class="tile" type="button" data-h="ph" data-k="log">Poslední hovory</button><button class="tile" type="button" data-h="ph" data-k="contacts">Kontakty</button><button class="tile qdE" type="button" data-h="qdEdit">Upravit</button></div>
+    <form class="qf" autocomplete="off"><h3>Kontakt rychlé volby</h3>
+      <label>Z KONTAKTŮ<select name="pick"><option value="">— vyber —</option></select></label>
+      <div class="two"><label>JMÉNO<input name="n" maxlength="24" placeholder="např. Domů"></label><label>ČÍSLO<input name="num" inputmode="tel" maxlength="20" placeholder="+420 …"></label></div>
+      <div class="bx"><button type="button" class="del" data-h="qdDel">Smazat</button><button type="button" data-h="qdCancel">Zrušit</button><button class="x" type="submit">Uložit</button></div></form>
   </section>
 
   <section class="hw" data-w="music" style="--c:#FF4E8A">
     <button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
-    <h2>Právě hraje</h2><p class="sub">YouTube Music</p>
-    <div class="np"><div class="art"></div><div><b>Název skladby</b><span>Interpret · Album</span></div></div>
-    <div class="prg"><i></i></div><div class="tm"><span>1:24</span><span>3:41</span></div>
-    <div class="ctl"><button type="button" data-h="toast" data-t="Předchozí skladba" aria-label="Předchozí"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-      <button class="big" type="button" data-h="play" aria-label="Přehrát / pozastavit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-      <button type="button" data-h="toast" data-t="Další skladba" aria-label="Další"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
+    <h2>Právě hraje</h2><p class="sub muSrc">YouTube Music</p>
+    <div class="np" data-h="mu" data-m="tt"><div class="art"></div><div><b>—</b><span>—</span></div></div>
+    <div class="prg"><i></i></div><div class="tm"><span>0:00</span><span>0:00</span></div>
+    <div class="ctl"><button type="button" data-h="mu" data-m="prev" aria-label="Předchozí"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="big" type="button" data-h="mu" data-m="play" aria-label="Přehrát / pozastavit"></button>
+      <button type="button" data-h="mu" data-m="next" aria-label="Další"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
     <label class="rg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg><input type="range" min="0" max="30" value="14" data-vol aria-label="Hlasitost"><b class="volv">14</b></label>
-    <p class="note">Ukázka. V autě se ovládá přehrávání v aplikaci YouTube Music, hlasitost je hlasitost rádia.</p>
+    <div class="pb"><button class="tile" type="button" data-h="mu" data-m="app">Otevřít YouTube Music</button><button class="tile" type="button" data-h="open" data-w="yt">Playlisty</button></div>
+    <p class="note muNote">Ovládá přehrávač, který v rádiu právě hraje (přednost má YouTube Music). Hlasitost je hlasitost rádia.</p>
   </section>
 
   <section class="hw" data-w="maps" style="--c:#4FA3FF">
@@ -911,15 +923,14 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 
   <section class="hw" data-w="yt" style="--c:#FF3B30">
     <button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
-    <h2>YouTube Music</h2><p class="sub">Knihovna a playlisty</p>
-    <div class="tl pl">
-      <button class="tile" type="button" data-h="pl" data-t="Oblíbené"><i style="background:linear-gradient(135deg,#FF3B30,#FF9A3D)"></i>Oblíbené<small>playlist</small></button>
-      <button class="tile" type="button" data-h="pl" data-t="Můj mix"><i style="background:linear-gradient(135deg,#7B3FF2,#FF4E8A)"></i>Můj mix<small>podle poslechu</small></button>
-      <button class="tile" type="button" data-h="pl" data-t="Na cestu"><i style="background:linear-gradient(135deg,#1FB6FF,#2ED3C9)"></i>Na cestu<small>playlist</small></button>
-      <button class="tile" type="button" data-h="pl" data-t="Stažené"><i style="background:linear-gradient(135deg,#3DDC84,#1F7A4D)"></i>Stažené<small>offline</small></button>
-    </div>
+    <h2>YouTube Music</h2><p class="sub">Playlisty · klepnutím spustíš</p>
+    <div class="tl pl ytl"></div>
     <label class="rg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg><input type="range" min="0" max="30" value="14" data-vol aria-label="Hlasitost"><b class="volv">14</b></label>
-    <p class="note">Ukázkové playlisty. Co z knihovny YouTube Music půjde zobrazit, ověříme v Android verzi.</p>
+    <div class="pb"><button class="tile" type="button" data-h="mu" data-m="app">Otevřít aplikaci</button><button class="tile ytE" type="button" data-h="ytEdit">Upravit</button></div>
+    <p class="note">Playlist přidáš sdílením: v YouTube Music u playlistu Sdílet → Meridian. Nebo Upravit → vložit odkaz.</p>
+    <form class="qf" autocomplete="off"><h3>Playlist</h3>
+      <div class="two"><label>NÁZEV<input name="n" maxlength="24" placeholder="např. Na cestu"></label><label>ODKAZ<input name="url" inputmode="url" placeholder="https://music.youtube.com/playlist?list=…"></label></div>
+      <div class="bx"><button type="button" class="del" data-h="ytDel">Smazat</button><button type="button" data-h="qdCancel">Zrušit</button><button class="x" type="submit">Uložit</button></div></form>
   </section>
 
   <section class="hw qs" data-w="set" style="--c:#C9D2DD">
@@ -1179,6 +1190,7 @@ function go(p) {
   if (openW) closeWidget();
   cur = p; if (p.id !== 'home' && globalThis.HOME) globalThis.HOME.hq(false); mark(); place(); gres.style.height = (cur.res || 0) * CY + 'px'; if (!editing) showCross(false); else { sel = null; renderAll(); }
   document.getElementById('ename').textContent = cur.name;
+  try { localStorage.setItem('meridian.page', cur.id); } catch {} // 4.8.0: „Po spuštění otevřít: Poslední plocha“
 }
 
 // Tah prstem / myší
@@ -1984,18 +1996,40 @@ function m4Upd(el) {
   if (l.innerHTML !== rows) l.innerHTML = rows;
 }
 const MU = { i: 0, play: true, pos: 38, list: [['Název skladby', 'Interpret · Album'], ['Další skladba', 'Interpret · Playlist'], ['Třetí skladba', 'Interpret · Mix']] };
+// 4.8.0: Hudba – v rádiu skutečný přehrávač (YouTube Music nebo jiná aplikace) přes přístup k oznámením, v sandboxu ukázka
+const MUS = globalThis.MUS = {
+  s: NAT ? { allowed: true, session: false } : null,
+  get() { if (this.s) return this.s; const t = MU.list[MU.i]; return { allowed: true, session: true, demo: true, title: t[0], artist: t[1], playing: MU.play, pos: MU.pos / 100 * 221e3, posAt: Date.now(), dur: 221e3 }; },
+  pos() { const s = this.get(); if (!s.dur) return 0; return Math.max(0, Math.min(s.dur, s.pos + (s.playing && !s.demo ? (Date.now() - s.posAt) * (s.speed || 1) : 0))); },
+  set(j) { this.s = j; },
+  cmd(c) {
+    if (c === 'tt') c = NAT && !(this.s || {}).allowed ? 'access' : 'app';
+    if (NAT) {
+      if (c === 'access') { if (NAT.mediaAccess && NAT.mediaAccess()) say('Zapni „Meridian – hudba“ a vrať se tlačítkem Zpět'); else say('Nastavení přístupu k oznámením se nepodařilo otevřít'); return; }
+      if (c === 'app') { try { NAT.open('music'); } catch (e) { say('YouTube Music se nepodařilo otevřít'); } return; }
+      const s = this.s || {}; if (!s.allowed) { this.cmd('access'); return; } if (!s.session) { say('Nic nehraje – spusť YouTube Music'); this.cmd('app'); return; }
+      try { NAT.mediaCmd(c); } catch (e) { /* starší aplikace */ } return;
+    }
+    if (c === 'play') MU.play = !MU.play; else if (c === 'next' || c === 'prev') { MU.i = (MU.i + (c === 'next' ? 1 : MU.list.length - 1)) % MU.list.length; MU.pos = 0; }
+    else if (c === 'app' || c === 'access') say('Sandbox: v autě se otevře YouTube Music');
+  }
+};
+const mmss = ms => { const t = Math.round(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const muTxt = s => !s.allowed ? ['Povol přístup k přehrávači', 'Klepni sem – Nastavení › Přístup k oznámením'] : !s.session ? ['Nic nehraje', 'Klepni na ▶ nebo otevři YouTube Music'] : [s.title || 'Bez názvu', s.artist || ''];
+MUS.txt = muTxt; MUS.mmss = mmss; // pro okno Hudba na Domů (jiný blok)
 const MUI = { prev: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>', next: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>', pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' };
 function muHTML() {
-  return box('mu', 200, '<h3>HUDBA · YOUTUBE MUSIC</h3><div class="art"></div><div class="tt"><b></b><span></span></div><div class="pb"><i></i></div>'
+  return box('mu', 200, '<h3>HUDBA · YOUTUBE MUSIC</h3><div class="art"></div><div class="tt" data-act="mu" data-m="tt"><b></b><span></span></div><div class="pb"><i></i></div>'
     + `<div class="ct"><button type="button" data-act="mu" data-m="prev" aria-label="Předchozí">${MUI.prev}</button><button class="pl" type="button" data-act="mu" data-m="play" aria-label="Přehrát nebo pozastavit"></button><button type="button" data-act="mu" data-m="next" aria-label="Další">${MUI.next}</button></div>`,
     'Ovládání přehrávání v aplikaci YouTube Music. Hlasitost je v liště vpravo.', 'YouTube Music (ověříme v rádiu)');
 }
 function muUpd(el) {
-  const t = MU.list[MU.i]; el.querySelector('.tt b').textContent = t[0]; el.querySelector('.tt span').textContent = t[1];
-  el.querySelector('.pb i').style.width = MU.pos + '%'; const pl = el.querySelector('.pl'), ih = MU.play ? MUI.pause : MUI.play; if (pl.innerHTML !== ih) pl.innerHTML = ih;
+  const s = MUS.get(), [a, b] = muTxt(s); el.querySelector('.tt b').textContent = a; el.querySelector('.tt span').textContent = b;
+  el.querySelector('.pb i').style.width = (s.dur ? MUS.pos() / s.dur * 100 : 0) + '%'; const pl = el.querySelector('.pl'), ih = s.playing ? MUI.pause : MUI.play; if (pl.innerHTML !== ih) pl.innerHTML = ih;
+  const art = el.querySelector('.art'), bg = s.art ? `url("${s.art}") center/cover` : ''; if (art.dataset.bg !== bg) { art.dataset.bg = bg; art.style.background = bg; }
 }
-setInterval(() => { if (MU.play) { MU.pos += .8; if (MU.pos > 100) { MU.pos = 0; MU.i = (MU.i + 1) % MU.list.length; } } }, 1000);
+setInterval(() => { if (!NAT && MU.play) { MU.pos += .8; if (MU.pos > 100) { MU.pos = 0; MU.i = (MU.i + 1) % MU.list.length; } } }, 1000);
 function dvHTML() {
   return box('dv', 200, '<h3>SPOTŘEBA A JÍZDA</h3><div class="big"></div><div class="sub">okamžitá spotřeba</div><div class="rows"><div>Průměr<b></b></div><div>Ujeto<b></b></div><div>Dojezd<b></b></div></div>',
     'Okamžitá a průměrná spotřeba, ujetá vzdálenost (Trip 1) a dojezd z palubního počítače vozu.', 'CAN box · palubní počítač');
@@ -2015,14 +2049,21 @@ function nvHTML() {
     'Rychlá volba cíle. V autě otevře navigaci (Mapy.com nebo Waze) s vybraným cílem. Adresy Domů a Práce si nastavíš v Nastavení.', 'aplikace navigace v rádiu');
 }
 function wxwHTML() {
-  return '<div class="w"><div class="bd wxw"><div class="in2"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34h22a8 8 0 000-16 11 11 0 00-21-2 9 9 0 00-1 18z"/></svg><div><b>3°</b><span>Oblačno</span><small>Hradec Králové · ukázka</small></div></div></div></div>';
+  return '<div class="w"><div class="bd wxw"><div class="in2"><i class="wi"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34h22a8 8 0 000-16 11 11 0 00-21-2 9 9 0 00-1 18z"/></svg></i><div><b>—</b><span>—</span><small>—</small></div></div></div></div>';
+}
+// 4.8.0: widget Počasí = stejné počasí jako na Domů (Open-Meteo podle polohy vozu, obnova po 30 min)
+function wxwUpd(el) {
+  const q = id => document.getElementById(id), t = q('hmTemp'), b = el.querySelector('b'); if (!t || !b) return;
+  const v = [t.textContent, q('hmWd').textContent, q('hmWp').textContent];
+  if (b.textContent !== v[0]) b.textContent = v[0]; el.querySelector('span').textContent = v[1]; el.querySelector('small').textContent = v[2];
+  const wi = q('hmWi'), ic = el.querySelector('.wi'); if (wi && wi.innerHTML && ic.innerHTML !== wi.innerHTML) ic.innerHTML = wi.innerHTML;
 }
 Object.assign(TYPES, {
   m407: { name: 'Auto 407 SW', cat: 'can', desc: 'Model vozu se stavem dveří, světel a brzdy', min: [6, 12], def: [9, 20], html: m4HTML, upd: m4Upd },
   music:{ name: 'Hudba', cat: 'other', desc: 'YouTube Music · přehrávání', min: [8, 5], def: [11, 8], html: muHTML, upd: muUpd },
   drive:{ name: 'Spotřeba a jízda', cat: 'can', desc: 'Spotřeba, ujetá vzdálenost, dojezd', min: [8, 5], def: [11, 7], html: dvHTML, upd: dvUpd },
   nav:  { name: 'Navigace', cat: 'other', desc: 'Rychlá volba cíle', min: [8, 5], def: [11, 6], html: nvHTML },
-  wxw:  { name: 'Počasí', cat: 'other', desc: 'Teplota a počasí', min: [5, 3], def: [9, 6], html: wxwHTML }
+  wxw:  { name: 'Počasí', cat: 'other', desc: 'Teplota a počasí', min: [5, 3], def: [9, 6], html: wxwHTML, upd: wxwUpd }
 });
 // Výchozí rozložení Domů 1.5 (pravé 4 sloupce = pevná lišta hlasitost/jas); jednorázová migrace z dřívějších verzí
 if (!layout.h15) {
@@ -2080,9 +2121,8 @@ world.addEventListener('click', e => {
     DT.codes = []; DT.at = new Date(); refresh('dtc');
     say('Sandbox: v autě by se kódy vymazaly');
   } else if (a === 'mu') {
-    const m = b.dataset.m; if (m === 'play') MU.play = !MU.play; else { MU.i = (MU.i + (m === 'next' ? 1 : MU.list.length - 1)) % MU.list.length; MU.pos = 0; }
-    refresh('music');
-  } else if (a === 'nav') { say('Navigace: ' + NVI[b.dataset.n][0] + ' – v autě se otevře navigace'); return;
+    globalThis.MUS.cmd(b.dataset.m); refresh('music');
+  } else if (a === 'nav') { globalThis.NAVTO(b.dataset.n); return;
   } else if (a === 'trip' && w) { w.tab = +b.dataset.i; save(); TYPES.trip.upd(wg, w); }
   else if (a === 'chip') {
     const k = b.dataset.k;
@@ -2325,18 +2365,82 @@ function openH(w) {
   if (openW2) hqShow(false);
   if (openW2) { cross.classList.remove('on'); hupd(); qs(); }
 }
-let playing = true;
-const APPS = { maps: 'maps', yt: 'music', phone: 'phone' }; // v rádiu otevře přímo aplikaci
+const APPS = { maps: 'maps' }; // v rádiu otevře přímo aplikaci (4.8.0: Rychlá volba a Playlisty mají vlastní okno)
+// ----- 4.8.0: Rychlá volba (6 kontaktů), playlisty YouTube Music, okno Hudba -----
+const QDK = 'meridian.volba.v1', YTK = 'meridian.yt.v1', YTM = 'com.google.android.apps.youtube.music';
+const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } }, sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let QD = ld(QDK, [null, null, null, null, null, null]), YT = ld(YTK, [{ n: 'Oblíbené', url: 'https://music.youtube.com/playlist?list=LM' }]);
+const QC = ['#3DDC84', '#4FA3FF', '#FFB300', '#E5484D', '#B07CFF', '#2ED3C9'], YC = ['linear-gradient(135deg,#FF3B30,#FF9A3D)', 'linear-gradient(135deg,#7B3FF2,#FF4E8A)', 'linear-gradient(135deg,#1FB6FF,#2ED3C9)', 'linear-gradient(135deg,#3DDC84,#1F7A4D)', 'linear-gradient(135deg,#FFB300,#FF6B3D)', 'linear-gradient(135deg,#8C9BFF,#4FA3FF)'];
+const eh = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let qdEd = false, ytEd = false;
+function qdDraw() {
+  $h('.qd').innerHTML = QD.map((c, i) => c ? `<button class="tile${qdEd ? ' qs1' : ''}" type="button" data-h="qd" data-i="${i}"><div class="av" style="--c:${QC[i]}">${eh(c.n.trim().charAt(0).toUpperCase() || i + 1)}</div>${eh(c.n)}<small>${eh(c.num)}</small></button>`
+    : `<button class="tile${qdEd ? ' qs1' : ''}" type="button" data-h="qd" data-i="${i}"><div class="av em2" style="--c:${QC[i]}">+</div><span class="em2">Volné místo</span><small>${qdEd ? 'klepni a nastav' : 'Upravit → nastavit'}</small></button>`).join('');
+  $h('.qdE').classList.toggle('on', qdEd); $h('.qdE').textContent = qdEd ? 'Hotovo' : 'Upravit';
+  $h('.qdSub').textContent = qdEd ? 'Klepni na místo, které chceš nastavit' : 'Klepnutím vytočíš · Upravit = nastavit kontakty';
+}
+function ytDraw() {
+  const t = YT.map((p, i) => `<button class="tile" type="button" data-h="yt" data-i="${i}"><i style="background:${YC[i % YC.length]}"></i>${eh(p.n)}<small>${ytEd ? 'klepni a uprav' : 'playlist'}</small></button>`);
+  if (YT.length < 6) t.push(`<button class="tile" type="button" data-h="yt" data-i="${YT.length}"><i style="background:rgba(255,255,255,.08)"></i><span class="em2">Přidat</span><small>playlist</small></button>`);
+  $h('.ytl').innerHTML = t.join(''); $h('.ytE').classList.toggle('on', ytEd); $h('.ytE').textContent = ytEd ? 'Hotovo' : 'Upravit';
+}
+function qfOpen(w, i) {
+  const f = HP.querySelector(`.hw[data-w="${w}"] .qf`), E = f.elements; f.reset(); f.dataset.i = i;
+  if (w === 'phone') {
+    const c = QD[i]; f.classList.toggle('ed', !!c); E.n.value = c ? c.n : ''; E.num.value = c ? c.num : '';
+    let list = []; if (NAT && NAT.contacts) { try { list = JSON.parse(NAT.contacts()); } catch (e) { list = []; } }
+    list.sort((a, b) => (b.fav - a.fav) || a.n.localeCompare(b.n, 'cs'));
+    E.pick.innerHTML = '<option value="">' + (NAT ? list.length ? '— vyber z ' + list.length + ' kontaktů —' : '— kontakty nejsou dostupné —' : '— v sandboxu bez kontaktů —') + '</option>' + list.map(x => `<option value="${eh(x.num)}" data-n="${eh(x.n)}">${x.fav ? '★ ' : ''}${eh(x.n)} · ${eh(x.num)}</option>`).join('');
+    if (NAT && !list.length && NAT.askContacts) NAT.askContacts();
+  } else { const p0 = YT[i]; f.classList.toggle('ed', !!p0); E.n.value = p0 ? p0.n : ''; E.url.value = p0 ? p0.url : ''; }
+  f.classList.add('on');
+}
+HP.addEventListener('change', e => { if (e.target.name === 'pick' && e.target.value) { const E = e.target.form.elements, o = e.target.selectedOptions[0]; E.num.value = e.target.value; if (!E.n.value) E.n.value = o.dataset.n.split(' ')[0]; } });
+HP.addEventListener('submit', e => {
+  const f = e.target; if (!f.classList.contains('qf')) return; e.preventDefault(); const E = f.elements, i = +f.dataset.i;
+  if (f.closest('[data-w="phone"]')) {
+    const n = E.n.value.trim(), num = E.num.value.replace(/[^\d+*#]/g, ''); if (!n || num.length < 3) { say('Vyplň jméno a číslo'); return; }
+    QD[i] = { n, num }; sv(QDK, QD); qdDraw();
+  } else {
+    const n = E.n.value.trim(), url = E.url.value.trim(); if (!n || !/^https:\/\/(music\.)?youtube\.com\/|^https:\/\/youtu\.be\//.test(url)) { say('Vyplň název a odkaz z YouTube Music (https://music.youtube.com/…)'); return; }
+    YT[i] = { n, url }; YT = YT.filter(Boolean); sv(YTK, YT); ytDraw();
+  }
+  f.classList.remove('on'); say('Uloženo');
+});
+// Sdílení z YouTube Music do Meridianu (Sdílet → Meridian) = nový playlist
+globalThis.ytShare = (txt, subj) => {
+  const m = String(txt || '').match(/https:\/\/(?:music\.)?youtube\.com\/[^\s]+|https:\/\/youtu\.be\/[^\s]+/); if (!m) { say('Sdílený text neobsahuje odkaz z YouTube'); return; }
+  const url = m[0].replace('://youtube.com', '://music.youtube.com').replace('://www.youtube.com', '://music.youtube.com'), n = (subj || '').replace(/^.*?:\s*/, '').trim().slice(0, 24) || 'Playlist ' + (YT.length + 1);
+  const k = YT.findIndex(p => p.url === url); if (k >= 0) { say('Playlist už v Meridianu je'); return; }
+  if (YT.length >= 6) YT.shift(); YT.push({ n, url }); sv(YTK, YT); ytDraw(); go(PAGES.find(p => p.id === 'home')); openH('yt'); say('Playlist „' + n + '“ přidán');
+};
+function muDraw() {
+  const M = globalThis.MUS; if (!M || openW2 !== 'music') return; const s = M.get(), [a, b] = M.txt(s), w = $h('.hw[data-w="music"]');
+  w.querySelector('.np b').textContent = a; w.querySelector('.np span').textContent = b;
+  const art = w.querySelector('.np .art'), bg = s.art ? `url("${s.art}")` : ''; if (art.dataset.bg !== bg) { art.dataset.bg = bg; art.style.backgroundImage = bg; }
+  const p = M.pos(); w.querySelector('.prg i').style.width = (s.dur ? p / s.dur * 100 : 0) + '%';
+  const [t1, t2] = w.querySelectorAll('.tm span'); t1.textContent = M.mmss(p); t2.textContent = s.dur ? M.mmss(s.dur) : '—';
+  const bi = s.playing ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>', pb = w.querySelector('.ctl .big'); if (pb.innerHTML !== bi) pb.innerHTML = bi;
+  w.querySelector('.muSrc').textContent = !NAT ? 'YouTube Music · ukázka v sandboxu' : s.pkg ? (s.pkg === YTM ? 'YouTube Music' : 'Přehrávač: ' + s.pkg.split('.').slice(-2).join('.')) : 'YouTube Music';
+}
+setInterval(muDraw, 500);
+qdDraw(); ytDraw();
 HP.addEventListener('click', e => {
   const b = e.target.closest('[data-h]'); if (!b) return;
   const a = b.dataset.h;
   if (a === 'open' && NAT && APPS[b.dataset.w]) { openH(null); try { NAT.open(APPS[b.dataset.w]); } catch (e) { say('Aplikaci se nepodařilo otevřít'); } }
   else if (a === 'open') openH(b.dataset.w);
   else if (a === 'close') openH(null);
-  else if (a === 'call') say('Sandbox: v autě by se vytočil kontakt ' + b.dataset.n);
   else if (a === 'toast') say(b.dataset.t);
-  else if (a === 'pl') say('Sandbox: v autě se spustí playlist ' + b.dataset.t);
-  else if (a === 'play') { playing = !playing; b.innerHTML = playing ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>'; }
+  else if (a === 'qd') { const i = +b.dataset.i, c = QD[i]; if (qdEd || !c) { qfOpen('phone', i); return; } if (NAT && NAT.call) { if (!NAT.call(c.num)) say('Vytáčení se nepodařilo spustit'); } else say('Sandbox: v autě se vytočí ' + c.n); }
+  else if (a === 'qdEdit') { qdEd = !qdEd; qdDraw(); }
+  else if (a === 'qdDel') { const f = b.closest('.qf'); QD[+f.dataset.i] = null; sv(QDK, QD); qdDraw(); f.classList.remove('on'); say('Smazáno'); }
+  else if (a === 'qdCancel') b.closest('.qf').classList.remove('on');
+  else if (a === 'ph') { if (NAT && NAT.phone) { if (!NAT.phone(b.dataset.k)) say('Telefon rádia se nepodařilo otevřít'); } else say('Sandbox: v autě se otevře ' + b.textContent.toLowerCase()); }
+  else if (a === 'yt') { const i = +b.dataset.i, p0 = YT[i]; if (ytEd || !p0) { qfOpen('yt', i); return; } if (NAT && NAT.openUrl) { if (!NAT.openUrl(p0.url, YTM)) say('YouTube Music se nepodařilo otevřít'); } else window.open(p0.url, '_blank'); }
+  else if (a === 'ytEdit') { ytEd = !ytEd; ytDraw(); }
+  else if (a === 'ytDel') { const f = b.closest('.qf'); YT.splice(+f.dataset.i, 1); sv(YTK, YT); ytDraw(); f.classList.remove('on'); say('Smazáno'); }
+  else if (a === 'mu') { globalThis.MUS.cmd(b.dataset.m); muDraw(); }
   else if (a === 'goto') { openH(null); go(PAGES.find(p => p.id === b.dataset.p)); }
   else if (a === 't' || a === 'auto') {
     const KL = globalThis.KLIMA; if (!KL) return; const K = KL.K;
@@ -2405,7 +2509,7 @@ screen.addEventListener('click', e => {
 { let v0 = 14; if (NAT) { try { const i = JSON.parse(NAT.info()); RNG.vol[1] = i.volumeMax || 30; if (Number.isFinite(i.volume)) v0 = i.volume; for (const r of HP.querySelectorAll('[data-vol]')) r.max = RNG.vol[1]; } catch (e) { /* výchozí */ } } setV('vol', v0); setV('bri', 80); }
 // Klepnutí mimo okno ho zavře
 screen.addEventListener('pointerdown', e => { if (openW2 && cur.id === 'home' && !e.target.closest('.hw, .dock')) openH(null); }, true);
-globalThis.HOME = { close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2 };
+globalThis.HOME = { close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2, shut: () => { if (openW2 && !HP.querySelector('.qf.on')) openH(null); } };
 // ===== 2.1: Navigace (plocha nahoře) – vypínač dole, po zapnutí okno přes volnou plochu s Mapy.com =====
 {
 const NP = world.querySelector('.page[data-id="up"] .nv');
@@ -2691,7 +2795,7 @@ function xlsx(first) {
 }
 // Náhled v Claude: soubor se ukládá přes schválené stahování
 let DL = null; if (globalThis.claude && typeof globalThis.claude.use === 'function') globalThis.claude.use('downloads').then(d => { DL = d; }, () => {});
-globalThis.BOOK = { setOdo: v => { B.odo = v; if (trip) { trip.o0 = v - trip.km; trip.o1 = v; } save(); draw(); }, trend: () => fuelTrend(), xlsx, get: () => B, next: () => nextSrv(), nextDate: () => nextDate(), open: w => openB(w), trip: () => trip, places, fs: () => FS };
+globalThis.BOOK = { setOdo: v => { B.odo = v; if (trip) { trip.o0 = v - trip.km; trip.o1 = v; } save(); draw(); }, trend: () => fuelTrend(), xlsx, get: () => B, next: () => nextSrv(), nextDate: () => nextDate(), open: w => openB(w), trip: () => trip, places, fs: () => FS, shut: () => { if (ow && !BP.querySelector('.bf.on')) openB(ow); } };
 // --- Okna ---
 let ow = null;
 function openB(w) {
@@ -2857,6 +2961,8 @@ const ZV = v => v ? 'zapnuto' : 'vypnuto';
 const BGN = { kov: 'Kartáčovaný kov', grafit: 'Grafit', cerna: 'Černá' }, WAN = { light: 'Lehká', std: 'Střední', solid: 'Neprůhledná' };
 const PGN = { home: 'Domů', up: 'Navigace', last: 'Poslední plocha' }, PRN = { auto: 'Automaticky', can: 'CAN (ISO 15765)', kwp: 'KWP (ISO 14230)' };
 function applySet() {
+  // 4.8.0: volby, které potřebuje Android (start s rádiem, lišty, nabídka aktualizací)
+  if (NAT && NAT.setPrefs) try { NAT.setPrefs(JSON.stringify({ start: !!SET.start, bars0: !!SET.bars0, upd: !!SET.upd })); } catch (e) { /* starší aplikace */ }
   const wall = document.getElementById('wall');
   wall.style.background = SET.bg === 'grafit' ? 'radial-gradient(120% 80% at 50% 0%,#2A323D,#0B0E12)' : SET.bg === 'cerna' ? '#000' : '';
   screen.style.setProperty('--wa', { light: .5, std: .72, solid: .9 }[SET.wa] || .72);
@@ -2924,13 +3030,13 @@ const WIN = {
     ['h', 'SPUŠTĚNÍ'], ['t', 'intro', 'Úvodní animace (lev → PEUGEOT → MERIDIAN)'],
     ['h', 'HODINY'], ['t', 'secs', 'Sekundy v hodinách na Domů']]],
   beh: ['Chování aplikace', 'Spuštění, navigace a aktualizace', '#C9D2DD', [
-    ['h', 'SPUŠTĚNÍ'], ['t', 'start', 'Spustit Meridian po zapnutí rádia', 'Projeví se v rádiu'],
+    ['h', 'SPUŠTĚNÍ'], ['t', 'start', 'Spustit Meridian po zapnutí rádia', 'Po startu rádia se Meridian otevře sám a Kniha jízd hned počítá'],
     ['s', 'startPage', 'Po spuštění otevřít', Object.entries(PGN)],
-    ['t', 'bars0', 'Skrýt lišty rádia', 'Na Androidu 14 ověříme v rádiu'],
-    ['s', 'winAuto', 'Zavřít okna samy po', [[0, 'Nikdy'], [10, '10 s'], [30, '30 s']]],
-    ['h', 'NAVIGACE'], ['i', 'homeAddr', 'Domů', 'Adresa pro rychlou navigaci'], ['i', 'workAddr', 'Práce'],
+    ['t', 'bars0', 'Skrýt lišty rádia', 'Jen když má Meridian povolení WRITE_SECURE_SETTINGS (adb), jinak lišty zůstanou'],
+    ['s', 'winAuto', 'Zavřít okna samy po', [[0, 'Nikdy'], [10, '10 s'], [30, '30 s']], 'Bez dotyku se okna zavřou; rozepsaný formulář zůstane'],
+    ['h', 'NAVIGACE'], ['i', 'homeAddr', 'Domů', 'Adresa pro widget Navigace, např. Ulice 1, Město'], ['i', 'workAddr', 'Práce', 'Navigace otevře aplikaci Mapy.com'],
     ['v', 'Mapový podklad', () => MAPY ? 'Mapy.com (klíč vložen)' : 'bez klíče Mapy.com'],
-    ['h', 'AKTUALIZACE'], ['t', 'upd', 'Nabízet nové verze se změnami'], ['v', 'Verze', () => VER]]],
+    ['h', 'AKTUALIZACE'], ['t', 'upd', 'Nabízet nové verze se změnami', 'Při startu rádia zkontroluje GitHub; ručně tlačítkem níže'], ['v', 'Verze', () => VER], ['b', 'Nová verze', 'Zkontrolovat', () => { if (NAT && NAT.checkUpdate) { NAT.checkUpdate(); say('Hledám novou verzi…'); } else say('Sandbox: novou verzi nabízí rádio po spuštění'); }]]],
   wdg: ['Widgety', 'Co je vidět na Domů', '#8C9BFF', [
     ['h', 'DOMŮ'], ['t', 'wx', 'Počasí vedle hodin'], ['t', 'bars', 'Pás rychlost · spotřeba · dojezd'], ['t', 'logo', 'Logo Peugeot v pozadí'],
     ['h', 'RYCHLÝ PANEL'], ['t', 'hqKl', 'Ovládání klimatizace v panelu', 'Hlasitost a jas zůstávají vždy'],
@@ -2991,9 +3097,42 @@ SP.addEventListener('input', e => { const k = e.target.dataset.si; if (k) { SET[
 SP.addEventListener('change', e => { if (e.target.dataset.si === 'odoIn') { const v = parseInt(String(e.target.value).replace(/\D/g, ''), 10); if (v > 0 && v < 2e6) { globalThis.BOOK.setOdo(v); say('Tachometr nastaven na ' + v.toLocaleString('cs-CZ') + ' km'); } } });
 screen.addEventListener('pointerdown', e => { if (cw && cur.id === 'settings' && !e.target.closest('.sw2, .mw')) openS(null); }, true);
 applySet(); summary(); setInterval(() => { if (cur.id === 'settings' && !cw) summary(); }, 2000);
-globalThis.SETUI = { open: openS };
+globalThis.SETUI = { open: openS, isOpen: () => !!cw };
 }
 hupd(); qs(); setInterval(hupd, 500);
+}
+// 4.8.0: widget Navigace – Domů / Práce = adresa z Nastavení (poloha přes OpenStreetMap, uloží se), Čerpací stanice / Parkoviště = hledání kolem auta.
+// Otevře aplikaci Mapy.com (odkazy podle developer.mapy.com – Mapy.com URL); bez aplikace web mapy.com.
+{
+const AK = 'meridian.adresy.v1', MPK = 'cz.seznam.mapy', MU0 = 'https://mapy.com/fnc/v1/';
+const here = () => { const G = globalThis.GPSFIX; if (G && Date.now() - G.t < 12e4) return [G.lat, G.lon]; const D = globalThis.CAR; return !NAT && D && isFinite(D.lat) ? [D.lat, D.lon] : null; };
+const ll = (lat, lon) => (+lon).toFixed(6) + ',' + (+lat).toFixed(6);
+const openMap = url => { if (NAT && NAT.openUrl) { if (!NAT.openUrl(url, MPK)) say('Mapy.com se nepodařilo otevřít'); } else window.open(url, '_blank'); };
+async function geo(a) {
+  let c = {}; try { c = JSON.parse(localStorage.getItem(AK)) || {}; } catch { c = {}; }
+  const k = a.trim().toLowerCase(); if (c[k]) return c[k];
+  const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=cz,sk&accept-language=cs&q=' + encodeURIComponent(a));
+  if (!r.ok) throw new Error('nominatim ' + r.status);
+  const j = (await r.json())[0]; if (!j) return null;
+  const v = [+j.lat, +j.lon]; c[k] = v; const ks = Object.keys(c); if (ks.length > 20) delete c[ks[0]];
+  try { localStorage.setItem(AK, JSON.stringify(c)); } catch {} return v;
+}
+let busy = false;
+globalThis.NAVTO = async k => {
+  if (k === 'fuel' || k === 'park') {
+    const p = here(), q = k === 'fuel' ? 'čerpací stanice' : 'parkoviště';
+    openMap(MU0 + 'search?query=' + encodeURIComponent(q) + (p ? '&center=' + ll(p[0], p[1]) + '&zoom=14' : '')); return;
+  }
+  const a = String((k === 'home' ? SET.homeAddr : SET.workAddr) || '').trim();
+  if (!a) { say('Zadej adresu ' + (k === 'home' ? 'domů' : 'práce') + ' v Nastavení › Chování aplikace'); return; }
+  if (busy) return; busy = true;
+  try {
+    const v = await geo(a);
+    if (v) openMap(MU0 + 'route?end=' + ll(v[0], v[1]) + '&routeType=car_fast&navigate=true');
+    else { say('Adresu jsem nenašel – otevírám hledání v Mapy.com'); openMap(MU0 + 'search?query=' + encodeURIComponent(a)); }
+  } catch (e) { openMap(MU0 + 'search?query=' + encodeURIComponent(a)); } // bez internetu na OpenStreetMap: Mapy.com adresu najdou samy
+  finally { busy = false; }
+};
 }
 // OBD adaptér v aplikaci: připojit podle Nastavení (automaticky = zkoušet znovu, dokud se auto nenastartuje)
 const obdGo = () => { if (NAT) try { if (NAT.obdProto) NAT.obdProto(SET.obdProto || 'auto'); NAT.obdConnect(SET.obdName || '', Math.round(SET.obdInt * 1000), !!SET.obdAuto); } catch (e) { /* starší aplikace */ } };
@@ -3004,6 +3143,8 @@ globalThis.meridianNative = (type, data) => {
   else if (type === 'obd') { try { globalThis.OBDL = Object.assign(JSON.parse(data), { t: Date.now() }); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'dtc') { try { globalThis.obdDtc(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'perm') { if (SET.obdAuto) obdGo(); }
+  else if (type === 'media') { try { globalThis.MUS.set(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
+  else if (type === 'share') { try { const j = JSON.parse(data); globalThis.ytShare(j.text, j.subject); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'gps') { const [lat, lon, kmh, hdg] = String(data).split(',').map(Number); if (isFinite(lat) && isFinite(lon)) globalThis.GPSFIX = { lat, lon, kmh, hdg: isFinite(hdg) ? hdg : globalThis.CAR.hdg, t: Date.now() }; }
   else if (type === 'home') { if (editing) setEdit(false); go(PAGES.find(p => p.id === 'home')); globalThis.HOME.close(); }
   else if (type === 'back') {
@@ -3020,6 +3161,20 @@ if (RAM) globalThis.MERIDIAN_SBX = {
   click: id => { const b = document.getElementById(id); if (b) b.click(); },
   key: k => globalThis.meridianNative(k)
 };
+// 4.8.0: Po spuštění otevřít Domů / Navigaci / poslední plochu
+{ let id = SET.startPage; if (id === 'last') { try { id = localStorage.getItem('meridian.page'); } catch { id = null; } }
+  const p = PAGES.find(x => x.id === id); if (p) { cur = p; gres.style.height = (cur.res || 0) * CY + 'px'; document.getElementById('ename').textContent = cur.name; } }
+// 4.8.0: Zavřít okna samy po X s bez dotyku (okno na Domů, v Knize vozu, v Nastavení, rozbalený widget); rozepsaný formulář ne
+{ let last = Date.now(); const poke = () => { last = Date.now(); };
+  screen.addEventListener('pointerdown', poke, true); screen.addEventListener('input', poke, true);
+  setInterval(() => {
+    const s = +SET.winAuto || 0; if (!s || Date.now() - last < s * 1000) return;
+    const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;
+    last = Date.now(); globalThis.HOME.shut(); globalThis.BOOK.shut(); if (globalThis.SETUI.isOpen()) globalThis.SETUI.open(null); if (openW) closeWidget();
+  }, 1000); }
+// 4.8.0: hudba a sdílení z YouTube Music, které přišlo ještě před načtením stránky
+if (NAT && NAT.media) { try { globalThis.MUS.set(JSON.parse(NAT.media())); } catch (e) { /* starší aplikace */ } }
+if (NAT && NAT.takeShare) { try { const t = NAT.takeShare(); if (t) { const j = JSON.parse(t); setTimeout(() => globalThis.ytShare(j.text, j.subject), 1500); } } catch (e) { /* starší aplikace */ } }
 mark(); place();
 if (NAT && SET.obdAuto) setTimeout(obdGo, 1500);
 if (SET.intro) playIntro(); else finishIntro();

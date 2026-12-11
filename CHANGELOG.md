@@ -2,6 +2,15 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 4.8.0 – 11. 12. 2026 (Hudba, rychlá volba, YouTube, Navigace, Nastavení)
+- Hudba: okno i widget ukazují a ovládají skutečný přehrávač (YouTube Music) – jednou povol přístup k oznámením
+- Rychlá volba: 6 kontaktů z telefonu, vytočení jedním klepnutím, klávesnice a poslední hovory
+- YouTube Music: vlastní playlisty – přidáš je sdílením (Sdílet → Meridian) nebo odkazem
+- Navigace: Domů, Práce, čerpací stanice a parkoviště otevřou aplikaci Mapy.com s trasou
+- Nastavení: start s rádiem, první plocha, automatické zavírání oken, skrytí lišt a nabídka aktualizací fungují
+- Počasí: widget ukazuje stejné počasí jako Domů (Open-Meteo podle GPS)
+- Neověřeno v autě: přístup k přehrávači a kontaktům v rádiu, vytáčení přes telefon spárovaný s rádiem, spuštění po zapnutí rádia, sdílení z YouTube Music, trasa v aplikaci Mapy.com
+
 ## 4.7.0 – 11. 12. 2026 (Klimatizace ze CAN boxu, diagnostika)
 - Klimatizace: v rádiu ukazuje skutečný stav z CAN boxu (zapnutí, A/C, AUTO, recirkulace, ventilátor, teploty) – význam dat ověříme v autě
 - Klimatizace: venkovní teplota z čidla auta (OBD), jinak z počasí podle polohy

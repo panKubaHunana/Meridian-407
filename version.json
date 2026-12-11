@@ -1,12 +1,12 @@
 {
   "app": "Meridian",
-  "version": "4.7.0",
+  "version": "4.8.0",
   "date": "2026-12-11",
   "notes": [
-    "Klimatizace: v rádiu ukazuje skutečný stav z CAN boxu (zapnutí, A/C, AUTO, recirkulace, ventilátor, teploty) – význam dat ověříme v autě",
-    "Klimatizace: venkovní teplota z čidla auta (OBD), jinak z počasí podle polohy",
-    "Diagnostika: kontrola vozu sama po nastartování a nenápadný pruh při novém chybovém kódu nebo hlášení vozu",
-    "Nastavení OBD: volba protokolu (automaticky, CAN, KWP) se opravdu použije při připojení",
-    "Diagnostika: záznam rámců CAN boxu do Stažených – podklad pro ověření klimatizace a výstrah v autě"
+    "Hudba: okno i widget ukazují a ovládají skutečný přehrávač (YouTube Music) – jednou povol přístup k oznámením",
+    "Rychlá volba: 6 kontaktů z telefonu, vytočení jedním klepnutím, klávesnice a poslední hovory",
+    "YouTube Music: vlastní playlisty – přidáš je sdílením (Sdílet → Meridian) nebo odkazem",
+    "Navigace: Domů, Práce, čerpací stanice a parkoviště otevřou aplikaci Mapy.com s trasou",
+    "Nastavení: start s rádiem, první plocha, automatické zavírání oken, skrytí lišt a nabídka aktualizací fungují"
   ]
 }

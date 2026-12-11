@@ -14,6 +14,11 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 4.8.0: rychlá volba (kontakty z telefonu spárovaného s rádiem, vytáčení) -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- 4.8.0: start s rádiem (služba Jízda po zapnutí) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Aktualizace z GitHubu: stažení nové verze a instalace přes starou. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Skrytí lišt výrobce na Androidu 10 (policy_control). Povoluje se jednou přes adb pm grant. -->
@@ -25,6 +30,10 @@
         <package android:name="cz.seznam.mapy" />
         <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="com.waze" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.DIAL" />
         </intent>
@@ -59,12 +68,38 @@
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- 4.8.0: Sdílet → Meridian (odkaz na playlist z YouTube Music) -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <service
             android:name=".DriveService"
             android:exported="false"
             android:foregroundServiceType="location" />
+
+        <!-- 4.8.0: přístup k přehrávači (hudba) – povoluje se v Nastavení Androidu → Přístup k oznámením -->
+        <service
+            android:name=".MediaListener"
+            android:exported="true"
+            android:label="Meridian – hudba"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".UpdateReceiver"

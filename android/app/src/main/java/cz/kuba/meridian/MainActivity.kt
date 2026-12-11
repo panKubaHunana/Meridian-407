@@ -61,6 +61,7 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(bridge, "MeridianAndroid")
         // 4.5.1: jedno GPS pro celou aplikaci (běží i na pozadí), zapalování a počítadla km v [Drive]
         Drive.init(this)
+        Upload.init(this) // 5.2.0: fronta nahrávání Knihy jízd na GitHub
         Gps.sink = { lat, lon, speedKmh, heading -> bridge.push("gps", "$lat,$lon,$speedKmh,$heading") }
         NowPlaying.sink = { j -> bridge.push("media", j) } // 4.8.0: hudba
         // Firmware rádia (QF) dává každé aplikaci jen rámeček [0,160]–[768,870] mezi svými lištami

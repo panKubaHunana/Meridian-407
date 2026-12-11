@@ -280,6 +280,27 @@ class Bridge(private val activity: Activity, private val web: WebView) {
     @JavascriptInterface
     fun drive(since: Int): String = Drive.json(since)
 
+    // ----- 5.2.0: záloha Knihy jízd na internet (GitHub, viz [Upload]) -----
+    /** Zařadí export do fronty nahrávání: [repo] = vlastník/název, [path] = cesta v repu, [b64] = obsah. Vrací "ok" nebo "err:…". */
+    @JavascriptInterface
+    fun uploadQueue(repo: String, path: String, b64: String): String = Upload.queue(repo, path, b64)
+
+    /** Uloží token (prázdný = smazat). Zpátky do stránky se token nikdy nevrací. */
+    @JavascriptInterface
+    fun uploadToken(token: String) = Upload.setToken(token)
+
+    /** Ověří přístup tokenu k repu; výsledek je pak v [uploadStatus]. */
+    @JavascriptInterface
+    fun uploadTest(repo: String) = Upload.test(repo)
+
+    /** Stav: {at, ok, msg, n, okAt, token, pend}. */
+    @JavascriptInterface
+    fun uploadStatus(): String = Upload.json()
+
+    /** Zkusit frontu nahrát hned. */
+    @JavascriptInterface
+    fun uploadNow() = Upload.kick(200)
+
     // ----- 4.8.0: hudba, rychlá volba, odkazy do aplikací, volby pro Android -----
     /** Právě hraje (JSON viz [NowPlaying.json]); allowed=false = chybí přístup k oznámením. */
     @JavascriptInterface

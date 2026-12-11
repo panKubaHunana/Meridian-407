@@ -1,10 +1,12 @@
 {
   "app": "Meridian",
-  "version": "5.1.1",
+  "version": "5.2.0",
   "date": "2026-12-11",
   "notes": [
-    "Klimatizace: v Nastavení → Diagnostika vozidla jde ručně vybrat aplikaci, kterou otevře tlačítko Ovládat v rádiu (a vyzkoušet ji)",
-    "Výkon: když je Meridian na pozadí nebo zhasne obrazovka, obnovuje se nejvýš jednou za 5 s – méně zatěžuje rádio, Kniha jízd počítá dál",
-    "Odolnost: widget neznámého typu nebo poškozený záznam v rozložení se přeskočí a nezastaví vykreslení plochy"
+    "Kniha jízd: export do Excelu přesně podle vzoru z Dashe – listy Kniha jízd, Tankování a Statistika, řádek Celkem",
+    "Kniha jízd: nově čas v pohybu, max. rychlost a odhad paliva a nákladů u každé jízdy",
+    "Záloha: po každém nastartování se export sám nahraje do soukromého repa na GitHubu (bez internetu počká)",
+    "Nastavení › Kniha jízd: repo, token, stav posledního nahrání a období ručního exportu",
+    "Tankování: spotřeba počítá i částečná tankování mezi dvěma plnými"
   ]
 }

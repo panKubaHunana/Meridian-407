@@ -2,6 +2,14 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 5.2.0 – 11. 12. 2026 (návrh: export knihy jízd podle vzoru, záloha na internet)
+- Kniha jízd: export do Excelu přesně podle vzoru z Dashe – listy Kniha jízd, Tankování a Statistika, řádek Celkem
+- Kniha jízd: nově čas v pohybu, max. rychlost a odhad paliva a nákladů u každé jízdy
+- Záloha: po každém nastartování se export sám nahraje do soukromého repa na GitHubu (bez internetu počká)
+- Nastavení › Kniha jízd: repo, token, stav posledního nahrání a období ručního exportu
+- Tankování: spotřeba počítá i částečná tankování mezi dvěma plnými
+- Neověřeno v autě: nahrávání přes SIM rádia (testováno s napodobeným rádiem), čas v pohybu a max. rychlost z OBD/GPS
+
 ## 5.1.1 – 11. 12. 2026 (návrh: výkon na pozadí, výběr klimatizace, odolnost)
 - Klimatizace: v Nastavení → Diagnostika vozidla jde ručně vybrat aplikaci, kterou otevře tlačítko Ovládat v rádiu (a vyzkoušet ji)
 - Výkon: když je Meridian na pozadí nebo zhasne obrazovka, obnovuje se nejvýš jednou za 5 s a Android posílá data jednou za 3 s – méně zatěžuje rádio, Kniha jízd počítá dál

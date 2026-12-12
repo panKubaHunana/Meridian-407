@@ -2404,7 +2404,7 @@ VAR['scan:ring'] = { min: [6, 5], def: [10, 6], noOpen: true,
   html: () => '<div class="vkr"><div class="rg"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="50"/><circle class="pr" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><span class="ri"></span></div>'
     + '<div class="tx"><h4>KONTROLA VOZU</h4><b>—</b><small></small>' + runBtn() + '</div></div>',
   upd(el) { const r = vq(el, '.vkr'); if (!r) return; const [c, t] = scState(), p = SC.run ? (SC.i * 100 + SC.pct) / ROWS.length : SC.done ? 100 : 0;
-    r.className = 'vkr ' + c; vq(r, '.pr').style.strokeDashoffset = (100 - p).toFixed(1); tx(vq(r, '.tx b'), t);
+    r.className = 'vkr ' + c; const pr = vq(r, '.pr'); pr.style.strokeDashoffset = (100 - p).toFixed(1); pr.style.opacity = p > 0 ? 1 : 0; tx(vq(r, '.tx b'), t);
     const ic = vq(r, '.ri'), ih = c === 'warn' ? I_W : c === 'na' ? I_NA : c === 'ok' ? I_OK : ''; if (ic.innerHTML !== ih) ic.innerHTML = ih;
     tx(vq(r, 'small'), SC.at ? 'naposledy ' + SC.at.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' }) : 'motor, dobíjení, dveře, výstrahy'); runUpd(r); } };
 VAR['scan:list'] = { min: [8, 6], def: [12, 8], noOpen: true,

@@ -21,13 +21,12 @@ import org.json.JSONObject
 /**
  * 5.4.1: hovory z rychlé volby (oprava bodu E2 z kontroly v autě 12. 12. 2026).
  *
- * Do 5.4.0 Meridian volal přes ACTION_CALL Androidu. Rádio má vlastní datovou SIM, takže Android začal
- * volat přes ni – a obrazovka hovoru (délka, červené sluchátko) v rádiu chybí: zůstala černá obrazovka
- * a hovor nešel ukončit. Teď:
- *  1) číslo dostane Bluetooth telefon rádia (ručně vybraná aplikace, jinak odhad podle toho, kdo umí tel:,
- *     jinak podle názvu) – hovor jde přes spárovaný mobil a ukáže se obrazovka hovoru rádia;
- *  2) přes Android (SIM rádia) se volá jen, když to Jakub v Nastavení výslovně zvolí;
- *  3) hovor, o kterém Android ví, Meridian ukáže ve vlastní liště s délkou a červeným sluchátkem.
+ * Rádio má vlastní SIM s hlasovým tarifem (Jakub 12. 12.) a volá se přes ni. Obrazovka hovoru Androidu ale
+ * v rádiu chybí: při volání zůstala černá obrazovka a hovor nešel ukončit. Teď:
+ *  1) výchozí je dál SIM rádia; Meridian může být aplikací pro hovory ([CallService]) a ukázat vlastní lištu
+ *     hovoru (číslo, délka, červené sluchátko, u příchozího přijmout);
+ *  2) bez toho Meridian aspoň hlídá stav hovoru, dá se dopředu přes černou obrazovku a hovor ukončí;
+ *  3) volitelně jde volat přes Bluetooth telefon rádia (spárovaný mobil).
  */
 object Phone {
     private const val PREF = "meridian_set"
@@ -41,6 +40,9 @@ object Phone {
 
     @Volatile var state = "idle"; private set
     @Volatile private var since = 0L
+    @Volatile private var number = ""
+    /** Hovor řídí Meridian jako aplikace pro hovory (umí přijmout i odmítnout). */
+    @Volatile private var svc = false
     /** Kdy Meridian naposledy spustil hovor přes Android (pro návrat z černé obrazovky). */
     @Volatile private var ourCallAt = 0L
     private var started = false
@@ -48,7 +50,27 @@ object Phone {
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREF, Context.MODE_PRIVATE)
 
-    fun json(): String = JSONObject().put("st", state).put("t", if (since == 0L) 0 else since).toString()
+    fun json(): String = JSONObject().put("st", state).put("t", if (since == 0L) 0 else since).put("n", number).put("svc", svc).toString()
+
+    /** Stav z [CallService] (Meridian = aplikace pro hovory). */
+    fun fromService(st: String, t: Long, num: String) {
+        state = st; since = t; number = if (st == "idle") "" else num; svc = st != "idle"
+        sink?.invoke(json())
+    }
+
+    /** Je Meridian aplikací pro hovory (role Telefon v Androidu)? */
+    fun isDialer(c: Context): Boolean = try {
+        val rm = c.getSystemService(android.app.role.RoleManager::class.java)
+        rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_DIALER) && rm.isRoleHeld(android.app.role.RoleManager.ROLE_DIALER)
+    } catch (e: Throwable) { false }
+
+    /** Žádost o roli Telefon (Android ukáže dotaz „Nastavit Meridian jako výchozí aplikaci pro telefon?“). */
+    fun dialerIntent(c: Context): Intent? = try {
+        val rm = c.getSystemService(android.app.role.RoleManager::class.java)
+        if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_DIALER)) rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_DIALER) else null
+    } catch (e: Throwable) { null }
+
+    fun answer(): Boolean = CallService.answer()
 
     /** Sleduje stav hovoru Androidu (bez oprávnění – číslo volajícího Meridian nečte). */
     fun init(c: Context) {
@@ -63,6 +85,7 @@ object Phone {
                     @Deprecated("Deprecated in Java")
                     override fun onCallStateChanged(st: Int, number: String?) {
                         val s = when (st) { TelephonyManager.CALL_STATE_RINGING -> "ring"; TelephonyManager.CALL_STATE_OFFHOOK -> "off"; else -> "idle" }
+                        if (CallService.current != null) return // hovor řídí obrazovka hovoru Meridianu
                         if (s == state) return
                         state = s
                         since = if (s == "idle") 0L else System.currentTimeMillis()
@@ -157,7 +180,7 @@ object Phone {
         val uri = Uri.parse("tel:" + Uri.encode(number))
         val canCall = c.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
         if (via == "sim") {
-            ourCallAt = SystemClock.elapsedRealtime()
+            ourCallAt = if (isDialer(c)) 0L else SystemClock.elapsedRealtime() // s vlastní obrazovkou hovoru se Meridian dopředu dá sám
             return try { c.startActivity(Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); "sim" }
             catch (e: Exception) { "err:" + (e.message ?: e.javaClass.simpleName) }
         }
@@ -182,6 +205,7 @@ object Phone {
      * sluchátka (HEADSETHOOK), které Android během hovoru bere jako zavěsit. Vrací "ok" | "key" | "perm" | "none".
      */
     fun end(c: Context): String {
+        if (CallService.end()) return "ok"
         if (state == "idle") return "none"
         if (c.checkSelfPermission(Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED) {
             try {

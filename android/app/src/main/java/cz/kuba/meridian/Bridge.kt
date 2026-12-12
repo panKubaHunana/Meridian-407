@@ -371,12 +371,36 @@ class Bridge(private val activity: Activity, @Volatile var web: WebView) {
      */
     @JavascriptInterface
     fun callTo(number: String): String = try {
-        Phone.call(activity, number, prefs().getString("call_via", "bt") ?: "bt")
+        Phone.call(activity, number, prefs().getString("call_via", "sim") ?: "sim")
     } catch (e: Throwable) { "err:" + (e.message ?: e.javaClass.simpleName) }
 
     /** 5.4.1: kudy volat – "bt" (Bluetooth telefon rádia, výchozí) nebo "sim" (Android přes SIM rádia). */
     @JavascriptInterface
-    fun setCallVia(v: String) { prefs().edit().putString("call_via", if (v == "sim") "sim" else "bt").apply() }
+    fun setCallVia(v: String) { prefs().edit().putString("call_via", if (v == "bt") "bt" else "sim").apply() }
+
+    /** 5.4.1: přijmout příchozí hovor (jen když je Meridian aplikací pro hovory). */
+    @JavascriptInterface
+    fun answerCall(): Boolean = Phone.answer()
+
+    /** 5.4.1: tónová volba během hovoru (jen s obrazovkou hovoru Meridianu). */
+    @JavascriptInterface
+    fun dtmf(k: String): Boolean = k.isNotEmpty() && CallService.dtmf(k[0])
+
+    /** 5.4.1: je Meridian aplikací pro hovory (vlastní obrazovka hovoru)? */
+    @JavascriptInterface
+    fun isDialer(): Boolean = Phone.isDialer(activity)
+
+    /** 5.4.1: požádá Android o nastavení Meridianu jako aplikace pro hovory. Vrací false, když to rádio neumí. */
+    @JavascriptInterface
+    fun askDialer(): Boolean {
+        val i = Phone.dialerIntent(activity) ?: return false
+        activity.runOnUiThread { try { activity.startActivityForResult(i, 9) } catch (e: Exception) { } }
+        return true
+    }
+
+    /** 5.4.1: číslo z vytáčení (DIAL tel:) při studeném startu – stránka si ho vyzvedne a otevře klávesnici. */
+    @JavascriptInterface
+    fun takeDial(): String { val s = MainActivity.pendingDial ?: ""; MainActivity.pendingDial = null; return s }
 
     /** 5.4.1: aplikace telefonu rádia (název + balíček), nebo "". */
     @JavascriptInterface
@@ -436,6 +460,7 @@ class Bridge(private val activity: Activity, @Volatile var web: WebView) {
     /** Telefon rádia: keypad (vytáčení), contacts (kontakty), log (poslední hovory). */
     @JavascriptInterface
     fun phone(kind: String): Boolean {
+        if (kind == "keypad" && Phone.isDialer(activity)) { push("dial", ""); return true } // 5.4.1: klávesnice Meridianu
         val i = when (kind) {
             "contacts" -> Intent(Intent.ACTION_VIEW, android.provider.ContactsContract.Contacts.CONTENT_URI)
             "log" -> Intent(Intent.ACTION_VIEW).setType(android.provider.CallLog.Calls.CONTENT_TYPE)

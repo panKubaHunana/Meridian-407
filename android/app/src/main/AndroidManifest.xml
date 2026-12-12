@@ -98,6 +98,18 @@
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- 5.4.1: Meridian může být aplikací pro hovory (vlastní obrazovka hovoru přes SIM rádia) -->
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL" />
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tel" />
+            </intent-filter>
             <!-- 4.8.0: Sdílet → Meridian (odkaz na playlist z YouTube Music) -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -110,6 +122,17 @@
             android:name=".DriveService"
             android:exported="false"
             android:foregroundServiceType="location" />
+
+        <!-- 5.4.1: obrazovka hovoru Meridianu (když je Meridian aplikací pro hovory) -->
+        <service
+            android:name=".CallService"
+            android:exported="true"
+            android:permission="android.permission.BIND_INCALL_SERVICE">
+            <meta-data android:name="android.telecom.IN_CALL_SERVICE_UI" android:value="true" />
+            <intent-filter>
+                <action android:name="android.telecom.InCallService" />
+            </intent-filter>
+        </service>
 
         <!-- 4.8.0: přístup k přehrávači (hudba) – povoluje se v Nastavení Androidu → Přístup k oznámením -->
         <service

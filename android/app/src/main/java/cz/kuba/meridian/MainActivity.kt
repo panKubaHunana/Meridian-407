@@ -66,6 +66,7 @@ class MainActivity : Activity() {
         bridge.can.start()
         share(intent, false)
         pendingGo = intent?.getStringExtra(EXTRA_GO)
+        pendingDial = dialNumber(intent)
     }
 
     /**
@@ -192,6 +193,9 @@ class MainActivity : Activity() {
         else need.add(Manifest.permission.ACCESS_FINE_LOCATION)
         if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)
             need.add(Manifest.permission.BLUETOOTH_CONNECT)
+        // 5.4.1: ukončení hovoru z lišty Meridianu – zeptat se spolu s ostatními, když už smí volat
+        if (checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED &&
+            checkSelfPermission(Manifest.permission.ANSWER_PHONE_CALLS) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.ANSWER_PHONE_CALLS)
         if (need.isNotEmpty() && !asked) { asked = true; requestPermissions(need.toTypedArray(), REQ_GPS) }
         Updater.resumeAfterPermission(this)
         NowPlaying.refresh(this)
@@ -224,6 +228,14 @@ class MainActivity : Activity() {
         // 5.3.0: horní lišta Meridianu – Domů / Aplikace
         intent.getStringExtra(EXTRA_GO)?.let { bridge.push(it, "") }
         share(intent, true)
+        dialNumber(intent)?.let { bridge.push("dial", it) } // 5.4.1: vytáčení z jiné aplikace (Meridian = aplikace pro hovory)
+    }
+
+    /** 5.4.1: DIAL / VIEW tel: → číslo pro klávesnici Meridianu ("" = jen otevřít klávesnici), jinak null. */
+    private fun dialNumber(i: Intent?): String? {
+        if (i == null) return null
+        if (i.action != Intent.ACTION_DIAL && !(i.action == Intent.ACTION_VIEW && i.data?.scheme == "tel")) return null
+        return i.data?.schemeSpecificPart ?: ""
     }
 
     /** Zpět: zavře otevřené okno v Meridianu (spouštěč nemá kam „odejít“). */
@@ -246,6 +258,7 @@ class MainActivity : Activity() {
         private const val REQ_GPS = 1
         @Volatile var pendingShare: String? = null
         @Volatile var pendingGo: String? = null
+        @Volatile var pendingDial: String? = null
         const val EXTRA_GO = "meridian.go" // 5.3.0: "home" nebo "apps" z horní lišty
     }
 }

@@ -3,7 +3,7 @@
   "version": "5.4.1",
   "date": "2026-12-12",
   "notes": [
-    "Telefon: rychlá volba volá přes Bluetooth telefon rádia (už ne přes SIM rádia), během hovoru lišta s délkou a červeným sluchátkem",
+    "Telefon: hovory přes SIM rádia mají obrazovku hovoru Meridianu – délka hovoru, červené sluchátko, přijetí příchozího a klávesnice",
     "Horní lišta: stav a tlačítko Zapnout v Nastavení › Chování aplikace, lišta se sama znovu spustí, když ji rádio vypne",
     "Plochy: plynulejší přechod mezi plochami",
     "Klimatizace a CAN box: výběr aplikace s tlačítkem Zkusit, značky do záznamu rámců, záznam se uloží bez sdílení",

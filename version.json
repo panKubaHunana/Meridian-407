@@ -3,9 +3,9 @@
   "version": "5.3.1",
   "date": "2026-12-12",
   "notes": [
-    "Domů: místo panelu Jízda jsou hodiny a počasí, rychloměr ukazuje větší rychlost a limit",
-    "Domů: rychlá volba vlevo je celá zelená",
-    "Domů: místo tlačítka Klimatizace je Hlasový asistent (klimatizaci dál ovládáš na spodní liště rádia)",
-    "Domů: pět tlačítek dole je o kousek menší, panely jsou vyšší"
+    "Domů: rychlá volba, rychloměr, hodiny s počasím a Model 407 jsou widgety – přesuneš, zvětšíš, odebereš nebo přidáš je sám (Upravit plochu)",
+    "Horní lišta: nový černý vzhled s chromovými tlačítky, 4 vlevo a 2 vpravo",
+    "Domů: místo panelu Jízda hodiny s počasím, rychlá volba je celá zelená",
+    "Domů: místo tlačítka Klimatizace je Hlasový asistent (klimatizaci dál ovládáš na spodní liště rádia)"
   ]
 }

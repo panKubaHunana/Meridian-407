@@ -10,12 +10,14 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.SweepGradient
 import android.media.AudioManager
 import android.os.Build
 import android.os.SystemClock
@@ -160,69 +162,57 @@ class BarView(private val svc: BarService) : View(svc) {
     private var pressed = -1
     private var downAt = 0L
     private var bg = "kov"
-    private var wall: Bitmap? = null
 
-    // Aplikace · Domů · Předchozí · Další · Nastavení Androidu · Zpět (rozestup 128 px)
-    private val btn = floatArrayOf(64f, 192f, 320f, 448f, 576f, 704f)
-    private val col = intArrayOf(0xFFB07CFF.toInt(), 0xFFC9D2DD.toInt(), 0xFFFF4E8A.toInt(), 0xFFFF4E8A.toInt(), 0xFF2ED3C9.toInt(), 0xFF4FA3FF.toInt())
-    private val r = 49f
+    // 5.3.1 (Jakub 12. 12.): černé provedení – Aplikace · Domů · Předchozí · Další vlevo, Nastavení Androidu · Zpět vpravo (rozestup 96 px)
+    private val btn = floatArrayOf(64f, 160f, 256f, 352f, 608f, 704f)
+    private val r = 44f
 
-    init { setLayerType(LAYER_TYPE_SOFTWARE, null); reload() } // software kvůli záři (setShadowLayer)
+    init { setLayerType(LAYER_TYPE_SOFTWARE, null); reload() } // software kvůli stínům (setShadowLayer)
 
-    /** Pozadí podle Nastavení Meridianu: kov (tapeta), grafit, černá. */
+    /** Lišta je od 5.3.1 vždy černá (pozadí z Nastavení se už nepoužívá, pref "bg" jen čteme kvůli kompatibilitě). */
     fun reload() {
         bg = svc.getSharedPreferences("meridian_set", Context.MODE_PRIVATE).getString("bg", "kov") ?: "kov"
-        if (bg == "kov" && wall == null) wall = try { svc.assets.open("web/assets/wallpaper.jpg").use { BitmapFactory.decodeStream(it) } } catch (e: Exception) { null }
         invalidate()
     }
 
-    private fun alpha(c: Int, a: Int) = Color.argb(a, Color.red(c), Color.green(c), Color.blue(c))
-
     private fun drawBg(c: Canvas, w: Float, h: Float) {
-        val img = wall
-        when {
-            bg == "cerna" -> { p.color = Color.BLACK; c.drawRect(0f, 0f, w, h, p) }
-            bg == "kov" && img != null -> {
-                // Stejné umístění jako #wall v Meridianu (inset −6 %, cover, střed) prodloužené nahoru o lištu:
-                // tapeta nad oknem 768 × 710 má šířku 860 px a horní okraj 217 px nad oknem → v liště 57 px nad horou.
-                val s = maxOf(860.16f / img.width, 795.2f / img.height)
-                val iw = img.width * s; val ih = img.height * s
-                val left = -46.08f + (860.16f - iw) / 2
-                val top = BarService.HEIGHT - 42.6f + (795.2f - ih) / 2
-                c.drawBitmap(img, null, RectF(left, top, left + iw, top + ih), p)
-            }
-            else -> { // grafit (nebo tapeta chybí)
-                p.shader = RadialGradient(w / 2, h * 1.3f, w * .75f, Color.rgb(0x2A, 0x32, 0x3D), Color.rgb(0x14, 0x19, 0x20), Shader.TileMode.CLAMP)
-                c.drawRect(0f, 0f, w, h, p); p.shader = null
-            }
-        }
-        // jemné stmavení nahoře a světlá linka dole – lišta se odliší, ale barvou navazuje na obrazovku
-        p.shader = LinearGradient(0f, 0f, 0f, h, Color.argb(70, 0, 0, 0), Color.argb(0, 0, 0, 0), Shader.TileMode.CLAMP)
+        p.style = Paint.Style.FILL
+        p.shader = LinearGradient(0f, 0f, 0f, h, Color.rgb(0x0A, 0x0D, 0x12), Color.rgb(0x03, 0x04, 0x05), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w, h, p); p.shader = null
-        p.color = Color.argb(28, 255, 255, 255); c.drawRect(0f, h - 1f, w, h, p)
+        // zaoblený tmavomodročerný panel (inset 8 px, poloměr 30 px)
+        val pr = RectF(8f, 8f, w - 8f, h - 8f)
+        p.setShadowLayer(18f, 0f, 6f, Color.argb(150, 0, 0, 0))
+        p.shader = LinearGradient(0f, pr.top, 0f, pr.bottom, intArrayOf(Color.rgb(0x18, 0x20, 0x30), Color.rgb(0x0C, 0x11, 0x1A), Color.rgb(0x05, 0x07, 0x0B)), floatArrayOf(0f, .52f, 1f), Shader.TileMode.CLAMP)
+        c.drawRoundRect(pr, 30f, 30f, p); p.shader = null; p.clearShadowLayer()
+        p.style = Paint.Style.STROKE; p.strokeWidth = 1f; p.color = Color.argb(14, 255, 255, 255)
+        c.drawRoundRect(RectF(pr.left + .5f, pr.top + .5f, pr.right - .5f, pr.bottom - .5f), 30f, 30f, p)
+        p.color = Color.argb(26, 255, 255, 255); c.drawLine(pr.left + 30f, pr.top + 1f, pr.right - 30f, pr.top + 1f, p)
+        p.style = Paint.Style.FILL
     }
 
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat(); val cy = h / 2
-        p.style = Paint.Style.FILL
         drawBg(c, w, h)
+        val chrome = intArrayOf(0xFFECEFF2.toInt(), 0xFF7A8088.toInt(), 0xFFF7F8FA.toInt(), 0xFF5A6068.toInt(), 0xFFDCE0E4.toInt(), 0xFF7E848C.toInt(), 0xFFECEFF2.toInt())
+        val stops = floatArrayOf(0f, .16f, .32f, .5f, .66f, .83f, 1f)
         btn.forEachIndexed { i, x ->
-            val k = col[i]; val on = pressed == i
-            // vnější disk se stínem
-            p.style = Paint.Style.FILL; p.setShadowLayer(12f, 0f, 6f, Color.argb(140, 0, 0, 0))
-            p.shader = RadialGradient(x, cy - r * .2f, r, Color.rgb(0x2A, 0x2F, 0x36), Color.rgb(0x11, 0x14, 0x18), Shader.TileMode.CLAMP)
+            val on = pressed == i
+            // chromový rámeček se stínem
+            p.style = Paint.Style.FILL; p.setShadowLayer(12f, 0f, 6f, Color.argb(190, 0, 0, 0))
+            val sg = SweepGradient(x, cy, chrome, stops); sg.setLocalMatrix(Matrix().apply { setRotate(110f, x, cy) }); p.shader = sg
             c.drawCircle(x, cy, r, p); p.shader = null; p.clearShadowLayer()
-            // svítící kroužek (inset 7 px, 3 px)
-            p.style = Paint.Style.STROKE; p.strokeWidth = 3f
-            p.color = alpha(k, if (on) 255 else 128); p.setShadowLayer(if (on) 18f else 8f, 0f, 0f, alpha(k, if (on) 230 else 115))
-            c.drawCircle(x, cy, r - 8.5f, p); p.clearShadowLayer()
-            // vnitřní disk (inset 14 px)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 1f; p.color = Color.argb(215, 0, 0, 0); c.drawCircle(x, cy, r + .5f, p)
+            // černá drážka a lesklý černý střed
             p.style = Paint.Style.FILL
-            p.shader = RadialGradient(x, cy - r * .3f, r - 14, Color.rgb(0x24, 0x29, 0x2F), Color.rgb(0x0E, 0x11, 0x14), Shader.TileMode.CLAMP)
-            c.drawCircle(x, cy, r - 14, p); p.shader = null
-            // ikona v barvě tlačítka se září
-            p.style = Paint.Style.STROKE; p.strokeWidth = 3.6f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
-            p.color = k; p.setShadowLayer(6f, 0f, 0f, alpha(k, 150))
+            if (on) p.setShadowLayer(14f, 0f, 0f, Color.argb(120, 255, 255, 255))
+            p.color = Color.rgb(2, 3, 4); c.drawCircle(x, cy, r - 5f, p); p.clearShadowLayer()
+            p.shader = RadialGradient(x, cy - (r - 8) * .44f, (r - 8) * 1.1f, intArrayOf(if (on) Color.rgb(0x3C, 0x43, 0x4D) else Color.rgb(0x2C, 0x32, 0x3A), if (on) Color.rgb(0x15, 0x18, 0x1C) else Color.rgb(0x0B, 0x0D, 0x10), Color.rgb(0x04, 0x05, 0x06)), floatArrayOf(0f, .64f, 1f), Shader.TileMode.CLAMP)
+            c.drawCircle(x, cy, r - 8f, p)
+            p.shader = LinearGradient(0f, cy - (r - 8), 0f, cy, Color.argb(if (on) 52 else 34, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
+            c.drawCircle(x, cy, r - 8f, p); p.shader = null
+            // bílá ikona s jemnou září
+            p.style = Paint.Style.STROKE; p.strokeWidth = 3.4f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
+            p.color = Color.rgb(0xF3, 0xF5, 0xF7); p.setShadowLayer(5f, 0f, 0f, Color.argb(80, 255, 255, 255))
             val g = Path()
             when (i) {
                 0 -> for (dx in intArrayOf(-9, 9)) for (dy in intArrayOf(-9, 9)) g.addRoundRect(x + dx - 6, cy + dy - 6, x + dx + 6, cy + dy + 6, 3f, 3f, Path.Direction.CW) // mřížka aplikací
@@ -243,7 +233,7 @@ class BarView(private val svc: BarService) : View(svc) {
     }
 
     private fun hit(x: Float, y: Float): Int {
-        btn.forEachIndexed { i, bx -> val dx = x - bx; val dy = y - height / 2f; if (dx * dx + dy * dy <= (r + 14) * (r + 14)) return i }
+        btn.forEachIndexed { i, bx -> val dx = x - bx; val dy = y - height / 2f; if (dx * dx + dy * dy <= (r + 4) * (r + 4)) return i }
         return -1
     }
 

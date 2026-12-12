@@ -840,68 +840,64 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .wxd svg{width:44px;height:44px;margin:6px auto;display:block}
 .wxd b{font-size:17px;font-weight:500}.wxd small{display:inline;color:#8D99AA;margin-left:4px}
 /* ===== 5.3.0: Domů podle náčrtu Jakuba (12. 12. 2026) ===== */
-.hm-qd{position:absolute;left:12px;top:16px;width:108px;height:calc(var(--sh) - 140px);display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:auto}
 .qd1{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;padding:0;cursor:pointer;color:#EEF2F6;font:500 13px Inter,sans-serif;width:108px}
 .qd1 .dk{width:80px;height:80px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .qd1 .dk b{position:relative;z-index:1;font-size:26px;font-weight:500;color:var(--c);text-shadow:0 0 10px color-mix(in srgb,var(--c) 60%,transparent)}
 .qd1 em{font-style:normal;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .qd1.em .dk{opacity:.55}.qd1.em em{color:#8F9AA7}
 .qd1:active .dk{transform:scale(.94)}
-.hm-arc{position:absolute;left:128px;top:8px;width:340px;height:300px}
-.hm-arc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.hm-arc .trk{fill:none;stroke:rgba(255,255,255,.09);stroke-width:12;stroke-linecap:round}
-.hm-arc .arc{fill:none;stroke:var(--ac,#3DDC84);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--ac,#3DDC84));transition:stroke-dashoffset .5s cubic-bezier(.3,.7,.3,1),stroke .8s,filter .8s}
-.hm-arc .tk line{stroke:rgba(225,232,240,.35);stroke-width:1.5}.hm-arc .tk line.b{stroke:rgba(235,240,246,.75);stroke-width:2.5}
-.hm-arc .tk text{fill:#9AA5B2;font:500 13px Inter,sans-serif;text-anchor:middle}
-.hm-arc .sp{position:absolute;left:0;right:0;top:92px;display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 14px rgba(0,0,0,.6)}
-.hm-arc .sp b{font-size:76px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums;color:#F3F6F8;transition:color .6s}
-.hm-arc .sp small{font-size:15px;color:#AEB8C5;letter-spacing:.08em;margin-top:2px}
-.hm-arc .sp i{position:absolute;left:calc(50% + 50px);top:76px;width:34px;height:34px;border-radius:50%;border:4px solid #E5484D;background:#fff;color:#111;font:700 13px/26px Inter,sans-serif;font-style:normal;text-align:center}
-.hm-arc .ck{position:absolute;left:0;right:0;top:206px;display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 14px rgba(0,0,0,.6)}
-.hm-arc .ck b{font-size:40px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;color:#EEF2F6}
-.hm-arc .ck span{font-size:13px;color:#AEB8C5;margin-top:6px}
-.hm-trip,.hm-cw,.hm-car{position:absolute;border-radius:24px;padding:16px 18px;color:#EEF2F6;
-  background:linear-gradient(160deg,rgba(46,56,68,.55),rgba(12,16,21,.66));-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.38)}
-.hm-trip{left:134px;top:318px;width:328px;height:calc(var(--sh) - 458px);display:flex;flex-direction:column}
-.hm-trip h4,.hm-car h4{font-size:12.5px;font-weight:600;letter-spacing:.2em;color:#AEB8C5;display:flex;justify-content:space-between;align-items:baseline}
-.hm-trip h4 span{font-size:12px;font-weight:500;letter-spacing:.04em;color:#7F8B98}
-.hm-trip .g4{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px 18px;margin-top:6px}
-.hm-trip .g4 div{display:flex;flex-direction:column;justify-content:center;border-top:1px solid rgba(255,255,255,.07);padding-top:8px}
-.hm-trip .g4 div:nth-child(-n+2){border-top:0;padding-top:0}
-.hm-trip small{font-size:11px;font-weight:600;letter-spacing:.12em;color:#8F9AA7}
-.hm-trip b{font-size:32px;font-weight:300;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:4px}
-.hm-trip b small{font-size:14px;font-weight:400;letter-spacing:0;color:#AEB8C5;margin-left:5px}
-.hm-car{left:478px;top:16px;width:276px;height:calc(var(--sh) - 140px);display:flex;flex-direction:column}
-.hm-car h4{font-size:15px;letter-spacing:.32em;color:#E6EBF0;flex-direction:column;align-items:center;gap:3px}
-.hm-car h4 small{font-size:11.5px;font-weight:500;letter-spacing:.08em;color:#8F9AA7}
-.hm-car .cr{position:relative;flex:1;min-height:0;margin:10px auto 8px;aspect-ratio:439/973;max-width:100%}
-.hm-car .cr img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.6))}
-.hm-car .cr i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#2ED3C9;box-shadow:0 0 0 3px rgba(46,211,201,.22),0 0 12px #2ED3C9;transition:background .4s,box-shadow .4s}
-.hm-car .cr i.wr{background:#FF6B5B;box-shadow:0 0 0 4px rgba(255,107,91,.25),0 0 14px #FF6B5B}
-.hm-car .cr i.na{background:#5D6772;box-shadow:none}
-.hm-car .cs{list-style:none;display:flex;flex-direction:column;gap:2px}
-.hm-car .cs li{display:flex;align-items:center;gap:10px;height:34px;font-size:14.5px;color:#C9D2DD;border-top:1px solid rgba(255,255,255,.07)}
-.hm-car .cs li i{width:10px;height:10px;border-radius:50%;background:#2ED3C9;box-shadow:0 0 8px #2ED3C9;flex:none}
-.hm-car .cs li b{margin-left:auto;font-weight:500;color:#F3F6F8}
-.hm-car .cs li.wr i{background:#FF9A5C;box-shadow:0 0 8px #FF9A5C}.hm-car .cs li.wr b{color:#FF9A5C}
-.hm-car .cs li.on i{background:#3DDC84;box-shadow:0 0 8px #3DDC84}
-.hm-car .cs li.na i{background:#5D6772;box-shadow:none}.hm-car .cs li.na b{color:#8F9AA7;font-weight:400}
+/* ===== 5.3.1: Domů z widgetů (Rychlá volba, Rychloměr, Hodiny a počasí, Model 407) – velikost podle widgetu (cq jednotky) ===== */
+.wg.bare .in{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+#screen.edit .wg.bare .in{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);background:rgba(255,255,255,.03)}
+.wg.bare.sel .in{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 4px rgba(79,184,240,.18)}
+.hqd{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:1cqh 0}
+.hqd .qd1{width:100%;gap:1.2cqh;font-size:clamp(10px,11cqw,13px)}
+.hqd .qd1 .dk{width:min(70cqw,15cqh);height:min(70cqw,15cqh)}
+.hqd .qd1 .dk b{font-size:min(23cqw,5cqh)}
+.hqd .qd1 em{max-width:96cqw}
+@container (min-aspect-ratio:1/1){.hqd{flex-direction:row;padding:0 1cqw}.hqd .qd1{width:auto;flex:1;min-width:0;gap:4cqh;font-size:clamp(10px,10cqh,13px)}
+  .hqd .qd1 .dk{width:min(18cqw,64cqh);height:min(18cqw,64cqh)}.hqd .qd1 .dk b{font-size:min(6cqw,22cqh)}.hqd .qd1 em{max-width:23cqw}}
+.hsp{position:absolute;inset:0}
+.hsp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hsp .trk{fill:none;stroke:rgba(255,255,255,.09);stroke-width:12;stroke-linecap:round}
+.hsp .arc{fill:none;stroke:var(--ac,#3DDC84);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--ac,#3DDC84));transition:stroke-dashoffset .5s cubic-bezier(.3,.7,.3,1),stroke .8s,filter .8s}
+.hsp .tk line{stroke:rgba(225,232,240,.35);stroke-width:1.5}.hsp .tk line.b{stroke:rgba(235,240,246,.75);stroke-width:2.5}
+.hsp .tk text{fill:#9AA5B2;font:500 13px Inter,sans-serif;text-anchor:middle}
+.hsp .v{fill:#F3F6F8;font:200 84px Inter,sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums;transition:fill .6s;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+.hsp .u{fill:#AEB8C5;font:400 15px Inter,sans-serif;letter-spacing:.08em;text-anchor:middle}
+.hsp .lm circle{fill:#fff;stroke:#E5484D;stroke-width:4}.hsp .lm text{fill:#111;font:700 14px Inter,sans-serif;text-anchor:middle}
+.hcw{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;padding:4cqh 6cqw;color:#EEF2F6}
+.hcw .ck{display:flex;flex-direction:column;align-items:center}
+.hcw .ck b{font-size:min(21cqw,29cqh);font-weight:200;line-height:1;font-variant-numeric:tabular-nums;color:#F3F6F8;letter-spacing:-.01em}
+.hcw .ck span{font-size:clamp(11px,min(4.2cqw,6cqh),15px);color:#AEB8C5;margin-top:2cqh}
+.hcw .wn{display:flex;align-items:center;justify-content:center;gap:4cqw;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;padding:4cqh 0 0;color:#EEF2F6;font:inherit;cursor:pointer;text-align:left}
+.hcw .wi{width:min(17cqw,23cqh);height:min(17cqw,23cqh);flex:none}.hcw .wi svg{width:100%;height:100%}
+.hcw .wt{display:grid;grid-template-columns:auto 1fr;column-gap:3.5cqw;align-items:center}
+.hcw .wt b{grid-row:span 2;font-size:min(11.5cqw,15cqh);font-weight:300;line-height:1}
+.hcw .wt span{font-size:clamp(11px,4.3cqw,15px);color:#E6EBF0}.hcw .wt small{font-size:clamp(10px,3.4cqw,12px);color:#8F9AA7}
+@container (min-aspect-ratio:2/1){.hcw{flex-direction:row;align-items:center;padding:3cqh 4cqw}.hcw .ck b{font-size:min(12cqw,44cqh)}.hcw .ck span{font-size:clamp(10px,min(2.6cqw,9cqh),14px)}
+  .hcw .wn{border-top:0;border-left:1px solid rgba(255,255,255,.08);padding:0 0 0 4cqw;gap:2.4cqw}.hcw .wi{width:min(9cqw,36cqh);height:min(9cqw,36cqh)}.hcw .wt b{font-size:min(6.5cqw,24cqh)}.hcw .wt span{font-size:clamp(10px,2.6cqw,15px)}}
+.h4c{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 16px 10px;color:#EEF2F6}
+.h4c h4{font-size:15px;font-weight:600;letter-spacing:.32em;color:#E6EBF0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.h4c h4 small{font-size:11.5px;font-weight:500;letter-spacing:.08em;color:#8F9AA7}
+.h4c .cr{position:relative;flex:1;min-height:0;margin:8px auto 6px;aspect-ratio:439/973;max-width:100%}
+.h4c .cr img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.6))}
+.h4c .cr i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#2ED3C9;box-shadow:0 0 0 3px rgba(46,211,201,.22),0 0 12px #2ED3C9;transition:background .4s,box-shadow .4s}
+.h4c .cr i.wr{background:#FF6B5B;box-shadow:0 0 0 4px rgba(255,107,91,.25),0 0 14px #FF6B5B}
+.h4c .cr i.na{background:#5D6772;box-shadow:none}
+.h4c .cs{list-style:none;display:flex;flex-direction:column;gap:2px}
+.h4c .cs li{display:flex;align-items:center;gap:10px;height:34px;font-size:14.5px;color:#C9D2DD;border-top:1px solid rgba(255,255,255,.07)}
+.h4c .cs li i{width:10px;height:10px;border-radius:50%;background:#2ED3C9;box-shadow:0 0 8px #2ED3C9;flex:none}
+.h4c .cs li b{margin-left:auto;font-weight:500;color:#F3F6F8;white-space:nowrap}
+.h4c .cs li.wr i{background:#FF9A5C;box-shadow:0 0 8px #FF9A5C}.h4c .cs li.wr b{color:#FF9A5C}
+.h4c .cs li.on i{background:#3DDC84;box-shadow:0 0 8px #3DDC84}
+.h4c .cs li.na i{background:#5D6772;box-shadow:none}.h4c .cs li.na b{color:#8F9AA7;font-weight:400}
+@container (max-height:440px){.h4c{padding:10px 12px 6px}.h4c h4 small{display:none}.h4c .cs li{height:27px;font-size:13px}}
+@container (max-width:250px){.h4c .cs li{font-size:12.5px;gap:7px}}
+@container (max-width:225px){.h4c{padding-left:10px;padding-right:10px}.h4c .cs li{font-size:11.5px;gap:5px;height:auto;min-height:25px;flex-wrap:wrap}.h4c .cs li i{width:8px;height:8px}}
+.ci .pv .h4c .cs,.ci .pv .h4c h4 small{display:none}
 .hm .dock{gap:34px;top:calc(var(--sh) - 110px)}
 .hm .dock .dk{width:86px;height:86px}.hm .dock .dk svg{width:32px;height:32px}
-/* 5.3.1: hodiny + počasí místo panelu Jízda; hodiny už nejsou v rychloměru */
-.hm-cw{left:134px;top:318px;width:328px;height:calc(var(--sh) - 442px);display:flex;flex-direction:column;justify-content:space-around;padding:14px 20px}
-.hm-cw .ck{display:flex;flex-direction:column;align-items:center}
-.hm-cw .ck b{font-size:72px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums;color:#F3F6F8;letter-spacing:-.01em}
-.hm-cw .ck span{font-size:14px;color:#AEB8C5;margin-top:6px}
-.hm-cw .wn{display:flex;align-items:center;justify-content:center;gap:14px;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;padding:12px 0 0;color:#EEF2F6;font:inherit;cursor:pointer;text-align:left}
-.hm-cw .wi{width:58px;height:58px;flex:none}.hm-cw .wi svg{width:100%;height:100%}
-.hm-cw .wt{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
-.hm-cw .wt b{grid-row:span 2;font-size:40px;font-weight:300;line-height:1}
-.hm-cw .wt span{font-size:15px;color:#E6EBF0}.hm-cw .wt small{font-size:12px;color:#8F9AA7}
-.hm-arc .sp{top:104px}.hm-arc .sp b{font-size:84px}.hm-arc .sp i{left:50%;top:auto;bottom:-56px;margin-left:-19px;width:38px;height:38px;font-size:14px;line-height:30px}
-.hm.nowx .hm-cw .wn,.hm.nobars .hm-cw,.hm.nologo .hm-car{display:none}
-.hm .hm-qd,.hm .hm-car,.hm .hm-cw{transition:opacity .35s}
 .hw[data-w="apps"] .apl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px;max-height:calc(100% - 70px);overflow-y:auto;padding-bottom:6px}
 .hw[data-w="apps"] .tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:14px 6px;font-size:13px}
 .hw[data-w="apps"] .tile img,.hw[data-w="apps"] .tile i{width:56px;height:56px;border-radius:16px}
@@ -959,33 +955,8 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 <template id="tplHome">
 <div class="hm">
   <!-- 5.3.0: rozložení podle náčrtu Jakuba (12. 12. 2026): rychlá volba vlevo, rychloměr s hodinami, jízda, Model 407, 5 tlačítek -->
-  <div class="hm-qd" aria-label="Rychlá volba vytáčení"></div>
-  <div class="hm-arc" aria-label="Rychloměr a hodiny">
-    <svg viewBox="0 0 340 300" aria-hidden="true">
-      <defs><linearGradient id="hmArcG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="var(--ac,#3DDC84)"/></linearGradient></defs>
-      <path class="trk" d="M40.1 247A150 150 0 1 1 299.9 247"/>
-      <g class="tk"></g>
-      <path class="arc" id="hmArc" d="M40.1 247A150 150 0 1 1 299.9 247" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
-    </svg>
-    <div class="sp"><b id="hmSpd">0</b><small>km/h</small><i id="hmLim">50</i></div>
-  </div>
-  <!-- 5.3.1 (Jakub 12. 12.): místo panelu Jízda hodiny + počasí -->
-  <div class="hm-cw" aria-label="Hodiny a počasí">
-    <div class="ck"><b id="hmT">--:--</b><span id="hmD"></span></div>
-    <button class="wn" type="button" data-h="open" data-w="wx" aria-label="Počasí"><span class="wi" id="hmWi"></span><span class="wt"><b id="hmTemp">3°</b><span id="hmWd">Polojasno</span><small id="hmWp">Hradec Králové</small></span></button>
-  </div>
-  <div class="hm-car" aria-label="Model 407">
-    <h4>MODEL 407<small>Peugeot 407 SW</small></h4>
-    <div class="cr"><img src="assets/car_407sw_vert.png" alt="Peugeot 407 SW shora" draggable="false">
-      <i data-d="bonnet" style="left:50%;top:13%"></i><i data-d="fl" style="left:12%;top:41%"></i><i data-d="fr" style="left:88%;top:41%"></i>
-      <i data-d="rl" style="left:12%;top:60%"></i><i data-d="rr" style="left:88%;top:60%"></i><i data-d="tail" style="left:50%;top:92%"></i></div>
-    <ul class="cs">
-      <li data-k="door"><i></i>Dveře<b>—</b></li>
-      <li data-k="hb"><i></i>Ruční brzda<b>—</b></li>
-      <li data-k="lt"><i></i>Světla<b>—</b></li>
-      <li data-k="warn"><i></i>Výstrahy<b>—</b></li>
-    </ul>
-  </div>
+  <!-- 5.3.1: rychlá volba, rychloměr, hodiny s počasím a Model 407 jsou widgety (TYPES hqd/hspd/hcw/hcar); sem Domů jen načítá počasí -->
+  <div class="hm-wxd" hidden><span id="hmWi"></span><b id="hmTemp">3°</b><span id="hmWd">Polojasno</span><small id="hmWp">Hradec Králové</small></div>
 
   <section class="hw" data-w="apps" style="--c:#B07CFF">
     <button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
@@ -1347,7 +1318,7 @@ function end(e) {
   dragging = false; screen.classList.remove('drag');
   if (!axis) {
     if (editing && !downEl.closest('.wg')) { sel = null; renderAll(); }
-    else if (!editing) { const wg = downEl.closest('.wg'); if (wg && performance.now() - st < 600) openWidget(wg); }
+    else if (!editing) { const wg = downEl.closest('.wg'); if (wg && !(TYPES[wg.dataset.type] || {}).noOpen && performance.now() - st < 600) openWidget(wg); }
     return;
   }
   const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale, dt = performance.now() - st;
@@ -1445,7 +1416,7 @@ function renderPage(pid) {
     if (!wOk(w)) continue; // 5.1.1: neznámý / poškozený widget přeskočit (zůstane uložený, nic se nemaže)
     try {
       const el = document.createElement('div');
-      el.className = 'wg' + (editing && pid === cur.id && sel === w.id ? ' sel' : '');
+      el.className = 'wg' + (TYPES[w.type].bare ? ' bare' : '') + (editing && pid === cur.id && sel === w.id ? ' sel' : '');
       el.dataset.id = w.id; el.dataset.type = w.type;
       Object.assign(el.style, { left: w.x * C + 'px', top: w.y * CY + 'px', width: w.w * C + 'px', height: w.h * CY + 'px' });
       el.innerHTML = '<div class="in">' + TYPES[w.type].html(w) + '</div><span class="sz"></span><div class="rs" aria-hidden="true"></div>';
@@ -2193,12 +2164,72 @@ function wxwUpd(el) {
   if (b.textContent !== v[0]) b.textContent = v[0]; el.querySelector('span').textContent = v[1]; el.querySelector('small').textContent = v[2];
   const wi = q('hmWi'), ic = el.querySelector('.wi'); if (wi && wi.innerHTML && ic.innerHTML !== wi.innerHTML) ic.innerHTML = wi.innerHTML;
 }
+// ===== 5.3.1 (Jakub 12. 12. 2026): Domů složené z widgetů – Rychlá volba, Rychloměr, Hodiny a počasí, Model 407 =====
+const hEsc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function hqdHTML() { return '<div class="hqd" aria-label="Rychlá volba vytáčení"></div>'; }
+function hqdUpd(el) {
+  const r = el.querySelector('.hqd'); if (!r) return;
+  const H = globalThis.HOME, q = (H && H.qdList ? H.qdList() : []).concat([null, null, null, null]).slice(0, 4), k = JSON.stringify(q);
+  if (r.dataset.k === k) return; r.dataset.k = k;
+  r.innerHTML = q.map((c, i) => `<button class="qd1${c ? '' : ' em'}" type="button" data-act="hq" data-k="qd1" data-i="${i}" style="--c:#3DDC84" aria-label="${c ? 'Volat ' + hEsc(c.n) : 'Nastavit rychlou volbu ' + (i + 1)}"><span class="dk"><b>${c ? hEsc(c.n.trim().charAt(0).toUpperCase() || i + 1) : '+'}</b></span><em>${c ? hEsc(c.n) : 'Volné'}</em></button>`).join('');
+}
+// Rychloměr: oblouk 240°, 0–200 km/h, barva podle limitu (zelená → žlutá → červená); vše v jednom SVG, takže se dá libovolně zvětšit
+const HSPT = (() => { let g = ''; for (let k = 0; k <= 200; k += 10) { const a = (-210 + k / 200 * 240) * Math.PI / 180, c = Math.cos(a), si = Math.sin(a), big = k % 40 === 0, r1 = big ? 128 : 134;
+  g += `<line x1="${(170 + r1 * c).toFixed(1)}" y1="${(172 + r1 * si).toFixed(1)}" x2="${(170 + 140 * c).toFixed(1)}" y2="${(172 + 140 * si).toFixed(1)}"${big ? ' class="b"' : ''}/>`;
+  if (big) g += `<text x="${(170 + 112 * c).toFixed(1)}" y="${(172 + 112 * si + 5).toFixed(1)}">${k}</text>`; } return g; })();
+function hspHTML() {
+  return '<div class="hsp" aria-label="Rychloměr"><svg viewBox="0 0 340 300" aria-hidden="true"><path class="trk" d="M40.1 247A150 150 0 1 1 299.9 247"/><g class="tk">' + HSPT + '</g>'
+    + '<path class="arc" d="M40.1 247A150 150 0 1 1 299.9 247" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>'
+    + '<text class="v" x="170" y="186">0</text><text class="u" x="170" y="214">km/h</text><g class="lm"><circle cx="170" cy="262" r="19"/><text x="170" y="267">50</text></g></svg></div>';
+}
+function hspUpd(el) {
+  const s = el.querySelector('.hsp svg'); if (!s) return;
+  const v = D.speed || 0, lim = D.limit || 0, r = lim ? v / lim : 0;
+  const h = !lim || r <= .85 ? 140 : r <= 1 ? 140 - (r - .85) / .15 * 92 : r <= 1.12 ? 48 - (r - 1) / .12 * 48 : 0, col = `hsl(${h.toFixed(0)},88%,56%)`;
+  s.style.setProperty('--ac', col);
+  s.querySelector('.arc').style.strokeDashoffset = (100 - Math.min(100, v / 2)).toFixed(1);
+  const t = s.querySelector('.v'), n = String(Math.round(v)); if (t.textContent !== n) t.textContent = n;
+  t.style.fill = lim && v > lim * 1.03 ? col : '';
+  const g = s.querySelector('.lm'); g.style.display = lim ? '' : 'none'; g.querySelector('text').textContent = lim;
+}
+function hcwHTML() {
+  return '<div class="hcw"><div class="ck"><b>--:--</b><span></span></div><button class="wn" type="button" data-act="hq" data-k="wx" aria-label="Počasí"><span class="wi"></span><span class="wt"><b>—</b><span>—</span><small>—</small></span></button></div>';
+}
+function hcwUpd(el) {
+  const r = el.querySelector('.hcw'); if (!r) return;
+  const n = new Date(), t = n.toLocaleTimeString('cs-CZ', SET.secs ? { hour: 'numeric', minute: '2-digit', second: '2-digit' } : { hour: 'numeric', minute: '2-digit' });
+  const b = r.querySelector('.ck b'); if (b.textContent !== t) b.textContent = t;
+  const d = n.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' }); r.querySelector('.ck span').textContent = d.charAt(0).toUpperCase() + d.slice(1);
+  const q = id => document.getElementById(id), tp = q('hmTemp'); if (!tp) return; // počasí načítá Domů (Open-Meteo podle polohy vozu)
+  const w = r.querySelectorAll('.wt > *'); w[0].textContent = tp.textContent; w[1].textContent = q('hmWd').textContent; w[2].textContent = q('hmWp').textContent;
+  const wi = q('hmWi'), ic = r.querySelector('.wi'); if (wi && ic.innerHTML !== wi.innerHTML) ic.innerHTML = wi.innerHTML;
+}
+function hcarHTML() {
+  return '<div class="h4c" aria-label="Model 407"><h4>MODEL 407<small>Peugeot 407 SW</small></h4><div class="cr"><img src="assets/car_407sw_vert.png" alt="Peugeot 407 SW shora" draggable="false">'
+    + '<i data-d="bonnet" style="left:50%;top:13%"></i><i data-d="fl" style="left:12%;top:41%"></i><i data-d="fr" style="left:88%;top:41%"></i><i data-d="rl" style="left:12%;top:60%"></i><i data-d="rr" style="left:88%;top:60%"></i><i data-d="tail" style="left:50%;top:92%"></i></div>'
+    + '<ul class="cs"><li data-k="door"><i></i>Dveře<b>—</b></li><li data-k="hb"><i></i>Ruční brzda<b>—</b></li><li data-k="lt"><i></i>Světla<b>—</b></li><li data-k="warn"><i></i>Výstrahy<b>—</b></li></ul></div>';
+}
+function hcarUpd(el) {
+  const cs = el.querySelector('.h4c'); if (!cs) return;
+  const can = !!D.can, od = can && D.doors ? Object.keys(D.doors).filter(k => D.doors[k]) : [];
+  for (const i of cs.querySelectorAll('.cr i')) i.className = !can ? 'na' : D.doors && D.doors[i.dataset.d] ? 'wr' : 'ok';
+  const row = (k, st, txt) => { const li = cs.querySelector(`li[data-k="${k}"]`); li.className = st; li.querySelector('b').textContent = txt; };
+  row('door', !can ? 'na' : od.length ? 'wr' : 'ok', !can ? 'bez dat' : od.length ? 'otevřeno ' + od.length + '×' : 'zavřené');
+  row('hb', !can ? 'na' : D.handbrake ? 'on' : 'ok', !can ? 'bez dat' : D.handbrake ? 'zatažená' : 'uvolněná');
+  row('lt', !can ? 'na' : D.lights ? 'on' : 'ok', !can ? 'bez dat' : D.lights ? 'zapnutá' : 'vypnutá');
+  const wn = (D.warnings || []).length + (D.dtc || []).length;
+  row('warn', !can && !D.obd ? 'na' : wn ? 'wr' : 'ok', !can && !D.obd ? 'bez dat' : wn ? wn + (wn === 1 ? ' výstraha' : wn < 5 ? ' výstrahy' : ' výstrah') : 'žádné');
+}
 Object.assign(TYPES, {
   m407: { name: 'Auto 407 SW', cat: 'can', desc: 'Model vozu se stavem dveří, světel a brzdy', min: [6, 12], def: [9, 20], html: m4HTML, upd: m4Upd },
   music:{ name: 'Hudba', cat: 'other', desc: 'YouTube Music · přehrávání', min: [8, 5], def: [11, 8], html: muHTML, upd: muUpd },
   drive:{ name: 'Spotřeba a jízda', cat: 'can', desc: 'Spotřeba, ujetá vzdálenost, dojezd', min: [8, 5], def: [11, 7], html: dvHTML, upd: dvUpd },
   nav:  { name: 'Navigace', cat: 'other', desc: 'Rychlá volba cíle', min: [8, 5], def: [11, 6], html: nvHTML },
-  wxw:  { name: 'Počasí', cat: 'other', desc: 'Teplota a počasí', min: [5, 3], def: [9, 6], html: wxwHTML, upd: wxwUpd }
+  wxw:  { name: 'Počasí', cat: 'other', desc: 'Teplota a počasí', min: [5, 3], def: [9, 6], html: wxwHTML, upd: wxwUpd },
+  hqd:  { name: 'Rychlá volba', cat: 'other', desc: '4 kontakty – klepnutím vytočíš', min: [3, 7], def: [4, 18], bare: true, noOpen: true, html: hqdHTML, upd: hqdUpd },
+  hspd: { name: 'Rychloměr', cat: 'other', desc: 'Rychlost a limit na úseku', min: [6, 6], def: [11, 10], bare: true, noOpen: true, html: hspHTML, upd: hspUpd },
+  hcw:  { name: 'Hodiny a počasí', cat: 'other', desc: 'Čas, datum a počasí', min: [7, 5], def: [11, 8], noOpen: true, html: hcwHTML, upd: hcwUpd },
+  hcar: { name: 'Model 407', cat: 'can', desc: 'Dveře, ruční brzda, světla, výstrahy', min: [6, 11], def: [9, 18], noOpen: true, html: hcarHTML, upd: hcarUpd }
 });
 // Výchozí rozložení Domů 1.5 (pravé 4 sloupce = pevná lišta hlasitost/jas); jednorázová migrace z dřívějších verzí
 if (!layout.h15) {
@@ -2211,6 +2242,14 @@ if (!layout.h15) {
 }
 // 5.3.0: plochy byly dřív pevné (Domů od 1.6) – staré uložené widgety se jednou vyčistí, ať nepřekryjí nové Domů; pak se dají přidávat všude
 if (!layout.v53) { for (const k of ['home', 'up', 'right', 'down', 'settings']) layout[k] = []; layout.v53 = 1; save(); }
+// 5.3.1: Domů je složené z widgetů (přesunout, zvětšit, odebrat a z katalogu přidat znovu); widgety přidané v 5.3.0 zůstanou
+if (!layout.v531) {
+  const R = layout.rows || 26, sc = v => Math.round(v * R / 21), old = (layout.home || []).filter(wOk);
+  const nw = [['d1', 'hqd', 0, 0, 4, 18], ['d2', 'hspd', 4, 0, 11, 10], ['d3', 'hcw', 4, 10, 11, 8], ['d4', 'hcar', 15, 0, 9, 18]]
+    .map(([id, type, x, y, w, h]) => { const y1 = sc(y); return { id, type, x, y: y1, w, h: sc(y + h) - y1 }; });
+  layout.home = (layout.home || []).concat(nw.filter(n => !old.some(o => hit(n, o))));
+  layout.v531 = 1; save();
+}
 fitRows();
 
 // --- Obnova widgetů ---
@@ -2260,6 +2299,7 @@ world.addEventListener('click', e => {
   } else if (a === 'mu') {
     globalThis.MUS.cmd(b.dataset.m); refresh('music');
   } else if (a === 'nav') { globalThis.NAVTO(b.dataset.n); return;
+  } else if (a === 'hq') { if (globalThis.HOME) globalThis.HOME.act(b.dataset.k, +b.dataset.i); return; // 5.3.1: widgety Domů (rychlá volba, počasí)
   } else if (a === 'trip' && w) { w.tab = +b.dataset.i; save(); TYPES.trip.upd(wg, w); }
   else if (a === 'chip') {
     const k = b.dataset.k;
@@ -2406,11 +2446,6 @@ function hue(v, lim) {
   if (r <= .85) return 140; if (r <= 1) return 140 - (r - .85) / .15 * 92; if (r <= 1.12) return 48 - (r - 1) / .12 * 48; return 0;
 }
 const ZN = { town: 'OBEC', rural: 'MIMO OBEC', motorway: 'DÁLNICE' };
-// 5.3.0: rysky rychloměru (oblouk 240°, 0–200 km/h, čísla po 40)
-{ let g = ''; for (let k = 0; k <= 200; k += 10) { const a = (-210 + k / 200 * 240) * Math.PI / 180, c = Math.cos(a), si = Math.sin(a), big = k % 40 === 0, r1 = big ? 128 : 134;
-    g += `<line x1="${(170 + r1 * c).toFixed(1)}" y1="${(172 + r1 * si).toFixed(1)}" x2="${(170 + 140 * c).toFixed(1)}" y2="${(172 + 140 * si).toFixed(1)}"${big ? ' class="b"' : ''}/>`;
-    if (big) g += `<text x="${(170 + 112 * c).toFixed(1)}" y="${(172 + 112 * si + 5).toFixed(1)}">${k}</text>`; }
-  $h('.hm-arc .tk').innerHTML = g; }
 
 // --- Mapa: dlaždice Mapy.com (klíč výše), bez klíče CARTO; bez signálu náhradní mřížka ---
 // Klíč Mapy.com (Jakub, 5. 12. 2026): v aplikaci ho dodá Android (build.gradle.kts / tajný údaj MAPY_API_KEY),
@@ -2488,23 +2523,6 @@ if (NAT) {
 }
 function hupd() {
   const n = new Date();
-  $h('#hmT').textContent = n.toLocaleTimeString('cs-CZ', SET.secs ? { hour: 'numeric', minute: '2-digit', second: '2-digit' } : { hour: 'numeric', minute: '2-digit' });
-  { const d = n.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' }); $h('#hmD').textContent = d.charAt(0).toUpperCase() + d.slice(1); }
-  const v = C.speed || 0, lim = C.limit || 0, hh = lim ? hue(v, lim) : 140, col = `hsl(${hh.toFixed(0)},88%,56%)`;
-  // 5.3.0: rychloměr (oblouk 0–200 km/h, barva podle limitu) s hodinami uvnitř
-  const arc = $h('#hmArc'); arc.style.strokeDashoffset = (100 - Math.min(100, v / 2)).toFixed(1); HP.querySelector('.hm-arc').style.setProperty('--ac', col);
-  $h('#hmSpd').textContent = Math.round(v); $h('#hmLim').textContent = lim; $h('#hmLim').style.display = lim ? '' : 'none';
-  $h('#hmSpd').style.color = lim && v > lim * 1.03 ? col : '';
-  // Model 407: dveře, ruční brzda, světla, výstrahy (CAN box)
-  const can = !!C.can, od = can && C.doors ? Object.keys(C.doors).filter(k => C.doors[k]) : [], cs = HP.querySelector('.hm-car');
-  for (const i of cs.querySelectorAll('.cr i')) i.className = !can ? 'na' : C.doors && C.doors[i.dataset.d] ? 'wr' : 'ok';
-  const row = (k, st, txt) => { const li = cs.querySelector(`li[data-k="${k}"]`); li.className = st; li.querySelector('b').textContent = txt; };
-  row('door', !can ? 'na' : od.length ? 'wr' : 'ok', !can ? 'bez dat' : od.length ? 'otevřeno ' + od.length + '×' : 'zavřené');
-  row('hb', !can ? 'na' : C.handbrake ? 'on' : 'ok', !can ? 'bez dat' : C.handbrake ? 'zatažená' : 'uvolněná');
-  row('lt', !can ? 'na' : C.lights ? 'on' : 'ok', !can ? 'bez dat' : C.lights ? 'zapnutá' : 'vypnutá');
-  const wn = (C.warnings || []).length + (C.dtc || []).length;
-  row('warn', !can && !C.obd ? 'na' : wn ? 'wr' : 'ok', !can && !C.obd ? 'bez dat' : wn ? wn + (wn === 1 ? ' výstraha' : wn < 5 ? ' výstrahy' : ' výstrah') : 'žádné');
-  qdDial();
   if (openW2 === 'maps') { const pm = $h('#pipMap'), pw = pm.clientWidth || 668, ph = pm.clientHeight || 400; mapDraw(pm, $h('#pipCar'), C.lat, C.lon, C.hdg, pw / 2, ph * .6, pw, ph); }
 }
 
@@ -2526,11 +2544,6 @@ let QD = ld(QDK, [null, null, null, null, null, null]), YT = ld(YTK, [{ n: 'Obl�
 const QC = ['#3DDC84', '#4FA3FF', '#FFB300', '#E5484D', '#B07CFF', '#2ED3C9'], YC = ['linear-gradient(135deg,#FF3B30,#FF9A3D)', 'linear-gradient(135deg,#7B3FF2,#FF4E8A)', 'linear-gradient(135deg,#1FB6FF,#2ED3C9)', 'linear-gradient(135deg,#3DDC84,#1F7A4D)', 'linear-gradient(135deg,#FFB300,#FF6B3D)', 'linear-gradient(135deg,#8C9BFF,#4FA3FF)'];
 const eh = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let qdEd = false, ytEd = false;
-// 5.3.0: rychlá volba vlevo na Domů = první 4 místa z okna Telefon (klepnutí vytočí, prázdné místo = nastavit)
-function qdDial() {
-  const k = JSON.stringify(QD.slice(0, 4)); if (qdDial.k === k) return; qdDial.k = k;
-  $h('.hm-qd').innerHTML = QD.slice(0, 4).map((c, i) => `<button class="qd1${c ? '' : ' em'}" type="button" data-h="qd1" data-i="${i}" style="--c:#3DDC84" aria-label="${c ? 'Volat ' + eh(c.n) : 'Nastavit rychlou volbu ' + (i + 1)}"><span class="dk"><b>${c ? eh(c.n.trim().charAt(0).toUpperCase() || i + 1) : '+'}</b></span><em>${c ? eh(c.n) : 'Volné'}</em></button>`).join('');
-}
 // 5.3.0: okno Aplikace (tlačítko vlevo na horní liště) – aplikace rádia, klepnutím spustíš
 const DEMO_APPS = ['Mapy.com', 'YouTube Music', 'Waze', 'Spotify', 'Chrome', 'Rádio', 'Bluetooth', 'Soubory', 'Galerie', 'Video', 'Nastavení', 'Kalkulačka'];
 function appsDraw() {
@@ -2688,7 +2701,14 @@ screen.addEventListener('click', e => {
 { let v0 = 14; if (NAT) { try { const i = JSON.parse(NAT.info()); RNG.vol[1] = i.volumeMax || 30; if (Number.isFinite(i.volume)) v0 = i.volume; for (const r of HP.querySelectorAll('[data-vol]')) r.max = RNG.vol[1]; } catch (e) { /* výchozí */ } } setV('vol', v0); setV('bri', 80); }
 // Klepnutí mimo okno ho zavře
 screen.addEventListener('pointerdown', e => { if (openW2 && cur.id === 'home' && !e.target.closest('.hw, .dock')) openH(null); }, true);
-globalThis.HOME = { apps: () => { if (openW2 !== 'apps') openH('apps'); }, perm: () => { const f = HP.querySelector('.hw[data-w="phone"] .qf.on'); if (f) { const E = f.elements, n = E.n.value, num = E.num.value; qfOpen('phone', +f.dataset.i); E.n.value = n; E.num.value = num; } }, close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2, shut: () => { if (openW2 && !HP.querySelector('.qf.on')) openH(null); } };
+// 5.3.1: akce z widgetů Domů (fungují na kterékoli ploše)
+function hAct(k, i) {
+  const home = () => { if (cur.id !== 'home') go(PAGES.find(p => p.id === 'home')); };
+  if (k === 'wx') { home(); if (openW2 !== 'wx') openH('wx'); return; }
+  if (k === 'qd1') { const c = QD[i]; if (!c) { home(); if (openW2 !== 'phone') openH('phone'); qfOpen('phone', i); return; }
+    if (NAT && NAT.call) { if (!NAT.call(c.num)) say('Vytáčení se nepodařilo spustit'); } else say('Sandbox: v autě se vytočí ' + c.n); }
+}
+globalThis.HOME = { act: hAct, qdList: () => QD.slice(0, 4), apps: () => { if (openW2 !== 'apps') openH('apps'); }, perm: () => { const f = HP.querySelector('.hw[data-w="phone"] .qf.on'); if (f) { const E = f.elements, n = E.n.value, num = E.num.value; qfOpen('phone', +f.dataset.i); E.n.value = n; E.num.value = num; } }, close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2, shut: () => { if (openW2 && !HP.querySelector('.qf.on')) openH(null); } };
 // ===== 2.1: Navigace (plocha nahoře) – vypínač dole, po zapnutí okno přes volnou plochu s Mapy.com =====
 {
 const NP = world.querySelector('.page[data-id="up"] .nv');
@@ -3364,7 +3384,7 @@ const WIN = {
     ['v', 'Mapový podklad', () => MAPY ? 'Mapy.com (klíč vložen)' : 'bez klíče Mapy.com'],
     ['h', 'AKTUALIZACE'], ['t', 'upd', 'Nabízet nové verze se změnami', 'Při startu rádia zkontroluje GitHub; ručně tlačítkem níže'], ['v', 'Verze', () => VER], ['b', 'Nová verze', 'Zkontrolovat', () => { if (NAT && NAT.checkUpdate) { NAT.checkUpdate(); say('Hledám novou verzi…'); } else say('Sandbox: novou verzi nabízí rádio po spuštění'); }]]],
   wdg: ['Widgety', 'Co je vidět na Domů', '#8C9BFF', [
-    ['h', 'DOMŮ'], ['t', 'wx', 'Počasí pod hodinami'], ['t', 'bars', 'Panel Hodiny a počasí'], ['t', 'logo', 'Panel Model 407'],
+    ['h', 'DOMŮ'], ['n', 'Domů skládáš z widgetů: Upravit plochu (nebo podrž prst na ploše) › přesuň, zvětši, odeber nebo přidej Rychlou volbu, Rychloměr, Hodiny a počasí, Model 407 a další.'],
     ['h', 'RYCHLÝ PANEL'], ['t', 'hqKl', 'Ovládání klimatizace v panelu', 'Hlasitost a jas zůstávají vždy'],
     ['s', 'hqMs', 'Schovat panel po', [[2, '2 s'], [3, '3 s'], [5, '5 s']]],
     ['n', 'Spodní lišta: telefon, hudba, mapy, YouTube Music, rychlé nastavení, počasí.']]]
@@ -3381,7 +3401,7 @@ function summary() {
     obd: `${SET.obdName || '—'} · ${C.obd ? 'připojeno' : 'nepřipojeno'}`, // v aplikaci = skutečný stav
     fx: `Animace ${ZV(SET.anim)} · 3D ${ZV(SET.fx3d)}`,
     beh: `Start s rádiem · otevřít ${PGN[SET.startPage]}`,
-    wdg: `${[SET.wx, SET.bars, SET.logo].filter(Boolean).length} prvky na Domů · panel ${SET.hqMs} s`
+    wdg: `${(layout.home || []).length} widgetů na Domů · panel ${SET.hqMs} s`
   };
   for (const k in S) $s(`[data-sum="${k}"]`).innerHTML = S[k];
 }

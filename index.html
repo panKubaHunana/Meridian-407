@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Meridian 5.4.2 – sandbox</title>
+<title>Meridian 6.0.0 – sandbox</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -402,9 +402,9 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 /* 5.4.2 (z auta: katalog Přidat widget se v rádiu nevykreslil – prázdný seznam, šedý obdélník): méně práce pro grafiku rádia –
    katalog bez rozmazání pozadí, náhledy mimo obrazovku se nekreslí, v náhledech nic nebliká, plochy pod otevřeným katalogem se skryjí */
 #sheet{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,#1C2229,#090C0F)}
-.ci{content-visibility:auto;contain-intrinsic-size:auto 186px}
+.ci{content-visibility:auto;contain-intrinsic-size:186px;contain-intrinsic-size:auto 186px}
 #cat .pv *{animation:none!important;transition:none!important;will-change:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#screen.cat-on #world,#screen.cat-on #wall{visibility:hidden}
+#screen.sh.cat-on #world,#screen.sh.cat-on #wall{visibility:hidden}
 /* Domů */
 #screen.sh .hm-top{top:18px;height:132px}
 #screen.sh .hm-top .hck b{font-size:84px}
@@ -448,6 +448,8 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 /* 5.4.1 (bod A3 z auta: přechod mezi plochami se sekal): plochy daleko od aktuální se nekreslí, ztlumené plochy
    bez rozmazání skla (pod průhledností .28 ho stejně není vidět) a s vypnutým 3D efektem jen posun a prolnutí */
 .page.far{visibility:hidden}
+/* 6.0: animace (proudění vzduchu, blikání, točítka) běží jen na aktuální ploše */
+.page:not(.cur) *,.page:not(.cur) *::before,.page:not(.cur) *::after{animation-play-state:paused!important}
 .page:not(.cur) *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #world,#wall{backface-visibility:hidden}
 #screen.no3d .page:not(.cur){transform:none}
@@ -1074,7 +1076,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 5.4.2</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 6.0.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -1405,10 +1407,14 @@ function showCross(stay) {
 let prevPg = null, farT = 0;
 // 5.4.1: kreslí se jen aktuální plocha, její sousedé (pro tah prstem) a plocha, ze které se právě odchází
 function far() {
+  let woke = false;
   for (const s of world.querySelectorAll('.page')) {
     const q = PAGES.find(x => x.id === s.dataset.id), d = Math.abs(q.x - cur.x) + Math.abs(q.y - cur.y);
-    s.classList.toggle('far', d > 1 && !(prevPg && q.id === prevPg.id));
+    const was = s.classList.contains('far'), f = d > 1 && !(prevPg && q.id === prevPg.id);
+    s.classList.toggle('far', f);
+    if (was && !f) woke = true;
   }
+  if (woke && typeof globalThis.REFRESH === 'function') try { globalThis.REFRESH(); } catch (e) { /* */ } // 6.0: plocha se ukáže s čerstvými daty
 }
 function moving(ms) { MV_UNTIL = Math.max(MV_UNTIL, Date.now() + ms); screen.classList.add('mv'); clearTimeout(moving.t); moving.t = setTimeout(() => screen.classList.remove('mv'), ms); }
 function mark() {
@@ -2612,12 +2618,15 @@ fitRows();
 
 // --- Obnova widgetů ---
 function refresh(only) {
-  for (const p of PAGES) for (const w of layout[p.id] || []) {
+  for (const p of PAGES) {
+    const pg = world.querySelector(`.page[data-id="${p.id}"]`); if (!pg || (!only && pg.classList.contains('far'))) continue; // 6.0: skryté vzdálené plochy se neobnovují
+    for (const w of layout[p.id] || []) {
     if (!w || (only && w.type !== only)) continue;
-    const el = world.querySelector(`.page[data-id="${p.id}"] .wg[data-id="${w.id}"]`);
+    const el = pg.querySelector(`.wg[data-id="${w.id}"]`);
     const T = el && TYPES[w.type] && tv(w); if (T && T.upd) try { T.upd(el, w); } catch (e) { /* 5.1.1: chyba jednoho widgetu nezastaví obnovu ostatních */ }
+    }
   }
-  if (!only && sheet.classList.contains('on')) for (const b of cat.querySelectorAll('.ci')) { const t = tv({ type: b.dataset.type, v: b.dataset.v }); if (t.upd) try { t.upd(b.querySelector('.pv'), { v: b.dataset.v }); } catch (e) { /* náhled */ } }
+  if (!only && sheet.classList.contains('on') && (refresh.n = (refresh.n || 0) + 1) % 4 === 0) for (const b of cat.querySelectorAll('.ci')) { const t = tv({ type: b.dataset.type, v: b.dataset.v }); if (t.upd) try { t.upd(b.querySelector('.pv'), { v: b.dataset.v }); } catch (e) { /* náhled */ } }
 }
 function head() {
   for (const h of world.querySelectorAll('.ph')) {
@@ -2627,6 +2636,7 @@ function head() {
   }
 }
 function live() { sample(); refresh(); head(); }
+globalThis.REFRESH = () => refresh();
 
 // Výsledek čtení / mazání chybových kódů z OBD adaptéru
 globalThis.obdDtc = j => {
@@ -2869,21 +2879,29 @@ if (NAT) {
   // jinak poslední známá poloha rádia nebo uložená z minulé jízdy; časový limit, hláška s důvodem a nový pokus za 2 minuty.
   const PK = 'meridian.pos.v1';
   let wxAt = 0, wxOk = 0, wxT0 = Date.now(), wxBusy = false;
-  const wxPos = () => {
-    const G = globalThis.GPSFIX;
-    if (G && Date.now() - G.t < 12e4) { try { if (!wxPos.s || Date.now() - wxPos.s > 6e4) { localStorage.setItem(PK, JSON.stringify({ lat: G.lat, lon: G.lon, t: Date.now() })); wxPos.s = Date.now(); } } catch (e) { /* */ } return [G.lat, G.lon, 'podle polohy vozu']; }
-    try { const r = String(NAT.lastPos ? NAT.lastPos() : '').split(',').map(Number); if (r.length >= 2 && isFinite(r[0]) && isFinite(r[1]) && (r[0] || r[1])) return [r[0], r[1], 'podle poslední polohy rádia']; } catch (e) { /* starší aplikace */ }
-    try { const L = JSON.parse(localStorage.getItem(PK) || 'null'); if (L && isFinite(L.lat)) return [L.lat, L.lon, 'podle poslední uložené polohy']; } catch (e) { /* */ }
+  const ok2 = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a || b);
+  const wxPos = () => { // [lat, lon, popis, z GPS?]
+    const G = globalThis.GPSFIX, now = Date.now();
+    if (G && now - G.t < 12e4 && ok2(G.lat, G.lon)) { try { if (!wxPos.s || now - wxPos.s > 6e4) { localStorage.setItem(PK, JSON.stringify({ lat: G.lat, lon: G.lon, t: now })); wxPos.s = now; } } catch (e) { /* */ } return [G.lat, G.lon, 'podle polohy vozu', true]; }
+    let R = null, L = null;
+    try { const r = String(NAT.lastPos ? NAT.lastPos() : '').split(',').map(Number); if (ok2(r[0], r[1]) && Number.isFinite(r[2]) && r[2] < 6 * 36e5) R = { lat: r[0], lon: r[1], t: now - r[2] }; } catch (e) { /* starší aplikace */ }
+    try { const x = JSON.parse(localStorage.getItem(PK) || 'null'); if (x && ok2(x.lat, x.lon)) L = x; } catch (e) { /* */ }
+    if (R && (!L || R.t >= L.t)) return [R.lat, R.lon, 'podle poslední polohy rádia', false]; // novější z obou
+    if (L) return [L.lat, L.lon, 'podle poslední uložené polohy', false];
     return null;
   };
+  let wxGps = false;
   const wxErr = (w, p) => { if (!wxOk) wxSet('—', w, p, ''); else $h('#wxF').textContent = w + ' · ' + p; };
   const wxLoad = () => {
-    if (wxBusy || Date.now() - wxAt < (wxOk ? 30 * 6e4 : 2 * 6e4)) return;
+    if (wxBusy) return;
     const P = wxPos();
+    if (P && P[3] && wxOk && !wxGps) wxAt = 0; // načteno podle náhradní polohy → jakmile je GPS, načíst znovu
+    if (Date.now() - wxAt < (wxOk ? 30 * 6e4 : 2 * 6e4)) return;
     if (!P) { if (!wxOk && Date.now() - wxT0 > 15e3) wxSet('—', 'Čekám na polohu GPS', 'počasí se načte, až rádio zná polohu', ''); return; }
-    wxAt = Date.now(); wxBusy = true;
+    wxAt = Date.now(); wxGps = P[3];
     const ac = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(() => ac && ac.abort(), 15e3);
     if (!wxOk) wxSet('—', 'Načítám počasí', P[2], '');
+    wxBusy = true;
     fetch(`https://api.open-meteo.com/v1/forecast?latitude=${P[0].toFixed(2)}&longitude=${P[1].toFixed(2)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6`, ac ? { signal: ac.signal, cache: 'no-store' } : {})
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => {
         const c = j.current, [k, w] = WN(c.weather_code), d = j.daily; globalThis.WXT = { t: c.temperature_2m, at: Date.now() }; // 4.7.0: venkovní teplota i pro Klimatizaci
@@ -2913,6 +2931,7 @@ function openH(w) {
   if (openW2) hqShow(false);
   if (openW2 === 'apps') appsDraw();
   if (openW2 === 'wx' && globalThis.WXLOAD) globalThis.WXLOAD(); // 5.4.2
+  if (openW2 && globalThis.VOLSYNC) globalThis.VOLSYNC(); // 5.4.2: posuvníky hlasitosti v oknech podle knoflíku rádia
   if (openW2) { cross.classList.remove('on'); hupd(); qs(); }
 }
 const APPS = { maps: 'maps' }; // v rádiu otevře přímo aplikaci (4.8.0: Rychlá volba a Playlisty mají vlastní okno)
@@ -3026,15 +3045,18 @@ function qs() {
 }
 // Hlasitost a jas – společné pro okno Nastavení na Domů a posuvníky vlevo na každé ploše
 const RNG = { vol: [0, 30], bri: [10, 100] }, val = { vol: 14, bri: 80 }, HQ = $h('.hq');
-let VOLR = null; // 5.4.2: poslední odpověď rádia na nastavení hlasitosti
+// 5.4.2 (z auta: Hlasitost v rychlé nabídce nic neměnila): hlasitost se do rádia posílá se zpožděním 200 ms (ne při každém pohybu prstu),
+// rádio vrátí, co opravdu nastavilo, a posuvník pak ukáže skutečnou hlasitost
+let VOLR = null, volQ = null, volTm = 0, volSent = null;
+function volFlush() {
+  clearTimeout(volTm); volTm = 0; if (volQ == null) return; const v = volQ; volQ = null; if (v === volSent) return; volSent = v;
+  try { if (NAT.setVolume2) { const R = JSON.parse(NAT.setVolume2(v)); R.want = v; VOLR = R; if (Number.isFinite(R.v) && R.v !== v) { setV('vol', R.v, true); volSent = R.v; } } else NAT.setVolume(v); } catch (e) { /* rádio nepřijalo */ }
+}
 function setV(k, v, show) {
   const [a, b] = RNG[k]; v = Math.round(Math.max(a, Math.min(b, v)));
   if (show) val[k] = v; // jen ukázat skutečnou hodnotu z rádia, nic neposílat
-  else if (NAT && k === 'vol') { // 5.4.2 (z auta: Hlasitost v rychlé nabídce nic neměnila): rádio vrátí, co opravdu nastavilo
-    if (v === val.vol && VOLR) return;
-    try { if (NAT.setVolume2) { VOLR = JSON.parse(NAT.setVolume2(v)); VOLR.want = v; if (Number.isFinite(VOLR.v)) v = VOLR.v; } else NAT.setVolume(v); } catch (e) { /* rádio nepřijalo */ }
-    val[k] = v;
-  } else {
+  else if (NAT && k === 'vol') { val[k] = v; volQ = v; if (!volTm) volTm = setTimeout(volFlush, 200); } // 5.4.2: do rádia nejvýš 5× za sekundu
+  else {
     val[k] = v;
     if (NAT) { try { NAT.setBrightness(v); } catch (e) { /* rádio nepřijalo */ } }
     else if (k !== 'vol') screen.style.filter = v >= 100 ? '' : `brightness(${(.45 + v / 100 * .55).toFixed(2)})`;
@@ -3068,9 +3090,10 @@ function hqDraw() {
 const hqAt = (k, e) => { const r = HQ.querySelector(`[data-q="${k}"]`).getBoundingClientRect(), [a, b] = RNG[k]; setV(k, a + (e.clientX - r.left) / r.width * (b - a)); };
 HQ.addEventListener('pointerdown', e => { hqPoke(); const t = e.target.closest('.ht'); if (!t) return; hqK = t.dataset.q; HQ.setPointerCapture(e.pointerId); hqAt(hqK, e); });
 HQ.addEventListener('pointermove', e => { if (hqK) { hqAt(hqK, e); hqPoke(); } });
-const volSay = () => { const R = VOLR; if (!NAT || !R || R.want == null) return; if (R.v !== R.want) say(R.how === 'none' ? `Rádio hlasitost z Meridianu nepřijalo (je ${R.v}) – použij tlačítka hlasitosti` : `Hlasitost rádia: ${R.v} z ${R.max}`); R.want = null; };
-const volSync = () => { if (NAT && hqK !== 'vol') try { const n = NAT.volume(); if (Number.isFinite(n) && n !== val.vol) setV('vol', n, true); } catch (e) { /* */ } }; // 5.4.2: knoflík rádia → posuvník
-const hqUp = () => { if (hqK === 'vol') volSay(); hqK = null; hqPoke(); };
+const volSay = () => { volFlush(); const R = VOLR; if (!NAT || !R || R.want == null) return; if (R.v !== R.want) say(R.how === 'none' ? `Rádio hlasitost z Meridianu nepřijalo (je ${R.v}) – použij tlačítka hlasitosti` : `Hlasitost rádia: ${R.v} z ${R.max}`); R.want = null; };
+const volSync = () => { if (NAT && hqK !== 'vol' && !volTm) try { const n = NAT.volume(); if (Number.isFinite(n)) { volSent = n; if (n !== val.vol) setV('vol', n, true); } } catch (e) { /* */ } }; // 5.4.2: knoflík rádia → posuvník
+globalThis.VOLSYNC = volSync;
+const hqUp = () => { const k = hqK; hqK = null; if (k === 'vol') volSay(); hqPoke(); };
 HQ.addEventListener('pointerup', hqUp); HQ.addEventListener('pointercancel', hqUp);
 HQ.addEventListener('click', e => {
   const KL = globalThis.KLIMA; if (!KL) return; const K = KL.K;
@@ -3134,9 +3157,12 @@ setInterval(ndraw, 500);
 {
 const BP = world.querySelector('.page[data-id="right"] .bk'), $b = q => BP.querySelector(q);
 const KEY = 'meridian.kniha.v1';
-const n0 = (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
-const tm = d => new Date(d).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
-const dt = d => new Date(d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
+// 6.0: formátovače čísel a dat se vytvoří jednou (Kniha jízd se během jízdy kreslí každou sekundu)
+const NF = [], TMF = new Intl.DateTimeFormat('cs-CZ', { hour: '2-digit', minute: '2-digit' }), DTF = new Intl.DateTimeFormat('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
+const n0 = (v, d = 0) => v == null || isNaN(v) ? '—' : (NF[d] || (NF[d] = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d }))).format(Number(v));
+const tm = d => TMF.format(new Date(d));
+const dt = d => DTF.format(new Date(d));
+const setH = (el, h) => { if (el && el._h !== h) { el._h = h; el.innerHTML = h; } }; // 6.0: seznam se přestaví, jen když se změnil
 const gps = (a, o) => a == null || o == null ? '—' : a.toFixed(5) + ', ' + o.toFixed(5);
 const esc2 = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Ukázková data (v autě se plní samo: jízdy z OBD/GPS, tachometr z CAN boxu nebo OBD)
@@ -3294,7 +3320,7 @@ function draw() {
     h += `<div class="br" data-b="ed" data-k="trip" data-t="${t.s}"><b>${tm(t.s)} → ${tm(t.e)}${ppB(t)}</b><b class="r">${n0(t.km, 1)} km</b>
       <small>Odkud ${esc2(plc(t.fa, t.a))}<br>Kam ${esc2(plc(t.fb, t.b))}${t.tx ? '<br><em>' + esc2(t.tx) + '</em>' : ''}</small><small class="r">Tachometr<br><em>${n0(t.o0)} → ${n0(t.o1)}</em><br>Ø ${vk == null ? '—' : n0(vk, 0) + ' km/h'} · ${t.avg == null ? '—' : n0(t.avg, 1) + ' l/100'}</small></div>`;
   }
-  $b('#bkTrips').innerHTML = h || '<p class="sub">Zatím žádná jízda.</p>';
+  setH($b('#bkTrips'), h || '<p class="sub">Zatím žádná jízda.</p>');
   // tankování
   const per = fuelStats(), pk = per.reduce((s, p) => s + p.c * p.km, 0), pkm = per.reduce((s, p) => s + p.km, 0), avg = pkm ? pk / pkm : null; // vážený průměr podle km
   const fs = B.fuel.slice().sort((a, b) => b.t - a.t), m30 = fs.filter(x => Date.now() - x.t < 30 * 864e5).reduce((s, x) => s + x.k, 0);
@@ -3303,14 +3329,14 @@ function draw() {
   $b('.fsMonth').textContent = n0(m30) + ' Kč';
   const tr = fuelTrend(), fc = $b('.fch'); fc.classList.toggle('warn', tr.warn);
   $b('.fchT').textContent = tr.last ? (tr.pct >= 0 ? '▲ ' : '▼ ') + n0(Math.abs(tr.pct), 0) + ' % proti průměru' : '';
-  $b('.fchG').outerHTML = `<div class="fchG" style="flex:1;display:flex">${tr.per.length >= 2 ? chart(tr.per, tr.per.reduce((s2, q) => s2 + q.c * q.km, 0) / tr.per.reduce((s2, q) => s2 + q.km, 0), tr.warn) : '<div class="em">Graf se ukáže po 3 plných tankováních</div>'}</div>`;
+  { const g = `<div class="fchG" style="flex:1;display:flex">${tr.per.length >= 2 ? chart(tr.per, tr.per.reduce((s2, q) => s2 + q.c * q.km, 0) / tr.per.reduce((s2, q) => s2 + q.km, 0), tr.warn) : '<div class="em">Graf se ukáže po 3 plných tankováních</div>'}</div>`; if (draw.fch !== g) { draw.fch = g; $b('.fchG').outerHTML = g; } } // 6.0: graf jen při změně
   $b('.fwn').textContent = tr.warn ? `Spotřeba stoupla na ${n0(tr.last.c, 1)} l/100 (průměr ${n0(tr.avg, 1)}). Možné příčiny u 2.0 HDi: tlak pneumatik, vzduchový filtr, zanesený EGR nebo filtr pevných částic, termostat, hodně krátkých jízd.` : '';
-  $b('#bkFuel').innerHTML = fs.map(x => { const p = per.find(q => q.x === x); return `<div class="br" data-b="ed" data-k="fuel" data-t="${x.t}"><b>${dt(x.t)} · ${n0(x.l, 1)} l</b><b class="r">${n0(x.k)} Kč</b>
-    <small>Tachometr ${n0(x.o)} km · ${n0(x.k / x.l, 2)} Kč/l${x.full ? ' · plná' : ''}${x.st ? ' · ' + esc2(x.st) : ''}</small><small class="r">${p ? 'spotřeba ' + n0(p.c, 1) + ' l/100' : ''}</small></div>`; }).join('') || '<p class="sub">Zatím žádné tankování.</p>';
+  setH($b('#bkFuel'), fs.map(x => { const p = per.find(q => q.x === x); return `<div class="br" data-b="ed" data-k="fuel" data-t="${x.t}"><b>${dt(x.t)} · ${n0(x.l, 1)} l</b><b class="r">${n0(x.k)} Kč</b>
+    <small>Tachometr ${n0(x.o)} km · ${n0(x.k / x.l, 2)} Kč/l${x.full ? ' · plná' : ''}${x.st ? ' · ' + esc2(x.st) : ''}</small><small class="r">${p ? 'spotřeba ' + n0(p.c, 1) + ' l/100' : ''}</small></div>`; }).join('') || '<p class="sub">Zatím žádné tankování.</p>');
   // servis
   const ss = B.srv.slice().sort((a, b) => b.t - a.t);
-  $b('#bkSrv').innerHTML = ss.map(x => `<div class="br" data-b="ed" data-k="srv" data-t="${x.t}"><b>${esc2(x.it)}</b><b class="r">${x.k ? n0(x.k) + ' Kč' : ''}</b>
-    <small>${dt(x.t)} · tachometr ${n0(x.o)} km${x.tx ? ' · ' + esc2(x.tx) : ''}</small><small class="r">${x.n ? 'příště v ' + n0(x.o + x.n) + ' km' : ''}${x.dn && SET.svcDate ? (x.n ? '<br>' : '') + 'do ' + dt(x.dn) : ''}</small></div>`).join('');
+  setH($b('#bkSrv'), ss.map(x => `<div class="br" data-b="ed" data-k="srv" data-t="${x.t}"><b>${esc2(x.it)}</b><b class="r">${x.k ? n0(x.k) + ' Kč' : ''}</b>
+    <small>${dt(x.t)} · tachometr ${n0(x.o)} km${x.tx ? ' · ' + esc2(x.tx) : ''}</small><small class="r">${x.n ? 'příště v ' + n0(x.o + x.n) + ' km' : ''}${x.dn && SET.svcDate ? (x.n ? '<br>' : '') + 'do ' + dt(x.dn) : ''}</small></div>`).join(''));
   const nx = $b('.nx'), nd = SET.svcDate ? nextDate() : null, nds = nd ? Math.ceil((nd.dn - Date.now()) / 864e5) : 0;
   const dTxt = nd ? `${nd.it} do ${dt(nd.dn)} · ${nds < 0 ? 'PROŠLÉ' : 'za ' + nds + ' dní'}` : '';
   if (ns) { const left = ns.at - B.odo; nx.classList.toggle('due', left < SET.svcWarn || (nd && nds < 30)); $b('.nxT').textContent = `${ns.it} za ${n0(Math.max(0, left))} km`; $b('.nxS').textContent = nd ? dTxt : `při ${n0(ns.at)} km · naposledy ${dt(ns.t)}`; }

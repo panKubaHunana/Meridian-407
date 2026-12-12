@@ -1,12 +1,11 @@
 {
   "app": "Meridian",
-  "version": "5.4.2",
+  "version": "6.0.0",
   "date": "2026-12-12",
   "notes": [
-    "Klimatizace: tlačítko Ovládat v rádiu zrušeno – klimatizaci ovládáš tlačítky pod rádiem, Meridian ukazuje její stav z CAN boxu",
-    "Počasí: načte se i bez aktuálního GPS (poslední známá poloha), při chybě ukáže důvod a samo to zkusí znovu",
-    "Rychlá nabídka: Hlasitost zkusí i krokování jako tlačítka rádia a ukáže skutečnou hlasitost rádia",
-    "Úprava plochy: katalog Přidat widget se v rádiu vykreslí celý",
-    "Horní lišta: 6 tlačítek rovnoměrně po celé šířce; záznam rámců má značky pro klimatizaci"
+    "Klimatizace: Meridian ukazuje stav z CAN boxu, ovládáš ji tlačítky pod rádiem (tlačítko Ovládat v rádiu zrušeno)",
+    "Počasí: načte se i bez aktuálního GPS podle poslední známé polohy, při chybě ukáže důvod a zkusí to znovu",
+    "Hlasitost: posuvník v rychlé nabídce ukazuje skutečnou hlasitost rádia a řekne, když ji rádio nepřijme",
+    "Plynulost: katalog widgetů se vykreslí celý, skryté plochy se neobnovují a animace běží jen na aktuální ploše"
   ]
 }

@@ -66,8 +66,8 @@ class Bridge(private val activity: Activity, @Volatile var web: WebView) {
                 val dir = if (want > now) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER
                 try { audio.adjustStreamVolume(S, dir, if (n == 0) AudioManager.FLAG_SHOW_UI else 0) } catch (e: Exception) { break }
                 val nx = audio.getStreamVolume(S)
-                if (nx == now) { try { audio.adjustVolume(dir, 0) } catch (e: Exception) { }; if (audio.getStreamVolume(S) == now) break }
-                now = audio.getStreamVolume(S); n++
+                if (nx == now) break // rádio nereaguje – nezkoušet jiný zvukový proud (hovor, vyzvánění)
+                now = nx; n++
             }
             if (now != before) how = "step"
         }

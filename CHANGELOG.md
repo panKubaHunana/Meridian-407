@@ -2,6 +2,11 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 5.4.2 – 12. 12. 2026 (návrh: klimatizace jen zobrazení)
+- Klimatizace: tlačítko Ovládat v rádiu zrušeno – klimatizaci ovládáš tlačítky pod rádiem, Meridian ukazuje její stav z CAN boxu
+- Záznam rámců: nové značky pro klimatizaci (A/C, teplota, ventilátor, recirkulace, AUTO, zadní sklo)
+- Nastavení: z Diagnostiky vozidla zmizel výběr aplikace klimatizace a záznam povelů
+
 ## 5.4.1 – 12. 12. 2026 (návrh: opravy z kontroly v autě)
 - Telefon: hovory přes SIM rádia mají obrazovku hovoru Meridianu – délka hovoru, červené sluchátko, přijetí příchozího a klávesnice
 - Horní lišta: stav a tlačítko Zapnout v Nastavení › Chování aplikace, lišta se sama znovu spustí, když ji rádio vypne
@@ -14,11 +19,6 @@
 - Widgety: 16 nových vzhledů – rychloměr, hodiny, počasí, hudba, kontrola vozu, stav vozu a chybové kódy
 - Úprava plochy: tlačítko Vzhled přepne vybraný widget na jiný vzhled, v katalogu jsou vzhledy hned za původním widgetem
 - Počasí: nový widget s předpovědí na 5 dní, klepnutím otevřeš okno Počasí
-
-## 5.4.0 – 12. 12. 2026 (návrh: další vzhledy widgetů)
-- Widgety: 16 nových vzhledů – rychloměr, hodiny, počasí, hudba, kontrola vozu, stav vozu a chybové kódy
-- Úprava plochy: tlačítko Vzhled přepne vybraný widget na jiný vzhled, v katalogu jsou vzhledy hned za původním widgetem
-- Počasí: nový vzhled s předpovědí na 5 dní, klepnutím otevřeš okno Počasí
 
 ## 5.3.1 – 12. 12. 2026 (Domů z widgetů, černá horní lišta)
 - Domů: rychlá volba, rychloměr, hodiny s počasím a Model 407 jsou widgety – přesuneš, zvětšíš, odebereš nebo přidáš je sám (Upravit plochu)

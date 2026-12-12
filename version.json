@@ -1,12 +1,10 @@
 {
   "app": "Meridian",
-  "version": "5.4.1",
+  "version": "5.4.2",
   "date": "2026-12-12",
   "notes": [
-    "Telefon: hovory přes SIM rádia mají obrazovku hovoru Meridianu – délka hovoru, červené sluchátko, přijetí příchozího a klávesnice",
-    "Horní lišta: stav a tlačítko Zapnout v Nastavení › Chování aplikace, lišta se sama znovu spustí, když ji rádio vypne",
-    "Plochy: plynulejší přechod mezi plochami",
-    "Klimatizace a CAN box: výběr aplikace s tlačítkem Zkusit, značky do záznamu rámců, záznam se uloží bez sdílení",
-    "Pád aplikace se uloží do Stažených a Meridian se po pádu stránky sám znovu načte"
+    "Klimatizace: tlačítko Ovládat v rádiu zrušeno – klimatizaci ovládáš tlačítky pod rádiem, Meridian ukazuje její stav z CAN boxu",
+    "Záznam rámců: nové značky pro klimatizaci (A/C, teplota, ventilátor, recirkulace, AUTO, zadní sklo)",
+    "Nastavení: z Diagnostiky vozidla zmizel výběr aplikace klimatizace a záznam povelů"
   ]
 }

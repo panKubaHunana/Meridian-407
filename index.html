@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Meridian 5.4.1 – sandbox</title>
+<title>Meridian 5.4.2 – sandbox</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -375,10 +375,6 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .kl-bot{position:absolute;left:0;right:0;top:922px;display:flex;justify-content:center;gap:28px}
 .rb.s{width:74px;height:74px}
 .kl-note{position:absolute;left:250px;right:250px;top:846px;text-align:center;font-size:12px;line-height:1.4;color:#6E7A8A}
-/* 5.1.0: v rádiu místo poznámky tlačítko do aplikace klimatizace rádia */
-.klr{position:absolute;right:24px;top:62px;height:38px;padding:0 18px;border:0;border-radius:19px;font:500 14px Inter,sans-serif;color:#EAF2F8;cursor:pointer;z-index:2;
-  background:linear-gradient(160deg,rgba(57,215,204,.28),rgba(57,215,204,.10));box-shadow:inset 0 0 0 1.5px rgba(57,215,204,.6),0 0 18px rgba(57,215,204,.25);white-space:nowrap}
-.klr:active{background:rgba(57,215,204,.4)}
 .kl.off .kl-stage,.kl.off .kl-st{opacity:.35}
 .kl.nodata .kl-stage{opacity:.35}/* 4.7.0: v rádiu bez stavu z CAN boxu */
 .mo .mil{position:absolute;right:14px;top:12px;font-size:12px;color:#8DF0B5}.mo .mil.on{color:#FF9B57}
@@ -1072,7 +1068,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 5.4.1</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 5.4.2</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -2680,7 +2676,7 @@ function fromCan() {
   const l = tv(a.tl), r = tv(a.tr); if (l != null) K.tl = l; if (r != null) K.tr = r;
 }
 const root = world.querySelector('.kl');
-if (NAT) { const n = root.querySelector('.kl-note'); if (n) n.outerHTML = '<button class="klr" type="button" data-ka="radio">Ovládat v rádiu ›</button>'; } // 5.1.0
+if (NAT) { const n = root.querySelector('.kl-note'); if (n) n.textContent = 'Klimatizaci ovládáš tlačítky pod rádiem. Meridian ukazuje její stav z CAN boxu.'; } // 5.4.2 (Jakub 12. 12.): aplikace klimatizace rádia jen zobrazuje, tlačítko Ovládat v rádiu zrušeno
 const $k = s => root.querySelector(s);
 const ft = v => (Number.isInteger(v) ? String(v) : String(v).replace('.', ','));
 // Proudění vzduchu: čáry od palubní desky k sedadlu (obličej, nohy, čelní sklo)
@@ -2753,9 +2749,8 @@ const ACT = {
 };
 root.addEventListener('click', e => {
   const b = e.target.closest('[data-ka]'); if (!b) return;
-  // 5.1.0: ovládá se vlastní aplikací klimatizace rádia (Meridian sám do CAN boxu nic neposílá – povely pro 407 nejsou ověřené)
-  if (NAT && b.dataset.ka === 'radio') { if (!(NAT.open && NAT.open('climate'))) { say('Aplikaci klimatizace jsem nenašel – vyber ji ze seznamu (Zkusit / Vybrat)'); go(PAGES.find(p => p.id === 'settings')); setTimeout(() => { globalThis.SETUI.open('diag'); globalThis.APPPICK('clima'); }, 700); } return; }
-  if (NAT && b.dataset.ka !== 'page') { say('Ovládání: tlačítko „Ovládat v rádiu“ vpravo nahoře nebo panel v autě – Meridian stav jen zobrazuje'); return; }
+  // 5.4.2: v autě se klimatizace ovládá jen tlačítky pod rádiem (aplikace rádia i Meridian stav jen zobrazují, do CAN boxu se nic neposílá)
+  if (NAT && b.dataset.ka !== 'page') { say('Klimatizaci ovládáš tlačítky pod rádiem – Meridian stav jen zobrazuje'); return; }
   if (!K.on && !['on', 'page', 'rear'].includes(b.dataset.ka)) { say('Klimatizace je vypnutá'); return; }
   ACT[b.dataset.ka](b); draw();
 });
@@ -2964,9 +2959,7 @@ HP.addEventListener('click', e => {
   else if (a === 'voice') { openH(null); // 5.3.1 (Jakub 12. 12.): hlasový asistent místo tlačítka Klimatizace
     if (NAT) { if (!(NAT.open && NAT.open('voice'))) say('Hlasového asistenta jsem v rádiu nenašel – nainstaluj aplikaci Google (Asistent)'); }
     else say('Sandbox: v autě se spustí hlasový asistent'); }
-  else if (a === 'clima') { openH(null); // 5.3.0 (Jakub 12. 12.): tlačítko otevře ovládání klimatizace v rádiu, v sandboxu plochu Klimatizace
-    if (NAT) { if (!(NAT.open && NAT.open('climate'))) say('Aplikaci klimatizace v rádiu jsem nenašel – použij spodní lištu rádia nebo vyber aplikaci v Nastavení › Diagnostika vozidla'); }
-    else { say('Sandbox: v autě se otevře klimatizace rádia'); go(PAGES.find(p => p.id === 'down')); } }
+  else if (a === 'clima') { openH(null); go(PAGES.find(p => p.id === 'down')); } // 5.4.2: plocha Klimatizace v Meridianu (aplikace rádia jen zobrazuje)
   else if (a === 'qd1') { const i = +b.dataset.i, c = QD[i]; if (!c) { openH('phone'); qfOpen('phone', i); return; } qdCall(c); }
   else if (a === 'app') { openH(null); if (NAT && NAT.launch) { if (!NAT.launch(b.dataset.p)) say('Aplikaci se nepodařilo spustit'); } else say('Sandbox: v autě se spustí ' + b.textContent); }
   else if (a === 'qd') { const i = +b.dataset.i, c = QD[i]; if (qdEd || !c) { qfOpen('phone', i); return; } qdCall(c); }
@@ -3697,18 +3690,13 @@ const WIN = {
     ['t', 'alarmSnd', 'Zvukové varování'], ['s', 'alarmVol', 'Hlasitost varování', [[.3, 'Tiché'], [.6, 'Střední'], [1, 'Hlasité']]],
     ['b', 'Zvuk varování', 'Vyzkoušet', () => globalThis.alarmTest()],
     ...(globalThis.MeridianAndroid ? [['h', 'CAN BOX'], ['v', 'Stav', () => { const K = globalThis.CANL || {}; return C.can ? 'připojen · ' + K.frames + ' druhů dat' : K.lk ? 'spojeno s rádiem, data nechodí' : 'nepřipojen'; }],
-      ['v', 'Aplikace klimatizace rádia', () => { try { return globalThis.MeridianAndroid.climateName() || 'nenalezena'; } catch (e) { return '—'; } }],
-      ['b', 'Tlačítko „Ovládat v rádiu“ otevře', 'Vybrat', () => appPick('clima')], // 5.1.1: ruční výběr; 5.4.1: s tlačítkem Zkusit
-      ['b', 'Aplikace klimatizace', 'Vyzkoušet', () => { const N = globalThis.MeridianAndroid; if (!(N.open && N.open('climate'))) say('Aplikaci klimatizace jsem nenašel – vyber ji tlačítkem Vybrat'); }],
-      ['v', 'Poslední záznam povelů', () => globalThis.SNIFF_LAST || 'zatím žádný'],
-      ['b', 'Povely klimatizace rádia (2 min)', 'Zachytit', () => { const N = globalThis.MeridianAndroid, r = N.sniff ? String(N.sniff(120)) : 'old';
-        say(r === 'ok' ? 'Zaznamenávám 2 minuty – teď ovládej klimatizaci v rádiu (lišta, aplikace) i panelem v autě' : r === 'perm' ? 'Nejdřív jednou adb: pm grant cz.kuba.meridian android.permission.READ_LOGS' : r === 'busy' ? 'Záznam už běží' : 'Tahle verze aplikace záznam neumí'); }],
+      // 5.4.2 (Jakub 12. 12.): výběr aplikace klimatizace a záznam povelů zrušeny – klimatizace rádia jen zobrazuje, ovládá se tlačítky pod rádiem
       ['h', 'ZÁZNAM RÁMCŮ (OVĚŘENÍ V AUTĚ)'],
       ['b', 'Značka do záznamu (co jsi právě udělal)', 'Vložit', () => markPick()], // 5.4.1: bod C3 – světla a ruční brzda
       ['b', 'Záznam rámců do Stažených', 'Uložit', () => canSave(false)], // 5.4.1: bod C7 – uložit bez sdílení
       ['b', 'Záznam rámců', 'Sdílet', () => canSave(true)],
       ['v', 'Poslední uložený záznam', () => globalThis.CANLOG_LAST || 'zatím žádný'],
-      ['n', 'Postup: vlož značku (např. Ruční brzda zatažena), hned to v autě udělej, po pár změnách ulož záznam a pošli ho Claudovi. Podle značek najdu, kde CAN box posílá světla a ruční brzdu.'],
+      ['n', 'Postup: vlož značku (např. Ruční brzda zatažena), hned to v autě udělej, po pár změnách ulož záznam a pošli ho Claudovi. Podle značek najdu, kde CAN box posílá světla, ruční brzdu a stav klimatizace.'],
       ['v', 'Záznam posledního pádu', () => globalThis.CRASH_LAST || 'žádný pád']] : []),
     ['h', 'DATABÁZE KÓDŮ'], ['v', 'Kódů v databázi', () => (typeof DTC_DB !== 'undefined' ? Object.keys(DTC_DB).length : 0) + ' · offline · česky'], ['b', 'Vyhledat kód', 'Otevřít', () => { openPg('left'); setTimeout(() => globalThis.dtcOpen && globalThis.dtcOpen(''), 650); }],
     ['b', 'Diagnostika', 'Otevřít', () => openPg('left')]]],
@@ -3793,11 +3781,8 @@ function openS(k) {
   $s('.sw2 h2').textContent = ti; $s('.sw2 .hd p').textContent = sub;
   const sb = $s('.sb'); sb.innerHTML = body(); sb.scrollTop = 0; cross.classList.remove('on');
 }
-// 5.1.1: ruční výběr aplikace klimatizace rádia; 5.4.1: i aplikace telefonu, u každé tlačítko Zkusit (bod C5 z auta)
+// 5.4.1: výběr aplikace telefonu s tlačítkem Zkusit (5.4.2: výběr aplikace klimatizace zrušen)
 const PICK = {
-  clima: { list: 'climateApps', set: 'setClimateApp', back: 'diag', h: 'VYBER APLIKACI KLIMATIZACE',
-    p: 'Nevíš, která to je? U každé aplikace klepni na Zkusit – otevře se. Až uvidíš ovládání klimatizace, vrať se do Meridianu (Domů na liště) a u té aplikace klepni Vybrat.',
-    auto: 'odhad podle názvu (klimatizace, climate, HVAC…)', ok: 'Ovládat v rádiu otevře: ', reset: 'Aplikace klimatizace se zase hledá automaticky' },
   phone: { list: 'phoneApps', set: 'setPhoneApp', back: 'beh', h: 'VYBER APLIKACI TELEFONU',
     p: 'Aplikace, ve které rádio volá přes Bluetooth z tvého mobilu (často Bluetooth, Telefon, BT Phone). Zkusit ji otevře, Vybrat ji uloží pro rychlou volbu.',
     auto: 'aplikace, která umí vytáčet čísla, jinak podle názvu', ok: 'Rychlá volba vytáčí v: ', reset: 'Aplikace telefonu se zase hledá automaticky' }
@@ -3815,11 +3800,10 @@ function appPick(kind) {
   $s('.sb').scrollTop = 0;
   appPick.L = L; appPick.k = kind;
 }
-const climaPick = () => appPick('clima');
 globalThis.APPPICK = appPick;
 SP.addEventListener('click', e => {
   const t = e.target.closest('[data-ca], [data-ct]'); if (!t) return; e.stopPropagation();
-  const N = globalThis.MeridianAndroid, K = PICK[appPick.k || 'clima'];
+  const N = globalThis.MeridianAndroid, K = PICK[appPick.k || 'phone'];
   if (t.dataset.ct != null) { const a = (appPick.L || [])[+t.dataset.ct]; if (a && !(N.tryApp && N.tryApp(a.p, a.c))) say('Aplikaci ' + a.n + ' se nepodařilo otevřít'); return; }
   const k = t.dataset.ca;
   if (k === 'back') { openS(K.back); return; }
@@ -3829,7 +3813,7 @@ SP.addEventListener('click', e => {
   openS(K.back);
 }, true);
 // 5.4.1: značky do záznamu rámců (bod C3) a uložení záznamu bez sdílení (bod C7)
-const MARKS = ['Ruční brzda zatažena', 'Ruční brzda povolena', 'Světla zapnuta (potkávací)', 'Světla vypnuta', 'Obrysová světla zapnuta', 'Dálková světla zapnuta', 'Dveře řidiče otevřeny', 'Dveře řidiče zavřeny', 'Klimatizace změněna (teplota / ventilátor)'];
+const MARKS = ['Ruční brzda zatažena', 'Ruční brzda povolena', 'Světla zapnuta (potkávací)', 'Světla vypnuta', 'Obrysová světla zapnuta', 'Dálková světla zapnuta', 'Dveře řidiče otevřeny', 'Dveře řidiče zavřeny', 'A/C zapnuto', 'A/C vypnuto', 'Teplota řidiče o stupeň výš', 'Ventilátor o stupeň víc', 'Recirkulace zapnuta', 'AUTO zapnuto', 'Vyhřívání zadního skla zapnuto'];
 function markPick() {
   const N = globalThis.MeridianAndroid;
   if (!N || !N.canMark) { say('Značky vyžadují Meridian 5.4.1'); return; }

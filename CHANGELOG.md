@@ -5,6 +5,7 @@
 ## 5.3.1 – 12. 12. 2026 (návrh: úpravy Domů po vyzkoušení v autě)
 - Domů: místo panelu Jízda jsou hodiny a počasí, rychloměr ukazuje větší rychlost a limit
 - Domů: rychlá volba vlevo je celá zelená
+- Domů: místo tlačítka Klimatizace je Hlasový asistent (klimatizaci dál ovládáš na spodní liště rádia)
 - Domů: pět tlačítek dole je o kousek menší, panely jsou vyšší
 
 ## 5.3.0 – 12. 12. 2026 (návrh: Domů podle náčrtu, horní lišta Meridianu, odemčené plochy)

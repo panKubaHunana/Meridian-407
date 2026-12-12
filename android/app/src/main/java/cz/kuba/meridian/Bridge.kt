@@ -67,6 +67,7 @@ class Bridge(private val activity: Activity, private val web: WebView) {
             "waze" -> pm.getLaunchIntentForPackage("com.waze")
             "phone" -> Intent(Intent.ACTION_DIAL)
             "climate" -> climateApp()?.let { Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(it) }
+            "voice" -> voiceIntent()
             else -> null
         } ?: return false
         return try {
@@ -75,6 +76,21 @@ class Bridge(private val activity: Activity, private val web: WebView) {
         } catch (e: Exception) {
             false
         }
+    }
+
+    /**
+     * 5.3.1: hlasový asistent (tlačítko na Domů). Zkusí v pořadí: hlasový povel (Google Asistent / asistent rádia),
+     * ASSIST, hlasové vyhledávání Google, aplikaci Google. V rádiu bez asistenta vrátí null → Meridian ukáže hlášku.
+     */
+    private fun voiceIntent(): Intent? {
+        val pm = activity.packageManager
+        val list = listOf(
+            Intent(Intent.ACTION_VOICE_COMMAND),
+            Intent(Intent.ACTION_ASSIST),
+            Intent(android.speech.RecognizerIntent.ACTION_WEB_SEARCH),
+            pm.getLaunchIntentForPackage("com.google.android.googlequicksearchbox")
+        )
+        return list.firstOrNull { it != null && it.resolveActivity(pm) != null }
     }
 
     /**

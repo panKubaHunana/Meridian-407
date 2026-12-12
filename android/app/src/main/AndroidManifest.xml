@@ -17,6 +17,8 @@
     <!-- 4.8.0: rychlá volba (kontakty z telefonu spárovaného s rádiem, vytáčení) -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- 5.4.1: červené sluchátko v liště hovoru Meridianu (TelecomManager.endCall) -->
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <!-- 4.8.0: start s rádiem (služba Jízda po zapnutí) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Aktualizace z GitHubu: stažení nové verze a instalace přes starou. -->
@@ -40,6 +42,19 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.DIAL" />
+        </intent>
+        <!-- 5.4.1: Bluetooth telefon rádia (kdo umí číslo tel:) -->
+        <intent>
+            <action android:name="android.intent.action.CALL" />
+            <data android:scheme="tel" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="tel" />
         </intent>
         <!-- 5.3.1: hlasový asistent -->
         <package android:name="com.google.android.googlequicksearchbox" />

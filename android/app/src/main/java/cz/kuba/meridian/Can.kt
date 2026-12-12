@@ -178,6 +178,14 @@ class Can(private val context: Context, private val out: (String, String) -> Uni
         while (log.size > 3000) log.removeFirst()
     }
 
+    /** 5.4.1: značka od Jakuba do záznamu (co právě udělal v autě) – podle ní se najde bajt pro světla a ruční brzdu. */
+    @Synchronized
+    fun mark(text: String) {
+        val t = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
+        log.addLast("$t  ===== ZNAČKA: " + text.take(80) + " =====")
+        while (log.size > 3000) log.removeFirst()
+    }
+
     /** Text záznamu pro uložení do Stažených (Nastavení → Diagnostika vozidla). */
     @Synchronized
     fun logText(): String {

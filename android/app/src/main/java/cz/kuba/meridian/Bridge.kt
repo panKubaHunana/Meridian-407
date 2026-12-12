@@ -17,7 +17,7 @@ import org.json.JSONObject
  * Metody s @JavascriptInterface volá Meridian; [push] posílá události opačným směrem
  * do funkce window.meridianNative(typ, data).
  */
-class Bridge(private val activity: Activity, private val web: WebView) {
+class Bridge(private val activity: Activity, @Volatile var web: WebView) {
     /** OBD adaptér (4.2.0). */
     val obd = Obd(activity) { type, data -> push(type, data) }
     /** CAN box přes službu MCU rádia (4.3.0). */
@@ -266,6 +266,12 @@ class Bridge(private val activity: Activity, private val web: WebView) {
         writeDownload(name, mime, android.util.Base64.decode(b64, android.util.Base64.DEFAULT), true)
     } catch (e: Exception) { "err:" + (e.message ?: e.javaClass.simpleName) }
 
+    /** 5.4.1: jako [saveFile], ale bez nabídky sdílení, když [share] = false (záznam rámců – bod C7). */
+    @JavascriptInterface
+    fun saveFile2(name: String, mime: String, b64: String, share: Boolean): String = try {
+        writeDownload(name, mime, android.util.Base64.decode(b64, android.util.Base64.DEFAULT), share)
+    } catch (e: Exception) { "err:" + (e.message ?: e.javaClass.simpleName) }
+
     /** Zápis do Stažených soubory/Meridian (MediaStore, Android 10+); [share] = nabídnout sdílení. */
     private fun writeDownload(name: String, mime: String, bytes: ByteArray, share: Boolean): String {
         val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "Meridian.xlsx" }
@@ -352,20 +358,80 @@ class Bridge(private val activity: Activity, private val web: WebView) {
     /** Požádá o oprávnění ke kontaktům a k vytáčení (rychlá volba). */
     @JavascriptInterface
     fun askContacts() = activity.runOnUiThread {
-        try { activity.requestPermissions(arrayOf(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.CALL_PHONE), 7) } catch (e: Exception) { }
+        try { activity.requestPermissions(arrayOf(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.CALL_PHONE, android.Manifest.permission.ANSWER_PHONE_CALLS), 7) } catch (e: Exception) { }
     }
 
-    /** Zavolá číslo (s oprávněním rovnou, jinak otevře vytáčení s předvyplněným číslem). */
+    /** Zavolá číslo – starší rozhraní (true = něco se otevřelo). Od 5.4.1 přes [callTo]. */
     @JavascriptInterface
-    fun call(number: String): Boolean {
-        val uri = android.net.Uri.parse("tel:" + android.net.Uri.encode(number))
-        val direct = activity.checkSelfPermission(android.Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
-        return try {
-            activity.startActivity(Intent(if (direct) Intent.ACTION_CALL else Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
-        } catch (e: Exception) {
-            try { activity.startActivity(Intent(Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (e2: Exception) { false }
-        }
+    fun call(number: String): Boolean = callTo(number).let { it == "bt" || it == "app" || it == "sim" }
+
+    /**
+     * 5.4.1: zavolá číslo z rychlé volby přes Bluetooth telefon rádia (nebo přes SIM rádia, když to Jakub zvolí).
+     * Vrací "bt" | "app" (otevřena aplikace telefonu, číslo vytočit v ní) | "sim" | "none" | "err:…" – viz [Phone.call].
+     */
+    @JavascriptInterface
+    fun callTo(number: String): String = try {
+        Phone.call(activity, number, prefs().getString("call_via", "bt") ?: "bt")
+    } catch (e: Throwable) { "err:" + (e.message ?: e.javaClass.simpleName) }
+
+    /** 5.4.1: kudy volat – "bt" (Bluetooth telefon rádia, výchozí) nebo "sim" (Android přes SIM rádia). */
+    @JavascriptInterface
+    fun setCallVia(v: String) { prefs().edit().putString("call_via", if (v == "sim") "sim" else "bt").apply() }
+
+    /** 5.4.1: aplikace telefonu rádia (název + balíček), nebo "". */
+    @JavascriptInterface
+    fun phoneName(): String = Phone.name(activity)
+
+    /** 5.4.1: seznam aplikací pro ruční výběr telefonu (stejný tvar jako [climateApps]). */
+    @JavascriptInterface
+    fun phoneApps(): String = Phone.apps(activity)
+
+    @JavascriptInterface
+    fun setPhoneApp(pkg: String, cls: String): Boolean = Phone.setApp(activity, pkg, cls)
+
+    /** 5.4.1: stav hovoru Androidu {st: idle|ring|off, t: začátek v ms}. */
+    @JavascriptInterface
+    fun callState(): String = Phone.json()
+
+    /** 5.4.1: červené sluchátko v liště hovoru. "ok" | "key" | "perm" | "none". */
+    @JavascriptInterface
+    fun endCall(): String {
+        val r = Phone.end(activity)
+        if (r == "perm") activity.runOnUiThread { try { activity.requestPermissions(arrayOf(android.Manifest.permission.ANSWER_PHONE_CALLS), 8) } catch (e: Exception) { } }
+        return r
     }
+
+    /** 5.4.1: otevře aplikaci telefonu rádia (obrazovka hovoru). */
+    @JavascriptInterface
+    fun openPhoneApp(): Boolean = try {
+        val r = Phone.current(activity) ?: throw IllegalStateException()
+        activity.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            .setComponent(android.content.ComponentName(r.activityInfo.packageName, r.activityInfo.name)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+    } catch (e: Exception) { false }
+
+    /** 5.4.1: zkusí otevřít libovolnou aplikaci ze seznamu (tlačítko Vyzkoušet u výběru klimatizace / telefonu). */
+    @JavascriptInterface
+    fun tryApp(pkg: String, cls: String): Boolean = try {
+        activity.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            .setComponent(android.content.ComponentName(pkg, cls)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+    } catch (e: Exception) { false }
+
+    // ----- 5.4.1: horní lišta Meridianu – stav a zapnutí z Nastavení (bod A1) -----
+    /** {perm: má WRITE_SECURE_SETTINGS, want: není vypnutá, on: povolená v Androidu, run: běží, pc: policy_control, err: poslední chyba}. */
+    @JavascriptInterface
+    fun barState(): String = Bar.state(activity)
+
+    /** Zapnout / vypnout horní lištu Meridianu (zapnutí zruší i vypnutí podržením Domů). */
+    @JavascriptInterface
+    fun setBar(on: Boolean): String {
+        if (on) Bar.on(activity) else Bar.disable(activity)
+        return Bar.state(activity)
+    }
+
+    // ----- 5.4.1: záznam pádu -----
+    /** Cesta k souboru s pádem z minula (uloží se do Stažených), nebo "". */
+    @JavascriptInterface
+    fun lastCrash(): String = Crash.take(activity)
 
     /** Telefon rádia: keypad (vytáčení), contacts (kontakty), log (poslední hovory). */
     @JavascriptInterface
@@ -482,6 +548,10 @@ class Bridge(private val activity: Activity, private val web: WebView) {
     @JavascriptInterface
     fun canLog(): String = can.logText()
 
+    /** 5.4.1: značka do záznamu rámců (např. „Ruční brzda zatažena“) – podle ní se v záznamu najde správný bajt (bod C3). */
+    @JavascriptInterface
+    fun canMark(text: String) = can.mark(text)
+
     /** 4.7.0: protokol OBD z Nastavení: auto | can | kwp (platí od dalšího připojení). */
     @JavascriptInterface
     fun obdProto(p: String) { obd.proto = p }
@@ -503,7 +573,8 @@ class Bridge(private val activity: Activity, private val web: WebView) {
             lastPush[type] = now
         }
         val js = "window.meridianNative && window.meridianNative(${JSONObject.quote(type)}, ${JSONObject.quote(data)})"
-        web.post { web.evaluateJavascript(js, null) }
+        val w = web // 5.4.1: po pádu vykreslování se WebView vymění – posílat do té aktuální
+        w.post { try { w.evaluateJavascript(js, null) } catch (e: Throwable) { } }
     }
 
     private companion object {

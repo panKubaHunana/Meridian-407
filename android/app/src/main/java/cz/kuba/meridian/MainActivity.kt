@@ -14,6 +14,7 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import androidx.webkit.WebViewAssetLoader
@@ -32,31 +33,8 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Soubory z APK se načítají přes https://appassets.androidplatform.net – stálá adresa,
-        // takže uložená data (kniha jízd, nastavení) zůstávají i po aktualizaci.
-        val loader = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
-            .build()
-        web = WebView(this).apply {
-            setBackgroundColor(Color.BLACK)
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.mediaPlaybackRequiresUserGesture = false // zvuk výstrahy i bez klepnutí
-            settings.textZoom = 100 // písmo podle Meridianu, ne podle nastavení systému
-            settings.useWideViewPort = false
-            overScrollMode = View.OVER_SCROLL_NEVER
-            isVerticalScrollBarEnabled = false
-            isHorizontalScrollBarEnabled = false
-            webChromeClient = WebChromeClient()
-            webViewClient = object : WebViewClientCompat() {
-                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                    loader.shouldInterceptRequest(request.url)
-
-                // Odkazy mimo Meridian se neotevírají uvnitř (např. mapy), jen soubory z APK.
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                    request.url.host != "appassets.androidplatform.net"
-            }
-        }
+        Crash.install(this) // 5.4.1: příčina pádu se uloží a po dalším spuštění je ve Stažených
+        web = makeWeb()
         bridge = Bridge(this, web)
         web.addJavascriptInterface(bridge, "MeridianAndroid")
         // 4.5.1: jedno GPS pro celou aplikaci (běží i na pozadí), zapalování a počítadla km v [Drive]
@@ -64,6 +42,8 @@ class MainActivity : Activity() {
         Upload.init(this) // 5.2.0: fronta nahrávání Knihy jízd na GitHub
         Gps.sink = { lat, lon, speedKmh, heading -> bridge.push("gps", "$lat,$lon,$speedKmh,$heading") }
         NowPlaying.sink = { j -> bridge.push("media", j) } // 4.8.0: hudba
+        Phone.sink = { j -> bridge.push("call", j) } // 5.4.1: lišta hovoru
+        Phone.init(this)
         // Firmware rádia (QF) dává každé aplikaci jen rámeček [0,160]–[768,870] mezi svými lištami
         // (StatusBar 160 px, com.qf.navigationbar 154 px). Pokus o celou obrazovku 768 × 1024 (4.3.7).
         @Suppress("DEPRECATION")
@@ -86,6 +66,60 @@ class MainActivity : Activity() {
         bridge.can.start()
         share(intent, false)
         pendingGo = intent?.getStringExtra(EXTRA_GO)
+    }
+
+    /**
+     * WebView s Meridianem. Soubory z APK se načítají přes https://appassets.androidplatform.net – stálá adresa,
+     * takže uložená data (kniha jízd, nastavení) zůstávají i po aktualizaci.
+     */
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun makeWeb(): WebView {
+        val loader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+        return WebView(this).apply {
+            setBackgroundColor(Color.BLACK)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false // zvuk výstrahy i bez klepnutí
+            settings.textZoom = 100 // písmo podle Meridianu, ne podle nastavení systému
+            settings.useWideViewPort = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClientCompat() {
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                    loader.shouldInterceptRequest(request.url)
+
+                // Odkazy mimo Meridian se neotevírají uvnitř (např. mapy), jen soubory z APK.
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                    request.url.host != "appassets.androidplatform.net"
+
+                // 5.4.1: spadne-li vykreslování stránky (málo paměti v rádiu), Android by bez tohohle ukončil
+                // celý Meridian a zůstala by černá obrazovka. Teď se zapíše záznam a stránka se načte znovu.
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    Crash.note(this@MainActivity, "Vykreslování stránky skončilo (" + (if (detail.didCrash()) "pád" else "Android ho ukončil kvůli paměti") + ") – Meridian se načetl znovu")
+                    rebuildWeb(view)
+                    return true
+                }
+            }
+        }
+    }
+
+    /** 5.4.1: nová WebView místo spadlé – most, GPS, CAN box i Kniha jízd běží dál. */
+    private fun rebuildWeb(dead: WebView) {
+        try { (dead.parent as? android.view.ViewGroup)?.removeView(dead); dead.destroy() } catch (e: Throwable) { }
+        try {
+            web = makeWeb()
+            bridge.web = web
+            web.addJavascriptInterface(bridge, "MeridianAndroid")
+            setContentView(web)
+            web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
+        } catch (e: Throwable) {
+            Crash.note(this, "Stránku nejde znovu načíst: " + e)
+            recreate()
+        }
     }
 
     /** 4.8.0: Sdílet → Meridian. Při studeném startu si text vyzvedne stránka (Bridge.takeShare), jinak hned zpráva "share". */
@@ -149,7 +183,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
-        Bar.enable(this) // 5.3.0: lišta Meridianu se zapne i při návratu do Meridianu
+        Bar.enable(this, rebind = true) // 5.3.0: lišta Meridianu se zapne i při návratu do Meridianu; 5.4.1: i když ji rádio vypnulo
+        web.postDelayed({ Bar.enable(this, rebind = true) }, 8_000) // 5.4.1: rádio ji po zapnutí může vypnout až chvíli po startu
         bridge.background = false // 5.1.1: Meridian zase vpředu – plné obnovování
         // Poloha (GPS) a od Androidu 12 i Bluetooth (OBD adaptér) – zeptat se najednou.
         val need = mutableListOf<String>()
@@ -201,8 +236,9 @@ class MainActivity : Activity() {
         bridge.obd.disconnect()
         Gps.sink = null
         NowPlaying.sink = null
+        Phone.sink = null
         Drive.save()
-        web.destroy()
+        try { web.destroy() } catch (e: Throwable) { }
         super.onDestroy()
     }
 

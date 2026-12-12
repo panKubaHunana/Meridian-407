@@ -123,19 +123,55 @@ object Bar {
         c.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == PackageManager.PERMISSION_GRANTED
     fun wanted(c: Context) = !c.getSharedPreferences(PREF, Context.MODE_PRIVATE).getBoolean("bar_off", false)
 
-    /** Rádio při startu služby přístupnosti maže – Meridian si tu svou zapíše znovu. */
-    fun enable(c: Context) {
-        if (!allowed(c) || !wanted(c)) return
+    @Volatile private var lastRebind = 0L
+
+    /**
+     * Rádio při startu služby přístupnosti maže – Meridian si tu svou zapíše znovu.
+     * 5.4.1 (bod A1 z auta: lišta se neukázala): [rebind] = je-li služba v seznamu, ale neběží, zapíše seznam
+     * znovu bez ní a s ní – Android ji pak spustí. Chyba se uloží a ukáže v Nastavení › Chování aplikace.
+     */
+    fun enable(c: Context, rebind: Boolean = false) {
+        if (!wanted(c)) return
+        if (!allowed(c)) { err(c, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) "Android 11+ lištu nepodporuje" else "chybí povolení WRITE_SECURE_SETTINGS (adb pm grant)"); return }
         try {
             val cr = c.contentResolver
             val list = (Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: "")
-                .split(':').filter { it.isNotBlank() }
-            if (name(c) !in list) Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, (list + name(c)).joinToString(":"))
+                .split(':').filter { it.isNotBlank() && it != "null" }
+            val has = name(c) in list
+            val now = SystemClock.elapsedRealtime()
+            if (has && rebind && BarService.view == null && now - lastRebind > 20_000) {
+                lastRebind = now
+                Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, list.filter { it != name(c) }.joinToString(":"))
+                Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, list.joinToString(":"))
+            } else if (!has) Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, (list + name(c)).joinToString(":"))
             Settings.Secure.putInt(cr, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
             // Lišta rádia nahoře pryč pro všechny aplikace, klimatizace dole zůstane.
             if (Settings.Global.getString(cr, "policy_control") != "immersive.status=*")
                 Settings.Global.putString(cr, "policy_control", "immersive.status=*")
-        } catch (e: Throwable) { }
+            err(c, "")
+        } catch (e: Throwable) { err(c, e.message ?: e.javaClass.simpleName) }
+    }
+
+    /** 5.4.1: zapnutí z Nastavení – zruší vypnutí podržením Domů a lištu spustí. */
+    fun on(c: Context) {
+        c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putBoolean("bar_off", false).apply()
+        lastRebind = 0L
+        enable(c, rebind = true)
+    }
+
+    private fun err(c: Context, m: String) { c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString("bar_err", m).apply() }
+
+    /** 5.4.1: stav pro Nastavení (JSON). */
+    fun state(c: Context): String {
+        val o = org.json.JSONObject()
+        try {
+            val cr = c.contentResolver
+            val list = Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+            o.put("perm", allowed(c)).put("want", wanted(c)).put("on", list.split(':').contains(name(c)))
+                .put("run", BarService.view != null).put("pc", Settings.Global.getString(cr, "policy_control") ?: "")
+                .put("err", c.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString("bar_err", "") ?: "")
+        } catch (e: Throwable) { o.put("err", e.message ?: "") }
+        return o.toString()
     }
 
     fun disable(c: Context) {

@@ -2,6 +2,14 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 5.4.1 – 12. 12. 2026 (návrh: opravy z kontroly v autě)
+- Telefon: rychlá volba volá přes Bluetooth telefon rádia (už ne přes SIM rádia), během hovoru lišta s délkou a červeným sluchátkem
+- Horní lišta: stav a tlačítko Zapnout v Nastavení › Chování aplikace, lišta se sama znovu spustí, když ji rádio vypne
+- Plochy: plynulejší přechod mezi plochami
+- Klimatizace a CAN box: výběr aplikace s tlačítkem Zkusit, značky do záznamu rámců, záznam se uloží bez sdílení
+- Pád aplikace se uloží do Stažených a Meridian se po pádu stránky sám znovu načte
+- Neověřeno v autě: aplikace Bluetooth telefonu rádia, ukončení hovoru z lišty, opětovné spuštění horní lišty
+
 ## 5.4.0 – 12. 12. 2026 (návrh: další vzhledy widgetů)
 - Widgety: 16 nových vzhledů – rychloměr, hodiny, počasí, hudba, kontrola vozu, stav vozu a chybové kódy
 - Úprava plochy: tlačítko Vzhled přepne vybraný widget na jiný vzhled, v katalogu jsou vzhledy hned za původním widgetem

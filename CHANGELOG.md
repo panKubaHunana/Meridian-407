@@ -2,6 +2,16 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 5.4.0 – 12. 12. 2026 (návrh: další vzhledy widgetů)
+- Widgety: 16 nových vzhledů – rychloměr, hodiny, počasí, hudba, kontrola vozu, stav vozu a chybové kódy
+- Úprava plochy: tlačítko Vzhled přepne vybraný widget na jiný vzhled, v katalogu jsou vzhledy hned za původním widgetem
+- Počasí: nový widget s předpovědí na 5 dní, klepnutím otevřeš okno Počasí
+
+## 5.4.0 – 12. 12. 2026 (návrh: další vzhledy widgetů)
+- Widgety: 16 nových vzhledů – rychloměr, hodiny, počasí, hudba, kontrola vozu, stav vozu a chybové kódy
+- Úprava plochy: tlačítko Vzhled přepne vybraný widget na jiný vzhled, v katalogu jsou vzhledy hned za původním widgetem
+- Počasí: nový vzhled s předpovědí na 5 dní, klepnutím otevřeš okno Počasí
+
 ## 5.3.1 – 12. 12. 2026 (Domů z widgetů, černá horní lišta)
 - Domů: rychlá volba, rychloměr, hodiny s počasím a Model 407 jsou widgety – přesuneš, zvětšíš, odebereš nebo přidáš je sám (Upravit plochu)
 - Horní lišta: nový černý vzhled s chromovými tlačítky, 4 vlevo a 2 vpravo

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Meridian 5.3.1 – sandbox</title>
+<title>Meridian 5.4.0 – sandbox</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -903,6 +903,97 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .hw[data-w="apps"] .tile img,.hw[data-w="apps"] .tile i{width:56px;height:56px;border-radius:16px}
 .hw[data-w="apps"] .tile i{display:flex;align-items:center;justify-content:center;font:600 22px Inter,sans-serif;font-style:normal;color:var(--c);background:color-mix(in srgb,var(--c) 22%,rgba(255,255,255,.04))}
 .hw[data-w="apps"] .tile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== 5.4.0: další vzhledy widgetů (velikost podle widgetu, cq jednotky) ===== */
+.vsd,.vsr,.vsm,.vca,.vcb,.vcc,.vwb,.vwf,.vma,.vmm,.vkr,.vkl,.vci,.vcs,.vdb,.vdl{position:absolute;inset:0;color:#EEF2F6}
+.vsd{display:flex;flex-direction:column;justify-content:center;gap:5cqh;padding:6cqh 7cqw}
+.vsd .n{display:flex;align-items:baseline;gap:2cqw}.vsd .n b{font-size:min(30cqw,52cqh);font-weight:200;line-height:.9;font-variant-numeric:tabular-nums}
+.vsd .n small{font-size:clamp(11px,min(5cqw,9cqh),18px);color:#AEB8C5;letter-spacing:.08em}
+.vsd .sgm{display:flex;gap:1.1cqw;height:min(9cqh,22px)}.vsd .sgm i{flex:1;border-radius:3px;background:rgba(255,255,255,.08);transition:background .3s,box-shadow .3s}
+.vsd .sgm i.on{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.vsd .lm,.vsm .lm{position:absolute;right:6cqw;top:8cqh;width:min(17cqw,26cqh);height:min(17cqw,26cqh);border-radius:50%;border:min(1.6cqw,2.6cqh) solid #E5484D;background:#fff;color:#111;font:700 min(6cqw,9cqh) Inter,sans-serif;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.vsr svg{position:absolute;inset:3%;width:94%;height:94%;overflow:visible}
+.vsr .dk2{fill:rgba(10,13,17,.55);stroke:rgba(255,255,255,.06);stroke-width:1}
+.vsr .trk{fill:none;stroke:rgba(255,255,255,.08);stroke-width:16;stroke-linecap:round}
+.vsr .arc{fill:none;stroke:var(--ac,#3DDC84);stroke-width:16;stroke-linecap:round;filter:drop-shadow(0 0 10px var(--ac,#3DDC84));transition:stroke-dashoffset .5s,stroke .8s}
+.vsr .v{fill:#F3F6F8;font:200 64px Inter,sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums}.vsr .u{fill:#AEB8C5;font:400 13px Inter,sans-serif;letter-spacing:.1em;text-anchor:middle}
+.vsr .lm circle{fill:#fff;stroke:#E5484D;stroke-width:4}.vsr .lm text{fill:#111;font:700 13px Inter,sans-serif;text-anchor:middle}
+.vsm{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 8cqw;gap:3cqh}
+.vsm b{font-size:min(34cqw,62cqh);font-weight:300;line-height:.9;font-variant-numeric:tabular-nums}.vsm div span{font-size:clamp(10px,5cqw,16px);color:#AEB8C5;margin-left:2cqw}
+.vsm .ln{display:block;height:4px;width:0;border-radius:2px;background:var(--ac);box-shadow:0 0 10px var(--ac);transition:width .5s,background .8s}
+.vca svg{position:absolute;inset:5%;width:90%;height:90%}
+.vca .fc{fill:rgba(8,11,15,.55);stroke:rgba(255,255,255,.12);stroke-width:2}
+.vca .tk line{stroke:rgba(225,232,240,.35);stroke-width:1.5}.vca .tk line.b{stroke:#E8EDF2;stroke-width:3.5;stroke-linecap:round}
+.vca .h{stroke:#F3F6F8;stroke-width:7;stroke-linecap:round}.vca .m{stroke:#F3F6F8;stroke-width:4.5;stroke-linecap:round}.vca .s{stroke:#4FB8F0;stroke-width:2;stroke-linecap:round}
+.vca .c{fill:#4FB8F0}.vca .dt{fill:#9AA5B2;font:600 12px Inter,sans-serif;letter-spacing:.12em;text-anchor:middle}
+.vcb{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3cqh}
+.vcb .t{display:flex;align-items:center;font-size:min(26cqw,62cqh);line-height:.9;font-variant-numeric:tabular-nums}
+.vcb .t b{font-weight:700}.vcb .t i{font-style:normal;font-weight:200;color:#4FB8F0;margin:0 .04em;animation:blink 2s steps(1) infinite}.vcb .t span{font-weight:200;color:#C9D2DD}
+@keyframes blink{50%{opacity:.25}}
+.vcb .d{font-size:clamp(11px,min(5cqw,11cqh),18px);color:#AEB8C5}
+.vcc{display:flex;align-items:center;gap:6cqw;padding:0 7cqw}
+.vcc .sh{flex:none;width:min(36cqw,78cqh);aspect-ratio:1;border-radius:16%;overflow:hidden;background:#F3F5F7;color:#111;display:flex;flex-direction:column;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.vcc .sh em{font:700 min(4cqw,8.5cqh) Inter,sans-serif;font-style:normal;letter-spacing:.06em;background:#E5484D;color:#fff;text-align:center;padding:5% 0}
+.vcc .sh b{flex:1;display:flex;align-items:center;justify-content:center;font-size:min(20cqw,42cqh);font-weight:600;line-height:1}
+.vcc .r{display:flex;flex-direction:column;min-width:0}.vcc .r b{font-size:min(15cqw,34cqh);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
+.vcc .wd{font-size:clamp(12px,min(5.5cqw,12cqh),20px);margin-top:3cqh}.vcc small{font-size:clamp(10px,min(3.8cqw,8cqh),14px);color:#8F9AA7;margin-top:1cqh}
+.vwb{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto auto;column-gap:5cqw;padding:7cqh 7cqw;cursor:pointer;background:linear-gradient(160deg,rgba(79,163,255,.18),rgba(255,197,49,.08))}
+.vwb .wi{grid-row:span 4;align-self:center;width:min(38cqw,62cqh);height:min(38cqw,62cqh)}.vwb .wi svg{width:100%;height:100%}
+.vwb .t{font-size:min(26cqw,40cqh);font-weight:200;line-height:1;align-self:end}.vwb .d{font-size:clamp(12px,min(6cqw,9cqh),20px)}
+.vwb small{font-size:clamp(10px,min(4cqw,6.5cqh),14px);color:#8F9AA7}.vwb .p{color:#AEB8C5}
+.vwf{display:flex;flex-direction:column;padding:5cqh 5cqw;gap:4cqh;cursor:pointer}
+.vwf .nw{display:flex;align-items:center;gap:3cqw}.vwf .nw .wi{width:min(14cqw,26cqh);height:min(14cqw,26cqh);flex:none}.vwf .wi svg{width:100%;height:100%}
+.vwf .nw .t{font-size:min(12cqw,24cqh);font-weight:200;line-height:1}.vwf .nw div{display:flex;flex-direction:column}.vwf .d{font-size:clamp(12px,3.6cqw,18px)}.vwf .p{font-size:clamp(10px,2.8cqw,13px);color:#8F9AA7}
+.vwf .ds{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2cqw;border-top:1px solid rgba(255,255,255,.08);padding-top:3cqh}
+.vwf .ds .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(10px,2.8cqw,14px);color:#AEB8C5;background:none;padding:0;box-shadow:none}
+.vwf .ds svg{width:min(9cqw,20cqh);height:min(9cqw,20cqh);margin:1cqh 0}.vwf .ds b{font-size:clamp(12px,3.4cqw,18px);font-weight:500;color:#EEF2F6}.vwf .ds small{font-size:clamp(10px,2.6cqw,13px);color:#8F9AA7}
+.vwf .ds p{grid-column:1/-1;align-self:center;text-align:center;color:#8F9AA7;font-size:13px}
+.vma .art{position:absolute;inset:0;width:auto;height:auto;border-radius:0;box-shadow:none;background-size:cover}.vma .art.em,.vmm .art.em{background:linear-gradient(135deg,#7B3FF2,#FF4E8A 55%,#FF9A3D)!important}
+.vma .sh2{position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(5,7,10,.85))}
+.vma .tt{position:absolute;left:6cqw;right:6cqw;bottom:calc(10cqh + min(18cqw,20cqh));display:flex;flex-direction:column;cursor:pointer}
+.vma .tt b,.vmm .tt b{font-size:clamp(14px,min(7cqw,8cqh),24px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vma .tt span,.vmm .tt span{font-size:clamp(11px,min(4.5cqw,5.5cqh),16px);color:#C9D2DD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vma .mb{position:absolute;left:4cqw;right:4cqw;bottom:6cqh;display:flex;justify-content:space-between;align-items:center}
+.vma .mb button,.vmm .mb button{border:0;background:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;width:min(18cqw,20cqh);height:min(18cqw,20cqh);padding:0}
+.vma .mb svg,.vmm .mb svg{width:52%;height:52%;pointer-events:none}.vma .mb .pl,.vmm .mb .pl{border-radius:50%;background:#fff;color:#111}
+.vma .pg,.vmm .pg{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.12)}.vma .pg i,.vmm .pg i{display:block;height:100%;background:#FF4E8A;transition:width .5s linear}
+.vmm{display:flex;align-items:center;gap:3cqw;padding:0 3cqw}
+.vmm .art{flex:none;width:min(20cqw,76cqh);height:auto;aspect-ratio:1;border-radius:12px;box-shadow:none;background-size:cover}
+.vmm .tt{flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer}.vmm .mb{display:flex;gap:1cqw}.vmm .mb button{width:min(11cqw,56cqh);height:min(11cqw,56cqh)}
+.vkr{display:flex;align-items:center;gap:6cqw;padding:5cqh 6cqw;--k:#4FB8F0}.vkr.ok{--k:#3DDC84}.vkr.warn{--k:#FF9A5C}.vkr.na{--k:#8F9AA7}
+.vkr .rg{position:relative;flex:none;width:min(40cqw,84cqh);aspect-ratio:1}.vkr svg{width:100%;height:100%;transform:rotate(-90deg)}
+.vkr .tr{fill:none;stroke:rgba(255,255,255,.08);stroke-width:9}.vkr .pr{fill:none;stroke:var(--k);stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--k));transition:stroke-dashoffset .3s,stroke .5s}
+.vkr .ri{position:absolute;inset:30%;color:var(--k)}.vkr .ri svg{width:100%;height:100%;transform:none}
+.vkr .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.5cqh}.vkr h4,.vkl h4,.vci h4,.vdb h4,.vdl h4{font-size:12.5px;font-weight:500;letter-spacing:.07em;color:#C3CCD7}
+.vkr .tx b{font-size:clamp(15px,min(5.2cqw,11cqh),26px);line-height:1.15;font-weight:400;color:var(--k)}.vkr small{font-size:12px;color:#8F9AA7}.vkr .vrun{flex:none;margin-top:2cqh;max-width:260px}
+@container (max-aspect-ratio:1/1){.vkr{flex-direction:column;justify-content:center;gap:3cqh}.vkr .rg{width:min(60cqw,42cqh)}.vkr .tx{align-items:center;text-align:center;flex:none;width:100%}.vkr .vrun{width:100%}}
+.vkl{display:flex;flex-direction:column;padding:14px 16px 12px;gap:8px}.vkl h4{display:flex;justify-content:space-between}.vkl h4 span,.vci h4 span,.vdl h4 span{letter-spacing:0;color:#8F9AA7;font-weight:400}
+.vkl ul{list-style:none;flex:1;display:flex;flex-direction:column;justify-content:space-around;min-height:0}
+.vkl li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;border-top:1px solid rgba(255,255,255,.06);padding:3px 0}
+.vkl li i{grid-row:span 2;width:12px;height:12px;border-radius:50%;background:#3DDC84;box-shadow:0 0 8px #3DDC84}
+.vkl li b{font-size:clamp(13px,4.5cqh,17px);font-weight:500}.vkl li span{font-size:clamp(11px,3.6cqh,13.5px);color:#8F9AA7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vkl li.warn i{background:#FF9A5C;box-shadow:0 0 8px #FF9A5C}.vkl li.warn span{color:#FF9A5C}.vkl li.na i,.vkl li.wait i{background:#5D6772;box-shadow:none}
+.vkl li.run i{background:#4FB8F0;box-shadow:0 0 10px #4FB8F0;animation:blink 1s steps(1) infinite}.vkl .vrun{flex:none;height:40px}
+.vci{display:flex;flex-direction:column;padding:14px 14px 12px;gap:10px}.vci h4{display:flex;justify-content:space-between}
+.vci .g{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:8px;min-height:0}
+.vci .g div{border-radius:14px;background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#3DDC84;text-align:center;min-width:0}
+.vci .g svg{width:min(9cqw,15cqh);height:min(9cqw,15cqh)}.vci .g b{font-size:clamp(10px,2.9cqw,13px);font-weight:500;color:#E6EBF0;white-space:nowrap}.vci .g span{font-size:clamp(9px,2.5cqw,12px);color:#8F9AA7}
+.vci .g .wr{color:#FF9A5C;background:rgba(255,154,92,.12)}.vci .g .wr span{color:#FF9A5C}.vci .g .on{color:#FFC531}.vci .g .na{color:#5D6772}
+.vcs{display:flex;align-items:center;gap:6cqw;padding:0 7cqw;--k:#3DDC84}.vcs.wr{--k:#FF9A5C}.vcs.na{--k:#8F9AA7}
+.vcs .lk{flex:none;width:min(26cqw,58cqh);height:min(26cqw,58cqh);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--k) 40%,transparent),0 0 24px color-mix(in srgb,var(--k) 25%,transparent)}
+.vcs .lk svg{width:50%;height:50%}.vcs .tx{display:flex;flex-direction:column;gap:1cqh;min-width:0}
+.vcs .tx b{font-size:clamp(16px,min(8cqw,15cqh),30px);font-weight:500;color:var(--k)}.vcs .tx>span{font-size:clamp(11px,min(4cqw,8cqh),15px);color:#AEB8C5}
+.vcs .cp{display:flex;flex-wrap:wrap;gap:6px;margin-top:1cqh}.vcs .cp em{font-style:normal;font-size:12px;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.07);color:#AEB8C5}.vcs .cp em.on{background:rgba(255,197,49,.16);color:#FFC531}
+.vdb{display:flex;align-items:center;gap:6cqw;padding:0 6cqw;--k:#8F9AA7}.vdb.ok{--k:#3DDC84}.vdb.wr{--k:#FF9A5C}
+.vdb .cn{flex:none;width:min(34cqw,64cqh);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 min(1.6cqw,3cqh) var(--k),0 0 22px color-mix(in srgb,var(--k) 30%,transparent)}
+.vdb .cn b{font-size:min(15cqw,28cqh);font-weight:300;line-height:1;color:var(--k)}.vdb .cn small{font-size:12px;color:#AEB8C5}
+.vdb .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2cqh}.vdb .tx>span{font-size:clamp(12px,min(4cqw,8cqh),15px);color:#C9D2DD;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vdb .bt,.vdl .bt{display:flex;gap:8px}
+.vdl{display:flex;flex-direction:column;padding:14px 14px 12px;gap:8px}.vdl h4{display:flex;justify-content:space-between}
+.vdl ul{list-style:none;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.vdl li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:12px;background:rgba(255,154,92,.10);cursor:pointer;font-size:13px;color:#C9D2DD}
+.vdl li b{color:#FF9A5C;font-weight:600;flex:none}.vdl li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vdl li.ok{background:rgba(61,220,132,.10);color:#3DDC84;cursor:default}.vdl li.em{background:rgba(255,255,255,.05);color:#8F9AA7;cursor:default}
+.pv .vrun,.pv .vdb .bt,.pv .vdl .bt{display:none}
 /* ===== 5.3.0: všechny plochy odemčené – widgety leží nad pevným obsahem, pod okny ===== */
 .page>.grid{z-index:2;pointer-events:none}
 .page>.grid .wg{pointer-events:auto}
@@ -924,6 +1015,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
         <div class="row">
           <button class="eb" id="bAdd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Přidat</button>
           <button class="eb" id="bUndo" type="button" aria-label="Krok zpět"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></button>
+          <button class="eb" id="bVar" type="button" aria-label="Změnit vzhled vybraného widgetu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 100 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H16a5 5 0 005-5c0-4-4-7.7-9-7.7z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>Vzhled</button>
           <button class="eb" id="bDel" type="button" aria-label="Smazat vybraný widget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
           <button class="eb go" id="bDone" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Hotovo</button>
         </div>
@@ -944,7 +1036,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 5.3.1</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 5.4.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -1318,7 +1410,7 @@ function end(e) {
   dragging = false; screen.classList.remove('drag');
   if (!axis) {
     if (editing && !downEl.closest('.wg')) { sel = null; renderAll(); }
-    else if (!editing) { const wg = downEl.closest('.wg'); if (wg && !(TYPES[wg.dataset.type] || {}).noOpen && performance.now() - st < 600) openWidget(wg); }
+    else if (!editing) { const wg = downEl.closest('.wg'); if (wg && !wg.classList.contains('noopen') && performance.now() - st < 600) openWidget(wg); }
     return;
   }
   const dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale, dt = performance.now() - st;
@@ -1406,6 +1498,8 @@ const gridOf = id => world.querySelector(`.page[data-id="${id}"] .grid`);
 const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const gcn = () => GC - (cur.rc || 0);
 // 5.1.1: widget neznámého typu nebo s poškozenou polohou (např. z jiné verze) se přeskočí – nesmí shodit celou plochu ani blokovat místo
+// 5.4.0: widget s vybraným vzhledem (w.v) – vlastnosti vzhledu přepíšou vlastnosti typu
+const tv = w => { const t = TYPES[w.type], V = globalThis.MERIDIAN_VAR, v = w && w.v && V && V[w.type + ':' + w.v]; return v ? Object.assign({}, t, v) : t; };
 const wOk = w => !!(w && TYPES[w.type] && [w.x, w.y, w.w, w.h].every(Number.isFinite));
 const fits = (r, skip) => r.x >= 0 && r.y >= (cur.res || 0) && r.x + r.w <= gcn() && r.y + r.h <= GR && !list().some(o => o.id !== skip && wOk(o) && hit(r, o));
 function say(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), Math.max(1800, Math.min(6000, String(t).length * 55))); } // 5.1.0: delší text = déle vidět
@@ -1416,18 +1510,19 @@ function renderPage(pid) {
     if (!wOk(w)) continue; // 5.1.1: neznámý / poškozený widget přeskočit (zůstane uložený, nic se nemaže)
     try {
       const el = document.createElement('div');
-      el.className = 'wg' + (TYPES[w.type].bare ? ' bare' : '') + (editing && pid === cur.id && sel === w.id ? ' sel' : '');
+      const T = tv(w);
+      el.className = 'wg' + (T.bare ? ' bare' : '') + (T.noOpen ? ' noopen' : '') + (editing && pid === cur.id && sel === w.id ? ' sel' : '');
       el.dataset.id = w.id; el.dataset.type = w.type;
       Object.assign(el.style, { left: w.x * C + 'px', top: w.y * CY + 'px', width: w.w * C + 'px', height: w.h * CY + 'px' });
-      el.innerHTML = '<div class="in">' + TYPES[w.type].html(w) + '</div><span class="sz"></span><div class="rs" aria-hidden="true"></div>';
+      el.innerHTML = '<div class="in">' + T.html(w) + '</div><span class="sz"></span><div class="rs" aria-hidden="true"></div>';
       el.querySelector('.sz').textContent = w.w + ' × ' + w.h;
       g.appendChild(el);
-      if (TYPES[w.type].upd) TYPES[w.type].upd(el, w);
+      if (T.upd) T.upd(el, w);
     } catch (e) { /* chyba jednoho widgetu nesmí zastavit ostatní */ }
   }
   tick();
 }
-function renderAll() { for (const p of PAGES) if (!p.fixed) renderPage(p.id); bDel.disabled = !sel; bUndo.disabled = !undo.length; }
+function renderAll() { for (const p of PAGES) if (!p.fixed) renderPage(p.id); bDel.disabled = !sel; bUndo.disabled = !undo.length; const sw = sel && list().find(o => o.id === sel); bVar.disabled = !(sw && TYPES[sw.type] && TYPES[sw.type].vars); }
 function remember() { undo.push(JSON.stringify(layout)); if (undo.length > 40) undo.shift(); }
 
 function tick() {
@@ -1483,7 +1578,7 @@ function editDown(e) {
   const w = list().find(o => o.id === el.dataset.id); if (!w) return false;
   sel = w.id;
   for (const x of gridOf(cur.id).children) x.classList.toggle('sel', x === el);
-  bDel.disabled = false;
+  bDel.disabled = false; bVar.disabled = !(TYPES[w.type] && TYPES[w.type].vars);
   op = { kind: e.target.closest('.rs') ? 'size' : 'move', el, w, sx: e.clientX, sy: e.clientY, r: { ...w } };
   el.classList.add('mv');
   screen.setPointerCapture(e.pointerId);
@@ -1491,7 +1586,7 @@ function editDown(e) {
 }
 function editMove(e) {
   const dx = (e.clientX - op.sx) / scale, dy = (e.clientY - op.sy) / scale, w = op.w, el = op.el;
-  const min = TYPES[w.type].min;
+  const min = tv(w).min;
   if (op.kind === 'move') {
     el.style.transform = `translate(${dx}px, ${dy}px)`;
     op.r = { ...w, x: Math.round(w.x + dx / C), y: Math.round(w.y + dy / CY) };
@@ -1533,17 +1628,33 @@ function buildCat() {
     b.addEventListener('click', () => addWidget(k));
     cat.appendChild(b);
     if (t.upd) t.upd(b.querySelector('.pv'), {});
+    for (const [v, vn] of (t.vars || []).slice(1)) { // 5.4.0: další vzhledy hned za původním
+      const T = tv({ type: k, v }), c = document.createElement('button'); c.type = 'button'; c.className = 'ci'; c.dataset.type = k; c.dataset.v = v;
+      c.innerHTML = '<div class="pv">' + T.html({ v }) + '</div><b></b><span></span>';
+      c.querySelector(':scope > b').textContent = t.name + ' · ' + vn; c.querySelector(':scope > span').textContent = 'Vzhled ' + vn.toLowerCase() + ' · ' + t.desc;
+      c.addEventListener('click', () => addWidget(k, v)); cat.appendChild(c);
+      if (T.upd) try { T.upd(c.querySelector('.pv'), { v }); } catch (e) { /* náhled bez dat */ }
+    }
   }
 }
-function addWidget(k) {
-  const t = TYPES[k];
+function addWidget(k, v) {
+  const t = v ? tv({ type: k, v }) : TYPES[k];
   for (const [ww, hh] of [t.def, t.min]) for (let y = cur.res || 0; y + hh <= GR; y++) for (let x = 0; x + ww <= gcn(); x++) {
-    const r = { id: 'w' + Date.now().toString(36), type: k, x, y, w: ww, h: hh };
-    if (fits(r)) { remember(); list().push(r); sel = r.id; save(); sheet.classList.remove('on'); renderAll(); say(t.name + ': přidáno'); return; }
+    const r = { id: 'w' + Date.now().toString(36), type: k, x, y, w: ww, h: hh }; if (v) r.v = v;
+    if (fits(r)) { remember(); list().push(r); sel = r.id; save(); sheet.classList.remove('on'); renderAll(); say((v ? TYPES[k].name + ' · ' + t.vars.find(x => x[0] === v)[1] : t.name) + ': přidáno'); return; }
   }
   say('Na ploše už není místo');
 }
-const bDel = document.getElementById('bDel'), bUndo = document.getElementById('bUndo');
+const bDel = document.getElementById('bDel'), bUndo = document.getElementById('bUndo'), bVar = document.getElementById('bVar');
+// 5.4.0: Vzhled – přepne vybraný widget na další vzhled (když potřebuje víc místa a vedle je volno, sám se zvětší)
+bVar.addEventListener('click', () => {
+  const w = sel && list().find(o => o.id === sel), vs = w && TYPES[w.type] && TYPES[w.type].vars;
+  if (!vs) { say(w ? 'Tento widget má jen jeden vzhled' : 'Nejdřív klepni na widget'); return; }
+  const i = vs.findIndex(x => x[0] === (w.v || '')), [nv, nn] = vs[(i + 1) % vs.length], m = tv({ type: w.type, v: nv }).min;
+  const r = { ...w, w: Math.max(w.w, m[0]), h: Math.max(w.h, m[1]) };
+  if ((r.w !== w.w || r.h !== w.h) && !fits(r, w.id)) { say(nn + ': potřebuje aspoň ' + m[0] + ' × ' + m[1] + ', udělej místo'); return; }
+  remember(); w.w = r.w; w.h = r.h; if (nv) w.v = nv; else delete w.v; save(); renderAll(); say('Vzhled: ' + nn);
+});
 document.getElementById('bAdd').addEventListener('click', () => { buildCat(); sheet.classList.add('on'); tick(); });
 document.getElementById('bClose').addEventListener('click', () => sheet.classList.remove('on'));
 document.getElementById('bDone').addEventListener('click', () => setEdit(false));
@@ -2220,6 +2331,122 @@ function hcarUpd(el) {
   const wn = (D.warnings || []).length + (D.dtc || []).length;
   row('warn', !can && !D.obd ? 'na' : wn ? 'wr' : 'ok', !can && !D.obd ? 'bez dat' : wn ? wn + (wn === 1 ? ' výstraha' : wn < 5 ? ' výstrahy' : ' výstrah') : 'žádné');
 }
+// ===== 5.4.0 (Jakub 12. 12. 2026): další vzhledy widgetů – vybíráš v katalogu, u položeného widgetu tlačítkem Vzhled =====
+// TYPES[k].vars = [[klíč, název], …] (první = původní vzhled); VAR['typ:klíč'] přepíše html/upd (případně min, def, bare, noOpen).
+const VAR = globalThis.MERIDIAN_VAR = {};
+const tx = (e, t) => { t = String(t); if (e && e.textContent !== t) e.textContent = t; };
+const vq = (el, s) => el.querySelector(s);
+const spdNow = () => { const v = D.speed || 0, lim = D.limit || 0, r = lim ? v / lim : 0;
+  const h = !lim || r <= .85 ? 140 : r <= 1 ? 140 - (r - .85) / .15 * 92 : r <= 1.12 ? 48 - (r - 1) / .12 * 48 : 0; return { v, lim, col: `hsl(${h.toFixed(0)},88%,56%)` }; };
+const limSet = (g, lim) => { if (!g) return; g.style.display = lim ? '' : 'none'; tx(g.querySelector('text') || g, lim); };
+// --- Rychloměr ---
+VAR['hspd:dig'] = { bare: false, min: [6, 4], def: [10, 6],
+  html: () => '<div class="vsd"><div class="n"><b>0</b><small>km/h</small></div><div class="sgm">' + '<i></i>'.repeat(24) + '</div><span class="lm">50</span></div>',
+  upd(el) { const r = vq(el, '.vsd'); if (!r) return; const { v, lim, col } = spdNow(), k = Math.round(Math.min(1, v / 200) * 24);
+    r.style.setProperty('--ac', col); tx(vq(r, 'b'), Math.round(v)); r.querySelectorAll('.sgm i').forEach((s, i) => s.classList.toggle('on', i < k)); limSet(vq(r, '.lm'), lim); } };
+VAR['hspd:ring'] = { min: [5, 5], def: [9, 9],
+  html: () => '<div class="vsr"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="dk2" cx="100" cy="100" r="74"/><path class="trk" d="M39.2 160.8A86 86 0 1 1 160.8 160.8"/>'
+    + '<path class="arc" d="M39.2 160.8A86 86 0 1 1 160.8 160.8" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>'
+    + '<text class="v" x="100" y="112">0</text><text class="u" x="100" y="138">km/h</text><g class="lm"><circle cx="100" cy="182" r="16"/><text x="100" y="187">50</text></g></svg></div>',
+  upd(el) { const s = vq(el, '.vsr svg'); if (!s) return; const { v, lim, col } = spdNow(); s.style.setProperty('--ac', col);
+    vq(s, '.arc').style.strokeDashoffset = (100 - Math.min(100, v / 2)).toFixed(1); tx(vq(s, '.v'), Math.round(v)); limSet(vq(s, '.lm'), lim); } };
+VAR['hspd:mini'] = { min: [4, 3], def: [7, 5],
+  html: () => '<div class="vsm"><div><b>0</b><span>km/h</span></div><i class="ln"></i><span class="lm">50</span></div>',
+  upd(el) { const r = vq(el, '.vsm'); if (!r) return; const { v, lim, col } = spdNow(); r.style.setProperty('--ac', col); tx(vq(r, 'b'), Math.round(v));
+    vq(r, '.ln').style.width = Math.min(100, v / 2) + '%'; limSet(vq(r, '.lm'), lim); } };
+// --- Hodiny ---
+const czD = (n, o) => { const d = n.toLocaleDateString('cs-CZ', o); return d.charAt(0).toUpperCase() + d.slice(1); };
+const ANAT = (() => { let g = ''; for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, b = i % 5 === 0, r1 = b ? 78 : 84;
+  g += `<line x1="${(100 + r1 * Math.sin(a)).toFixed(1)}" y1="${(100 - r1 * Math.cos(a)).toFixed(1)}" x2="${(100 + 90 * Math.sin(a)).toFixed(1)}" y2="${(100 - 90 * Math.cos(a)).toFixed(1)}"${b ? ' class="b"' : ''}/>`; } return g; })();
+VAR['clock:ana'] = { min: [4, 4], def: [7, 7], noOpen: true,
+  html: () => '<div class="vca"><svg viewBox="0 0 200 200" aria-label="Analogové hodiny"><circle class="fc" cx="100" cy="100" r="94"/><g class="tk">' + ANAT + '</g><text class="dt" x="100" y="148">—</text>'
+    + '<line class="h" x1="100" y1="112" x2="100" y2="52"/><line class="m" x1="100" y1="116" x2="100" y2="26"/><line class="s" x1="100" y1="122" x2="100" y2="20"/><circle class="c" cx="100" cy="100" r="5"/></svg></div>',
+  upd(el) { const s = vq(el, '.vca svg'); if (!s) return; const n = new Date(), sc = n.getSeconds(), m = n.getMinutes() + sc / 60, h = n.getHours() % 12 + m / 60;
+    const rt = (c, a) => vq(s, c).setAttribute('transform', `rotate(${a.toFixed(1)} 100 100)`); rt('.h', h * 30); rt('.m', m * 6); rt('.s', sc * 6);
+    tx(vq(s, '.dt'), n.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric' }).toUpperCase()); } };
+VAR['clock:big'] = { min: [5, 3], def: [10, 5], noOpen: true,
+  html: () => '<div class="vcb"><div class="t"><b>--</b><i>:</i><span>--</span></div><div class="d">—</div></div>',
+  upd(el) { const r = vq(el, '.vcb'); if (!r) return; const n = new Date(); tx(vq(r, 'b'), n.getHours()); tx(vq(r, '.t span'), String(n.getMinutes()).padStart(2, '0'));
+    tx(vq(r, '.d'), czD(n, { weekday: 'long', day: 'numeric', month: 'long' })); } };
+VAR['clock:cal'] = { min: [6, 3], def: [10, 5], noOpen: true,
+  html: () => '<div class="vcc"><div class="sh"><em>—</em><b>—</b></div><div class="r"><b>--:--</b><span class="wd">—</span><small>—</small></div></div>',
+  upd(el) { const r = vq(el, '.vcc'); if (!r) return; const n = new Date();
+    tx(vq(r, '.sh em'), n.toLocaleDateString('cs-CZ', { month: 'long' }).toUpperCase()); tx(vq(r, '.sh b'), n.getDate());
+    tx(vq(r, '.r b'), n.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' })); tx(vq(r, '.wd'), czD(n, { weekday: 'long' }));
+    const dd = new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); dd.setUTCDate(dd.getUTCDate() + 4 - (dd.getUTCDay() || 7));
+    tx(vq(r, 'small'), Math.ceil(((dd - Date.UTC(dd.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7) + '. týden · ' + n.getFullYear()); } };
+// --- Počasí (data načítá Domů: #hmTemp, #hmWd, #hmWp, #hmWi, předpověď #wxDays) ---
+const wxNow = () => { const q = id => document.getElementById(id); return { t: q('hmTemp'), d: q('hmWd'), p: q('hmWp'), i: q('hmWi'), f: q('wxF'), days: q('wxDays') }; };
+const wxFill = (r, W) => { if (!W.t) return; tx(vq(r, '.t'), W.t.textContent); tx(vq(r, '.d'), W.d.textContent); const p = vq(r, '.p'); if (p) tx(p, W.p.textContent);
+  const ic = vq(r, '.wi'); if (W.i && ic && ic.innerHTML !== W.i.innerHTML) ic.innerHTML = W.i.innerHTML; };
+VAR['wxw:big'] = { min: [5, 4], def: [9, 7], noOpen: true,
+  html: () => '<div class="vwb" data-act="hq" data-k="wx"><span class="wi"></span><b class="t">—</b><span class="d">—</span><small class="f">—</small><small class="p">—</small></div>',
+  upd(el) { const r = vq(el, '.vwb'); if (!r) return; const W = wxNow(); wxFill(r, W); if (W.f) tx(vq(r, '.f'), W.f.textContent); } };
+VAR['wxw:fc'] = { min: [10, 5], def: [12, 7], noOpen: true,
+  html: () => '<div class="vwf" data-act="hq" data-k="wx"><div class="nw"><span class="wi"></span><b class="t">—</b><div><span class="d">—</span><small class="p">—</small></div></div><div class="ds"></div></div>',
+  upd(el) { const r = vq(el, '.vwf'); if (!r) return; const W = wxNow(); wxFill(r, W); const ds = vq(r, '.ds'), h = W.days && W.days.innerHTML ? W.days.innerHTML : '<p>Předpověď se načte, až bude rádio online</p>';
+    if (ds.dataset.h !== h) { ds.dataset.h = h; ds.innerHTML = h; } } };
+// --- Hudba ---
+const muBtns = () => `<div class="mb"><button type="button" data-act="mu" data-m="prev" aria-label="Předchozí">${MUI.prev}</button><button class="pl" type="button" data-act="mu" data-m="play" aria-label="Přehrát nebo pozastavit"></button><button type="button" data-act="mu" data-m="next" aria-label="Další">${MUI.next}</button></div>`;
+const muFill = r => { const s = MUS.get(), [a, b] = muTxt(s); tx(vq(r, '.tt b'), a); tx(vq(r, '.tt span'), b); const p = vq(r, '.pg i'); if (p) p.style.width = (s.dur ? MUS.pos() / s.dur * 100 : 0) + '%';
+  const pl = vq(r, '.pl'), ih = s.playing ? MUI.pause : MUI.play; if (pl.innerHTML !== ih) pl.innerHTML = ih;
+  const art = vq(r, '.art'), bg = s.art ? `url("${s.art}") center/cover` : ''; if (art && art.dataset.bg !== bg) { art.dataset.bg = bg; art.style.background = bg; art.classList.toggle('em', !s.art); } };
+VAR['music:art'] = { min: [7, 6], def: [10, 10], noOpen: true,
+  html: () => '<div class="vma"><div class="art em"></div><div class="sh2"></div><div class="tt" data-act="mu" data-m="tt"><b></b><span></span></div>' + muBtns() + '<div class="pg"><i></i></div></div>', upd: el => { const r = vq(el, '.vma'); if (r) muFill(r); } };
+VAR['music:mini'] = { min: [8, 3], def: [12, 3], noOpen: true,
+  html: () => '<div class="vmm"><div class="art em"></div><div class="tt" data-act="mu" data-m="tt"><b></b><span></span></div>' + muBtns() + '<div class="pg"><i></i></div></div>', upd: el => { const r = vq(el, '.vmm'); if (r) muFill(r); } };
+// --- Kontrola vozu ---
+const scState = () => { const [c] = summary(), bad = ROWS.filter(r => SC.res[r[1]] === 'warn').length;
+  return SC.run ? ['run', 'Kontroluji… ' + Math.round((SC.i * 100 + SC.pct) / ROWS.length) + ' %'] : !SC.done ? ['', 'Nezkontrolováno'] : c === 'warn' ? ['warn', bad + (bad === 1 ? ' upozornění' : ' upozornění')] : c === 'na' ? ['na', 'Část bez dat'] : ['ok', 'Vše v pořádku']; };
+const runBtn = () => '<button class="wb pri vrun" data-act="run" type="button">Spustit kontrolu</button>';
+const runUpd = r => { const b = vq(r, '.vrun'); b.disabled = SC.run; tx(b, SC.run ? 'Kontroluji…' : SC.done ? 'Zkontrolovat znovu' : 'Spustit kontrolu'); };
+VAR['scan:ring'] = { min: [6, 5], def: [10, 6], noOpen: true,
+  html: () => '<div class="vkr"><div class="rg"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="50"/><circle class="pr" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><span class="ri"></span></div>'
+    + '<div class="tx"><h4>KONTROLA VOZU</h4><b>—</b><small></small>' + runBtn() + '</div></div>',
+  upd(el) { const r = vq(el, '.vkr'); if (!r) return; const [c, t] = scState(), p = SC.run ? (SC.i * 100 + SC.pct) / ROWS.length : SC.done ? 100 : 0;
+    r.className = 'vkr ' + c; vq(r, '.pr').style.strokeDashoffset = (100 - p).toFixed(1); tx(vq(r, '.tx b'), t);
+    const ic = vq(r, '.ri'), ih = c === 'warn' ? I_W : c === 'na' ? I_NA : c === 'ok' ? I_OK : ''; if (ic.innerHTML !== ih) ic.innerHTML = ih;
+    tx(vq(r, 'small'), SC.at ? 'naposledy ' + SC.at.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' }) : 'motor, dobíjení, dveře, výstrahy'); runUpd(r); } };
+VAR['scan:list'] = { min: [8, 6], def: [12, 8], noOpen: true,
+  html: () => '<div class="vkl"><h4>KONTROLA VOZU <span></span></h4><ul>' + ROWS.map(([n, k]) => `<li data-k="${k}"><i></i><b>${n}</b><span>—</span></li>`).join('') + '</ul>' + runBtn() + '</div>',
+  upd(el) { const r = vq(el, '.vkl'); if (!r) return; tx(vq(r, 'h4 span'), scState()[1]);
+    ROWS.forEach(([, k], i) => { const li = vq(r, `li[data-k="${k}"]`), w = SC.run && i >= SC.i, st = w ? (i === SC.i ? 'run' : 'wait') : status(k);
+      li.className = st; tx(vq(li, 'span'), w ? (i === SC.i ? SC.pct + ' %' : 'čeká') : st === 'na' ? 'Bez dat' : detail(k)); });
+    runUpd(r); } };
+// --- Stav vozu ---
+const CI = { door: '<path d="M6 20V9l5-5h7v16zM14 12h2"/>', bonnet: '<path d="M3 15l3-6h12l3 6v3H3zM7 18v2M17 18v2"/>', tail: '<path d="M4 9h16l-2 9H6zM9 9V6h6v3"/>',
+  hb: '<circle cx="12" cy="12" r="8"/><path d="M10 15V9h2.5a2 2 0 010 4H10"/>', lt: '<path d="M9 7a6 5 0 000 10M9 7h4a5 5 0 010 10H9M3 9h3M3 12h3M3 15h3"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>' };
+const cIc = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CI[k]}</svg>`;
+const CT = [['fl', 'Přední L', 'door'], ['fr', 'Přední P', 'door'], ['rl', 'Zadní L', 'door'], ['rr', 'Zadní P', 'door'], ['bonnet', 'Kapota', 'bonnet'], ['tail', 'Kufr', 'tail'], ['hb', 'Ruční brzda', 'hb'], ['lt', 'Světla', 'lt']];
+VAR['car:ico'] = { min: [8, 5], def: [12, 7], noOpen: true,
+  html: () => '<div class="vci"><h4>STAV VOZU <span></span></h4><div class="g">' + CT.map(([k, n, i]) => `<div data-k="${k}">${cIc(i)}<b>${n}</b><span>—</span></div>`).join('') + '</div></div>',
+  upd(el) { const r = vq(el, '.vci'); if (!r) return; const can = !!D.can || !NAT, dr = D.doors || {}, o = openDoors();
+    tx(vq(r, 'h4 span'), !can ? 'bez dat' : o.length ? 'otevřeno ' + o.length + '×' : 'vše zavřeno');
+    for (const t of r.querySelectorAll('.g > div')) { const k = t.dataset.k, on = k === 'hb' ? D.handbrake : k === 'lt' ? D.lights : dr[k];
+      t.className = !can ? 'na' : on ? (k === 'hb' || k === 'lt' ? 'on' : 'wr') : ''; tx(vq(t, 'span'), !can ? '—' : k === 'hb' ? (on ? 'zatažená' : 'uvolněná') : k === 'lt' ? (on ? 'zapnutá' : 'vypnutá') : on ? 'otevřeno' : 'zavřeno'); } } };
+VAR['car:sum'] = { min: [6, 4], def: [9, 5], noOpen: true,
+  html: () => '<div class="vcs"><span class="lk"></span><div class="tx"><b>—</b><span>—</span><div class="cp"><em data-k="hb"></em><em data-k="lt"></em></div></div></div>',
+  upd(el) { const r = vq(el, '.vcs'); if (!r) return; const can = !!D.can || !NAT, o = openDoors(), lk = vq(r, '.lk'), ih = cIc(o.length ? 'unlock' : 'lock');
+    r.className = 'vcs ' + (!can ? 'na' : o.length ? 'wr' : 'ok'); if (lk.innerHTML !== ih) lk.innerHTML = ih;
+    tx(vq(r, 'b'), !can ? 'Bez dat z CAN boxu' : o.length ? 'Otevřeno' : 'Vše zavřeno');
+    tx(vq(r, '.tx > span'), !can ? 'připoj CAN box rádia' : o.length ? o.join(', ').replace(/^./, c => c.toUpperCase()) : 'dveře, kapota i kufr');
+    const [a, b] = r.querySelectorAll('.cp em'); tx(a, 'Ruční brzda ' + (D.handbrake ? 'zatažená' : 'uvolněná')); a.classList.toggle('on', !!D.handbrake);
+    tx(b, 'Světla ' + (D.lights ? 'zapnutá' : 'vypnutá')); b.classList.toggle('on', !!D.lights); } };
+// --- Chybové kódy ---
+const dtcBtns = () => '<div class="bt"><button class="wb pri" data-act="read" type="button">Načíst</button><button class="wb dan" data-act="clear" type="button">Vymazat</button></div>';
+const dtcBt = r => { const c = DT.codes, clr = vq(r, '[data-act="clear"]'); clr.disabled = !(c && c.length); if (!clr.classList.contains('arm')) tx(clr, 'Vymazat'); };
+VAR['dtc:big'] = { min: [6, 5], def: [9, 6], noOpen: true,
+  html: () => '<div class="vdb"><div class="cn"><b>—</b><small></small></div><div class="tx"><h4>CHYBOVÉ KÓDY</h4><span>—</span>' + dtcBtns() + '</div></div>',
+  upd(el) { const r = vq(el, '.vdb'); if (!r) return; const c = DT.codes; r.className = 'vdb ' + (c == null ? 'na' : c.length ? 'wr' : 'ok');
+    tx(vq(r, '.cn b'), c == null ? '?' : c.length); tx(vq(r, '.cn small'), c == null ? '' : kody(c.length));
+    tx(vq(r, '.tx span'), c == null ? 'Zatím nenačteno – klepni na Načíst' : c.length ? (dtcText(c[0][0]) || c[0][1] || c[0][0]) : 'Žádné uložené závady'); dtcBt(r); } };
+VAR['dtc:list'] = { min: [10, 6], def: [12, 9], noOpen: true,
+  html: () => '<div class="vdl"><h4>CHYBOVÉ KÓDY <span></span></h4><ul></ul>' + dtcBtns() + '</div>',
+  upd(el) { const r = vq(el, '.vdl'); if (!r) return; const c = DT.codes;
+    tx(vq(r, 'h4 span'), c == null ? 'nenačteno' : c.length + ' ' + kody(c.length) + (DT.at ? ' · ' + DT.at.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' }) : ''));
+    const h = c == null ? '<li class="em">Klepni na Načíst – kódy přečte OBD adaptér</li>' : c.length ? c.slice(0, 8).map(x => `<li data-act="dtcdb" data-c="${esc(x[0])}"><b>${esc(x[0])}</b><span>${esc(dtcText(x[0]) || x[1])}</span></li>`).join('') : '<li class="ok">Žádné uložené závady</li>';
+    const ul = vq(r, 'ul'); if (ul.dataset.h !== h) { ul.dataset.h = h; ul.innerHTML = h; } dtcBt(r); } };
 Object.assign(TYPES, {
   m407: { name: 'Auto 407 SW', cat: 'can', desc: 'Model vozu se stavem dveří, světel a brzdy', min: [6, 12], def: [9, 20], html: m4HTML, upd: m4Upd },
   music:{ name: 'Hudba', cat: 'other', desc: 'YouTube Music · přehrávání', min: [8, 5], def: [11, 8], html: muHTML, upd: muUpd },
@@ -2231,6 +2458,14 @@ Object.assign(TYPES, {
   hcw:  { name: 'Hodiny a počasí', cat: 'other', desc: 'Čas, datum a počasí', min: [7, 5], def: [11, 8], noOpen: true, html: hcwHTML, upd: hcwUpd },
   hcar: { name: 'Model 407', cat: 'can', desc: 'Dveře, ruční brzda, světla, výstrahy', min: [6, 11], def: [9, 18], noOpen: true, html: hcarHTML, upd: hcarUpd }
 });
+// 5.4.0: vzhledy widgetů (první = původní)
+Object.assign(TYPES.hspd, { vars: [['', 'Oblouk'], ['dig', 'Digitální'], ['ring', 'Kruh'], ['mini', 'Minimální']] });
+Object.assign(TYPES.clock, { vars: [['', 'Klasické'], ['ana', 'Analogové'], ['big', 'Velké číslice'], ['cal', 'Kalendář']] });
+Object.assign(TYPES.wxw, { vars: [['', 'Kompaktní'], ['big', 'Velké'], ['fc', 'S předpovědí']] });
+Object.assign(TYPES.music, { vars: [['', 'Klasická'], ['art', 'Obal alba'], ['mini', 'Pruh']] });
+Object.assign(TYPES.scan, { vars: [['', 'Klasická'], ['ring', 'Kruh'], ['list', 'Seznam']] });
+Object.assign(TYPES.car, { vars: [['', 'Model'], ['ico', 'Ikony'], ['sum', 'Souhrn']] });
+Object.assign(TYPES.dtc, { vars: [['', 'Klasické'], ['big', 'Počet'], ['list', 'Seznam']] });
 // Výchozí rozložení Domů 1.5 (pravé 4 sloupce = pevná lišta hlasitost/jas); jednorázová migrace z dřívějších verzí
 if (!layout.h15) {
   layout.home = [
@@ -2257,9 +2492,9 @@ function refresh(only) {
   for (const p of PAGES) for (const w of layout[p.id] || []) {
     if (!w || (only && w.type !== only)) continue;
     const el = world.querySelector(`.page[data-id="${p.id}"] .wg[data-id="${w.id}"]`);
-    if (el && TYPES[w.type] && TYPES[w.type].upd) try { TYPES[w.type].upd(el, w); } catch (e) { /* 5.1.1: chyba jednoho widgetu nezastaví obnovu ostatních */ }
+    const T = el && TYPES[w.type] && tv(w); if (T && T.upd) try { T.upd(el, w); } catch (e) { /* 5.1.1: chyba jednoho widgetu nezastaví obnovu ostatních */ }
   }
-  if (!only && sheet.classList.contains('on')) for (const b of cat.querySelectorAll('.ci')) { const t = TYPES[b.dataset.type]; if (t.upd) t.upd(b.querySelector('.pv'), {}); }
+  if (!only && sheet.classList.contains('on')) for (const b of cat.querySelectorAll('.ci')) { const t = tv({ type: b.dataset.type, v: b.dataset.v }); if (t.upd) try { t.upd(b.querySelector('.pv'), { v: b.dataset.v }); } catch (e) { /* náhled */ } }
 }
 function head() {
   for (const h of world.querySelectorAll('.ph')) {

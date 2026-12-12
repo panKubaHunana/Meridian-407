@@ -3,6 +3,7 @@
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
 ## 6.0.0 – 12. 12. 2026 (ostrá verze; zahrnuje návrh 5.4.2)
+- Navigace: vypínač otevře Mapy.com (nebo jinou navigaci z Nastavení) v plovoucím okně přes plochu – stejně jako v Dashi
 - Klimatizace: Meridian ukazuje stav z CAN boxu, ovládáš ji tlačítky pod rádiem (tlačítko Ovládat v rádiu zrušeno)
 - Počasí: načte se i bez aktuálního GPS podle poslední známé polohy, při chybě ukáže důvod a zkusí to znovu
 - Hlasitost: posuvník v rychlé nabídce ukazuje skutečnou hlasitost rádia a řekne, když ji rádio nepřijme

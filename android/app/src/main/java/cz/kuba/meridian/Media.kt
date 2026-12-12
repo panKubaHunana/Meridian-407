@@ -126,6 +126,9 @@ object NowPlaying {
         sink?.invoke(json(true))
     }
 
+    /** 5.3.0: je k dispozici přehrávač z oznámení (horní lišta pak přepíná skladby přes něj). */
+    fun active() = controller != null
+
     fun command(cmd: String) {
         val c = controller ?: return
         try {

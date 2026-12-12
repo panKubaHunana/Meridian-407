@@ -2,6 +2,13 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 5.3.0 – 12. 12. 2026 (návrh: Domů podle náčrtu, horní lišta Meridianu, odemčené plochy)
+- Domů: nové rozložení podle tvého náčrtu – rychloměr s hodinami, panel Jízda, Model 407 a rychlá volba vlevo
+- Horní lišta: vlastní lišta Meridianu se 6 tlačítky (Aplikace, Domů, předchozí a další skladba, Nastavení Androidu, Zpět) v barvě pozadí obrazovek
+- Aplikace: nové okno se seznamem aplikací rádia, otevře ho tlačítko vlevo na horní liště
+- Plochy: všechny plochy jsou odemčené – widgety jde přidat a přesouvat všude (podržet prst na ploše)
+- Neověřeno v autě: tlačítka horní lišty (skladby, Nastavení Androidu, Zpět), seznam aplikací rádia
+
 ## 5.2.0 – 11. 12. 2026 (návrh: export knihy jízd podle vzoru, záloha na internet)
 - Kniha jízd: export do Excelu přesně podle vzoru z Dashe – listy Kniha jízd, Tankování a Statistika, řádek Celkem
 - Kniha jízd: nově čas v pohybu, max. rychlost a odhad paliva a nákladů u každé jízdy

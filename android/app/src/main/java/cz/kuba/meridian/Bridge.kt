@@ -375,6 +375,47 @@ class Bridge(private val activity: Activity, private val web: WebView) {
         }
     }
 
+    /**
+     * 5.3.0: seznam aplikací rádia pro okno Aplikace (tlačítko vlevo na horní liště).
+     * [{n: název, p: balíček, i: ikona PNG v base64 (72 px)}], seřazené podle názvu.
+     */
+    @JavascriptInterface
+    fun apps(): String {
+        val pm = activity.packageManager
+        val out = org.json.JSONArray()
+        try {
+            val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val seen = HashSet<String>()
+            pm.queryIntentActivities(main, 0)
+                .filter { it.activityInfo.packageName != activity.packageName && seen.add(it.activityInfo.packageName) }
+                .map { it to (it.loadLabel(pm)?.toString() ?: it.activityInfo.packageName) }
+                .sortedBy { it.second.lowercase() }
+                .forEach { (ri, name) ->
+                    val o = JSONObject().put("n", name).put("p", ri.activityInfo.packageName)
+                    try {
+                        val d = ri.loadIcon(pm)
+                        val bmp = android.graphics.Bitmap.createBitmap(72, 72, android.graphics.Bitmap.Config.ARGB_8888)
+                        val cv = android.graphics.Canvas(bmp); d.setBounds(0, 0, 72, 72); d.draw(cv)
+                        val bo = java.io.ByteArrayOutputStream(); bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, bo)
+                        o.put("i", android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP))
+                    } catch (e: Exception) { }
+                    out.put(o)
+                }
+        } catch (e: Exception) { }
+        return out.toString()
+    }
+
+    /** 5.3.0: spustí aplikaci z okna Aplikace. */
+    @JavascriptInterface
+    fun launch(pkg: String): Boolean = try {
+        val i = activity.packageManager.getLaunchIntentForPackage(pkg) ?: throw IllegalStateException()
+        activity.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+    } catch (e: Exception) { false }
+
+    /** 5.3.0: Aplikace z horní lišty při studeném startu Meridianu (stránka si ho vyzvedne po načtení). */
+    @JavascriptInterface
+    fun takeGo(): String { val s = MainActivity.pendingGo ?: ""; MainActivity.pendingGo = null; return s }
+
     /** 4.8.0: text sdílený do Meridianu při jeho spuštění (jednou, pak prázdný). */
     @JavascriptInterface
     fun takeShare(): String { val s = MainActivity.pendingShare ?: ""; MainActivity.pendingShare = null; return s }
@@ -386,8 +427,9 @@ class Bridge(private val activity: Activity, private val web: WebView) {
             val o = JSONObject(json)
             activity.getSharedPreferences("meridian_set", Context.MODE_PRIVATE).edit()
                 .putBoolean("start", o.optBoolean("start", true)).putBoolean("bars0", o.optBoolean("bars0", true))
-                .putBoolean("upd", o.optBoolean("upd", true)).apply()
+                .putBoolean("upd", o.optBoolean("upd", true)).putString("bg", o.optString("bg", "kov")).apply()
             (activity as? MainActivity)?.let { a -> a.runOnUiThread { a.applyBars() } }
+            BarService.refresh() // 5.3.0: horní lišta převezme pozadí obrazovek
         } catch (e: Exception) { }
     }
 

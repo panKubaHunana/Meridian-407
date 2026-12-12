@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Meridian 5.2.0 – sandbox</title>
+<title>Meridian 5.3.0 – sandbox</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -839,6 +839,66 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .wxd .tile{text-align:center;cursor:default;padding:14px 6px}
 .wxd svg{width:44px;height:44px;margin:6px auto;display:block}
 .wxd b{font-size:17px;font-weight:500}.wxd small{display:inline;color:#8D99AA;margin-left:4px}
+/* ===== 5.3.0: Domů podle náčrtu Jakuba (12. 12. 2026) ===== */
+.hm-qd{position:absolute;left:12px;top:16px;width:108px;height:calc(var(--sh) - 156px);display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:auto}
+.qd1{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;padding:0;cursor:pointer;color:#EEF2F6;font:500 13px Inter,sans-serif;width:108px}
+.qd1 .dk{width:80px;height:80px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.qd1 .dk b{position:relative;z-index:1;font-size:26px;font-weight:500;color:var(--c);text-shadow:0 0 10px color-mix(in srgb,var(--c) 60%,transparent)}
+.qd1 em{font-style:normal;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.qd1.em .dk{opacity:.55}.qd1.em em{color:#8F9AA7}
+.qd1:active .dk{transform:scale(.94)}
+.hm-arc{position:absolute;left:128px;top:8px;width:340px;height:300px}
+.hm-arc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hm-arc .trk{fill:none;stroke:rgba(255,255,255,.09);stroke-width:12;stroke-linecap:round}
+.hm-arc .arc{fill:none;stroke:var(--ac,#3DDC84);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--ac,#3DDC84));transition:stroke-dashoffset .5s cubic-bezier(.3,.7,.3,1),stroke .8s,filter .8s}
+.hm-arc .tk line{stroke:rgba(225,232,240,.35);stroke-width:1.5}.hm-arc .tk line.b{stroke:rgba(235,240,246,.75);stroke-width:2.5}
+.hm-arc .tk text{fill:#9AA5B2;font:500 13px Inter,sans-serif;text-anchor:middle}
+.hm-arc .sp{position:absolute;left:0;right:0;top:92px;display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.hm-arc .sp b{font-size:76px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums;color:#F3F6F8;transition:color .6s}
+.hm-arc .sp small{font-size:15px;color:#AEB8C5;letter-spacing:.08em;margin-top:2px}
+.hm-arc .sp i{position:absolute;left:calc(50% + 50px);top:76px;width:34px;height:34px;border-radius:50%;border:4px solid #E5484D;background:#fff;color:#111;font:700 13px/26px Inter,sans-serif;font-style:normal;text-align:center}
+.hm-arc .ck{position:absolute;left:0;right:0;top:206px;display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.hm-arc .ck b{font-size:40px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;color:#EEF2F6}
+.hm-arc .ck span{font-size:13px;color:#AEB8C5;margin-top:6px}
+.hm-trip,.hm-car{position:absolute;border-radius:24px;padding:16px 18px;color:#EEF2F6;
+  background:linear-gradient(160deg,rgba(46,56,68,.55),rgba(12,16,21,.66));-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.38)}
+.hm-trip{left:134px;top:318px;width:328px;height:calc(var(--sh) - 458px);display:flex;flex-direction:column}
+.hm-trip h4,.hm-car h4{font-size:12.5px;font-weight:600;letter-spacing:.2em;color:#AEB8C5;display:flex;justify-content:space-between;align-items:baseline}
+.hm-trip h4 span{font-size:12px;font-weight:500;letter-spacing:.04em;color:#7F8B98}
+.hm-trip .g4{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px 18px;margin-top:6px}
+.hm-trip .g4 div{display:flex;flex-direction:column;justify-content:center;border-top:1px solid rgba(255,255,255,.07);padding-top:8px}
+.hm-trip .g4 div:nth-child(-n+2){border-top:0;padding-top:0}
+.hm-trip small{font-size:11px;font-weight:600;letter-spacing:.12em;color:#8F9AA7}
+.hm-trip b{font-size:32px;font-weight:300;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:4px}
+.hm-trip b small{font-size:14px;font-weight:400;letter-spacing:0;color:#AEB8C5;margin-left:5px}
+.hm-car{left:478px;top:16px;width:276px;height:calc(var(--sh) - 156px);display:flex;flex-direction:column}
+.hm-car h4{font-size:15px;letter-spacing:.32em;color:#E6EBF0;flex-direction:column;align-items:center;gap:3px}
+.hm-car h4 small{font-size:11.5px;font-weight:500;letter-spacing:.08em;color:#8F9AA7}
+.hm-car .cr{position:relative;flex:1;min-height:0;margin:10px auto 8px;aspect-ratio:439/973;max-width:100%}
+.hm-car .cr img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.6))}
+.hm-car .cr i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#2ED3C9;box-shadow:0 0 0 3px rgba(46,211,201,.22),0 0 12px #2ED3C9;transition:background .4s,box-shadow .4s}
+.hm-car .cr i.wr{background:#FF6B5B;box-shadow:0 0 0 4px rgba(255,107,91,.25),0 0 14px #FF6B5B}
+.hm-car .cr i.na{background:#5D6772;box-shadow:none}
+.hm-car .cs{list-style:none;display:flex;flex-direction:column;gap:2px}
+.hm-car .cs li{display:flex;align-items:center;gap:10px;height:34px;font-size:14.5px;color:#C9D2DD;border-top:1px solid rgba(255,255,255,.07)}
+.hm-car .cs li i{width:10px;height:10px;border-radius:50%;background:#2ED3C9;box-shadow:0 0 8px #2ED3C9;flex:none}
+.hm-car .cs li b{margin-left:auto;font-weight:500;color:#F3F6F8}
+.hm-car .cs li.wr i{background:#FF9A5C;box-shadow:0 0 8px #FF9A5C}.hm-car .cs li.wr b{color:#FF9A5C}
+.hm-car .cs li.on i{background:#3DDC84;box-shadow:0 0 8px #3DDC84}
+.hm-car .cs li.na i{background:#5D6772;box-shadow:none}.hm-car .cs li.na b{color:#8F9AA7;font-weight:400}
+.hm .dock{gap:30px}
+.hm.nowx .hm-arc .ck,.hm.nobars .hm-trip,.hm.nologo .hm-car{display:none}
+.hm .hm-qd,.hm .hm-car,.hm .hm-trip{transition:opacity .35s}
+.hw[data-w="apps"] .apl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px;max-height:calc(100% - 70px);overflow-y:auto;padding-bottom:6px}
+.hw[data-w="apps"] .tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:14px 6px;font-size:13px}
+.hw[data-w="apps"] .tile img,.hw[data-w="apps"] .tile i{width:56px;height:56px;border-radius:16px}
+.hw[data-w="apps"] .tile i{display:flex;align-items:center;justify-content:center;font:600 22px Inter,sans-serif;font-style:normal;color:var(--c);background:color-mix(in srgb,var(--c) 22%,rgba(255,255,255,.04))}
+.hw[data-w="apps"] .tile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== 5.3.0: všechny plochy odemčené – widgety leží nad pevným obsahem, pod okny ===== */
+.page>.grid{z-index:2;pointer-events:none}
+.page>.grid .wg{pointer-events:auto}
+#screen.edit .page.cur>:not(.grid){pointer-events:none;opacity:.55;transition:opacity .3s}
 </style>
 </head>
 <body>
@@ -876,7 +936,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 5.2.0</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 5.3.0</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -886,15 +946,46 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 </div>
 <template id="tplHome">
 <div class="hm">
-  <div class="hm-top"><div class="hck"><b id="hmT">--:--</b><span id="hmD"></span></div>
-    <div class="hwn"><span class="wi" id="hmWi"></span><div><b id="hmTemp">3°</b><span id="hmWd">Polojasno</span><small id="hmWp">Hradec Králové</small></div></div></div>
-  <div class="hm-logo" aria-hidden="true"><img src="assets/lion_a.png" alt=""><img src="assets/peugeot_a.png" alt=""></div>
-  <div class="ic3 hm-st" hidden><span class="on" id="icG">GPS</span><span class="on" id="icO">OBD</span><span class="on" id="icC">CAN</span></div>
-  <div class="hm-bars">
-    <div class="hm-spd"><b id="hmSpd">0</b><small>km/h</small><i id="hmLim">50</i><span id="hmZone">OBEC</span></div>
-    <div>SPOTŘEBA<b id="hmCons">—</b><i><u id="hmConsB" style="width:40%"></u></i></div>
-    <div>DOJEZD<b id="hmRange">—</b><i><u id="hmRangeB" style="width:60%;--bc:#2ED3C9"></u></i></div>
+  <!-- 5.3.0: rozložení podle náčrtu Jakuba (12. 12. 2026): rychlá volba vlevo, rychloměr s hodinami, jízda, Model 407, 5 tlačítek -->
+  <div class="hm-qd" aria-label="Rychlá volba vytáčení"></div>
+  <div class="hm-arc" aria-label="Rychloměr a hodiny">
+    <svg viewBox="0 0 340 300" aria-hidden="true">
+      <defs><linearGradient id="hmArcG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="var(--ac,#3DDC84)"/></linearGradient></defs>
+      <path class="trk" d="M40.1 247A150 150 0 1 1 299.9 247"/>
+      <g class="tk"></g>
+      <path class="arc" id="hmArc" d="M40.1 247A150 150 0 1 1 299.9 247" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+    </svg>
+    <div class="sp"><b id="hmSpd">0</b><small>km/h</small><i id="hmLim">50</i></div>
+    <div class="ck"><b id="hmT">--:--</b><span id="hmD"></span></div>
   </div>
+  <div class="hm-trip" aria-label="Jízda">
+    <h4>JÍZDA<span id="hmTripK">—</span></h4>
+    <div class="g4">
+      <div><small>UJETÉ KM</small><b id="hmTkm">—</b></div>
+      <div><small>PRŮM. RYCHLOST</small><b id="hmTavg">—</b></div>
+      <div><small>DOJEZD</small><b id="hmRange">—</b></div>
+      <div><small>MAX. RYCHLOST</small><b id="hmTmax">—</b></div>
+    </div>
+  </div>
+  <div class="hm-wxd" hidden><span class="wi" id="hmWi"></span><b id="hmTemp">3°</b><span id="hmWd">Polojasno</span><small id="hmWp">Hradec Králové</small></div>
+  <div class="hm-car" aria-label="Model 407">
+    <h4>MODEL 407<small>Peugeot 407 SW</small></h4>
+    <div class="cr"><img src="assets/car_407sw_vert.png" alt="Peugeot 407 SW shora" draggable="false">
+      <i data-d="bonnet" style="left:50%;top:13%"></i><i data-d="fl" style="left:12%;top:41%"></i><i data-d="fr" style="left:88%;top:41%"></i>
+      <i data-d="rl" style="left:12%;top:60%"></i><i data-d="rr" style="left:88%;top:60%"></i><i data-d="tail" style="left:50%;top:92%"></i></div>
+    <ul class="cs">
+      <li data-k="door"><i></i>Dveře<b>—</b></li>
+      <li data-k="hb"><i></i>Ruční brzda<b>—</b></li>
+      <li data-k="lt"><i></i>Světla<b>—</b></li>
+      <li data-k="warn"><i></i>Výstrahy<b>—</b></li>
+    </ul>
+  </div>
+
+  <section class="hw" data-w="apps" style="--c:#B07CFF">
+    <button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+    <h2>Aplikace</h2><p class="sub apSub">Klepnutím spustíš</p>
+    <div class="apl"></div>
+  </section>
 
   <section class="hw" data-w="phone" style="--c:#3DDC84">
     <button class="cls" type="button" data-h="close" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:auto;pointer-events:none;width:46px;height:46px"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
@@ -974,10 +1065,9 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
   </div>
   <nav class="dock" aria-label="Rychlé funkce">
     <button class="dk" type="button" data-h="open" data-w="phone" style="--c:#3DDC84" aria-label="Telefon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
-    <button class="dk" type="button" data-h="open" data-w="music" style="--c:#FF4E8A" aria-label="Hudba"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5V6l11-2v11.5a2.5 2.5 0 11-2-2.45V7.4l-7 1.3v8.8a2.5 2.5 0 11-2-2.45z"/></svg></button>
-    <button class="dk" type="button" data-h="open" data-w="maps" style="--c:#4FA3FF" aria-label="Mapy"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg></button>
-    <button class="dk" type="button" data-h="open" data-w="yt" style="--c:#FF3B30" aria-label="YouTube Music"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></button>
-    <button class="dk" type="button" data-h="open" data-w="set" style="--c:#C9D2DD" aria-label="Rychlé nastavení"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+    <button class="dk" type="button" data-h="open" data-w="music" style="--c:#FF3B30" aria-label="YouTube Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M10.6 9.7v4.6l3.8-2.3z" fill="currentColor" stroke="none"/></svg></button>
+    <button class="dk" type="button" data-h="open" data-w="maps" style="--c:#4FA3FF" aria-label="Navigace"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg></button>
+    <button class="dk" type="button" data-h="clima" style="--c:#2ED3C9" aria-label="Klimatizace rádia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5M3.6 10.6l3.4.9-.9 3.4M20.4 13.4l-3.4-.9.9-3.4M6.1 9.1l.9 3.4-3.4.9M17.9 14.9l-.9-3.4 3.4-.9"/></svg></button>
     <button class="dk" type="button" data-h="open" data-w="wx" style="--c:#FFC531" aria-label="Počasí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M9 2v1.5M3 8h1.5M4.8 3.8l1 1M13.2 3.8l-1 1"/><path d="M8 20h10a4 4 0 000-8 5 5 0 00-9.6-.8A4 4 0 008 20z" fill="currentColor" fill-opacity=".25"/></svg></button>
   </nav>
 </div>
@@ -1132,12 +1222,13 @@ const RAM = !NAT && /[?&]ram=1(&|$)/.test(location.search);
 if (RAM) document.body.classList.add('native', 'ram');
 // Plochy v kříži: [x, y] v mřížce. Domů uprostřed, Nastavení úplně dole pod spodní plochou.
 const PAGES = [
-  { id: 'home',     name: 'Domů',      x: 0,  y: 0, fixed: true, tpl: 'tplHome' },
-  { id: 'up',       name: 'Navigace',  x: 0,  y: -1, fixed: true, tpl: 'tplNav' },
+// 5.3.0: všechny plochy odemčené (Jakub 12. 12.) – pevný obsah je vrstva „over“, widgety se dají přidat a přesouvat všude
+  { id: 'home',     name: 'Domů',      x: 0,  y: 0, over: 'tplHome' },
+  { id: 'up',       name: 'Navigace',  x: 0,  y: -1, over: 'tplNav' },
   { id: 'left',     name: 'Diagnostika', x: -1, y: 0, res: 3, head: true },
-  { id: 'right',    name: 'Kniha vozu', x: 1,  y: 0, fixed: true, tpl: 'tplBook' },
-  { id: 'down',     name: 'Klimatizace', x: 0, y: 1, fixed: true, tpl: 'tplKlima' },
-  { id: 'settings', name: 'Nastavení', x: 0,  y: 2, set: true, fixed: true, tpl: 'tplSet' }
+  { id: 'right',    name: 'Kniha vozu', x: 1,  y: 0, over: 'tplBook' },
+  { id: 'down',     name: 'Klimatizace', x: 0, y: 1, over: 'tplKlima' },
+  { id: 'settings', name: 'Nastavení', x: 0,  y: 2, set: true, over: 'tplSet' }
 ];
 // Nastavení Meridianu (plocha Nastavení) – uložené v prohlížeči / v rádiu
 const SET_DEF = { bg: 'kov', wa: 'std', font: 'std', anim: true, fx3d: true, intro: true, secs: false, hqMs: 3, logo: true, wx: true, bars: true, hqKl: true,
@@ -1320,7 +1411,7 @@ let layout = {};
 try { layout = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { layout = {}; }
 if (!layout || typeof layout !== 'object' || Array.isArray(layout)) layout = {};
 for (const k in layout) if (Array.isArray(layout[k])) layout[k] = layout[k].filter(w => w && typeof w === 'object'); // 5.1.1: prázdné položky pryč
-if (!layout.home) layout.home = [{ id: 'w1', type: 'clock', x: 1, y: 1, w: 12, h: 6 }];
+if (!layout.home) layout.home = [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(layout)); } catch (e) {} };
 // 4.5.0: uložené rozložení se přepočítá na nový počet řad (jako LayoutStore.setRows v Dashi):
 // hrany widgetů se posunou úměrně, takže widgety zůstanou na stejném místě a zhruba ve stejné velikosti.
@@ -2112,6 +2203,8 @@ if (!layout.h15) {
   ];
   layout.h15 = 1; save();
 }
+// 5.3.0: plochy byly dřív pevné (Domů od 1.6) – staré uložené widgety se jednou vyčistí, ať nepřekryjí nové Domů; pak se dají přidávat všude
+if (!layout.v53) { for (const k of ['home', 'up', 'right', 'down', 'settings']) layout[k] = []; layout.v53 = 1; save(); }
 fitRows();
 
 // --- Obnova widgetů ---
@@ -2307,6 +2400,11 @@ function hue(v, lim) {
   if (r <= .85) return 140; if (r <= 1) return 140 - (r - .85) / .15 * 92; if (r <= 1.12) return 48 - (r - 1) / .12 * 48; return 0;
 }
 const ZN = { town: 'OBEC', rural: 'MIMO OBEC', motorway: 'DÁLNICE' };
+// 5.3.0: rysky rychloměru (oblouk 240°, 0–200 km/h, čísla po 40)
+{ let g = ''; for (let k = 0; k <= 200; k += 10) { const a = (-210 + k / 200 * 240) * Math.PI / 180, c = Math.cos(a), si = Math.sin(a), big = k % 40 === 0, r1 = big ? 128 : 134;
+    g += `<line x1="${(170 + r1 * c).toFixed(1)}" y1="${(172 + r1 * si).toFixed(1)}" x2="${(170 + 140 * c).toFixed(1)}" y2="${(172 + 140 * si).toFixed(1)}"${big ? ' class="b"' : ''}/>`;
+    if (big) g += `<text x="${(170 + 112 * c).toFixed(1)}" y="${(172 + 112 * si + 5).toFixed(1)}">${k}</text>`; }
+  $h('.hm-arc .tk').innerHTML = g; }
 
 // --- Mapa: dlaždice Mapy.com (klíč výše), bez klíče CARTO; bez signálu náhradní mřížka ---
 // Klíč Mapy.com (Jakub, 5. 12. 2026): v aplikaci ho dodá Android (build.gradle.kts / tajný údaj MAPY_API_KEY),
@@ -2386,14 +2484,29 @@ function hupd() {
   const n = new Date();
   $h('#hmT').textContent = n.toLocaleTimeString('cs-CZ', SET.secs ? { hour: 'numeric', minute: '2-digit', second: '2-digit' } : { hour: 'numeric', minute: '2-digit' });
   { const d = n.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' }); $h('#hmD').textContent = d.charAt(0).toUpperCase() + d.slice(1); }
-  const v = C.speed || 0, lim = C.limit || 0, hh = hue(v, lim), col = `hsl(${hh.toFixed(0)},88%,56%)`;
-  $h('#icO').classList.toggle('on', !!C.obd); $h('#icC').classList.toggle('on', !!C.can);
-  $h('#hmCons').textContent = C.inst == null ? (v > 0 ? '—' : 'stojí') : C.inst.toFixed(1).replace('.', ',') + ' l/100 km';
-  $h('#hmConsB').style.width = (C.inst == null ? 4 : Math.min(100, C.inst / 15 * 100)) + '%';
-  $h('#hmRange').textContent = C.range == null ? '—' : C.range + ' km'; $h('#hmRangeB').style.width = Math.min(100, (C.range || 0) / 900 * 100) + '%';
-  $h('#hmSpd').textContent = Math.round(v); $h('#hmLim').textContent = lim; $h('#hmZone').textContent = ZN[C.zone] || 'OBEC';
-  $h('#hmLim').style.display = $h('#hmZone').style.display = lim ? '' : 'none';
+  const v = C.speed || 0, lim = C.limit || 0, hh = lim ? hue(v, lim) : 140, col = `hsl(${hh.toFixed(0)},88%,56%)`;
+  // 5.3.0: rychloměr (oblouk 0–200 km/h, barva podle limitu) s hodinami uvnitř
+  const arc = $h('#hmArc'); arc.style.strokeDashoffset = (100 - Math.min(100, v / 2)).toFixed(1); HP.querySelector('.hm-arc').style.setProperty('--ac', col);
+  $h('#hmSpd').textContent = Math.round(v); $h('#hmLim').textContent = lim; $h('#hmLim').style.display = lim ? '' : 'none';
   $h('#hmSpd').style.color = lim && v > lim * 1.03 ? col : '';
+  // Jízda: rozjetá (Kniha jízd), jinak poslední dokončená; dojezd z CAN boxu
+  const BK = globalThis.BOOK, tr = BK && BK.trip && BK.trip(), all = BK && BK.get ? BK.get().trips || [] : [], t0 = tr || all[all.length - 1];
+  const hrs = t0 ? ((t0.mv > 0 ? t0.mv : (tr ? Date.now() : t0.e) - t0.s) / 36e5) : 0, n1 = x => x.toFixed(1).replace('.', ',');
+  $h('#hmTripK').textContent = tr ? 'aktuální' : t0 ? 'poslední' : 'zatím žádná';
+  $h('#hmTkm').innerHTML = t0 ? n1(t0.km) + '<small>km</small>' : '—';
+  $h('#hmTavg').innerHTML = t0 && hrs > .005 ? Math.round(t0.km / hrs) + '<small>km/h</small>' : '—';
+  $h('#hmTmax').innerHTML = t0 && t0.vx > 0 ? Math.round(t0.vx) + '<small>km/h</small>' : '—';
+  $h('#hmRange').innerHTML = C.range == null ? '—' : C.range + '<small>km</small>';
+  // Model 407: dveře, ruční brzda, světla, výstrahy (CAN box)
+  const can = !!C.can, od = can && C.doors ? Object.keys(C.doors).filter(k => C.doors[k]) : [], cs = HP.querySelector('.hm-car');
+  for (const i of cs.querySelectorAll('.cr i')) i.className = !can ? 'na' : C.doors && C.doors[i.dataset.d] ? 'wr' : 'ok';
+  const row = (k, st, txt) => { const li = cs.querySelector(`li[data-k="${k}"]`); li.className = st; li.querySelector('b').textContent = txt; };
+  row('door', !can ? 'na' : od.length ? 'wr' : 'ok', !can ? 'bez dat' : od.length ? 'otevřeno ' + od.length + '×' : 'zavřené');
+  row('hb', !can ? 'na' : C.handbrake ? 'on' : 'ok', !can ? 'bez dat' : C.handbrake ? 'zatažená' : 'uvolněná');
+  row('lt', !can ? 'na' : C.lights ? 'on' : 'ok', !can ? 'bez dat' : C.lights ? 'zapnutá' : 'vypnutá');
+  const wn = (C.warnings || []).length + (C.dtc || []).length;
+  row('warn', !can && !C.obd ? 'na' : wn ? 'wr' : 'ok', !can && !C.obd ? 'bez dat' : wn ? wn + (wn === 1 ? ' výstraha' : wn < 5 ? ' výstrahy' : ' výstrah') : 'žádné');
+  qdDial();
   if (openW2 === 'maps') { const pm = $h('#pipMap'), pw = pm.clientWidth || 668, ph = pm.clientHeight || 400; mapDraw(pm, $h('#pipCar'), C.lat, C.lon, C.hdg, pw / 2, ph * .6, pw, ph); }
 }
 
@@ -2404,6 +2517,7 @@ function openH(w) {
   for (const s of HP.querySelectorAll('.hw')) s.classList.toggle('on', s.dataset.w === openW2);
   for (const b of HP.querySelectorAll('.dk')) b.classList.toggle('on', b.dataset.w === openW2);
   if (openW2) hqShow(false);
+  if (openW2 === 'apps') appsDraw();
   if (openW2) { cross.classList.remove('on'); hupd(); qs(); }
 }
 const APPS = { maps: 'maps' }; // v rádiu otevře přímo aplikaci (4.8.0: Rychlá volba a Playlisty mají vlastní okno)
@@ -2414,6 +2528,19 @@ let QD = ld(QDK, [null, null, null, null, null, null]), YT = ld(YTK, [{ n: 'Obl�
 const QC = ['#3DDC84', '#4FA3FF', '#FFB300', '#E5484D', '#B07CFF', '#2ED3C9'], YC = ['linear-gradient(135deg,#FF3B30,#FF9A3D)', 'linear-gradient(135deg,#7B3FF2,#FF4E8A)', 'linear-gradient(135deg,#1FB6FF,#2ED3C9)', 'linear-gradient(135deg,#3DDC84,#1F7A4D)', 'linear-gradient(135deg,#FFB300,#FF6B3D)', 'linear-gradient(135deg,#8C9BFF,#4FA3FF)'];
 const eh = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let qdEd = false, ytEd = false;
+// 5.3.0: rychlá volba vlevo na Domů = první 4 místa z okna Telefon (klepnutí vytočí, prázdné místo = nastavit)
+function qdDial() {
+  const k = JSON.stringify(QD.slice(0, 4)); if (qdDial.k === k) return; qdDial.k = k;
+  $h('.hm-qd').innerHTML = QD.slice(0, 4).map((c, i) => `<button class="qd1${c ? '' : ' em'}" type="button" data-h="qd1" data-i="${i}" style="--c:${QC[i]}" aria-label="${c ? 'Volat ' + eh(c.n) : 'Nastavit rychlou volbu ' + (i + 1)}"><span class="dk"><b>${c ? eh(c.n.trim().charAt(0).toUpperCase() || i + 1) : '+'}</b></span><em>${c ? eh(c.n) : 'Volné'}</em></button>`).join('');
+}
+// 5.3.0: okno Aplikace (tlačítko vlevo na horní liště) – aplikace rádia, klepnutím spustíš
+const DEMO_APPS = ['Mapy.com', 'YouTube Music', 'Waze', 'Spotify', 'Chrome', 'Rádio', 'Bluetooth', 'Soubory', 'Galerie', 'Video', 'Nastavení', 'Kalkulačka'];
+function appsDraw() {
+  let list = [];
+  if (NAT && NAT.apps) { try { list = JSON.parse(NAT.apps()); } catch (e) { list = []; } } else list = DEMO_APPS.map(n => ({ n, p: '' }));
+  $h('.apSub').textContent = NAT ? (list.length ? list.length + ' aplikací · klepnutím spustíš' : 'Seznam aplikací se nepodařilo načíst') : 'Ukázka v sandboxu · v autě aplikace rádia';
+  $h('.apl').innerHTML = list.map((a, i) => `<button class="tile" type="button" data-h="app" data-p="${eh(a.p)}">${a.i ? `<img src="data:image/png;base64,${a.i}" alt="">` : `<i style="--c:${QC[i % QC.length]}">${eh(a.n.charAt(0))}</i>`}<span>${eh(a.n)}</span></button>`).join('');
+}
 function qdDraw() {
   $h('.qd').innerHTML = QD.map((c, i) => c ? `<button class="tile${qdEd ? ' qs1' : ''}" type="button" data-h="qd" data-i="${i}"><div class="av" style="--c:${QC[i]}">${eh(c.n.trim().charAt(0).toUpperCase() || i + 1)}</div>${eh(c.n)}<small>${eh(c.num)}</small></button>`
     : `<button class="tile${qdEd ? ' qs1' : ''}" type="button" data-h="qd" data-i="${i}"><div class="av em2" style="--c:${QC[i]}">+</div><span class="em2">Volné místo</span><small>${qdEd ? 'klepni a nastav' : 'Upravit → nastavit'}</small></button>`).join('');
@@ -2478,6 +2605,11 @@ HP.addEventListener('click', e => {
   else if (a === 'open') openH(b.dataset.w);
   else if (a === 'close') openH(null);
   else if (a === 'toast') say(b.dataset.t);
+  else if (a === 'clima') { openH(null); // 5.3.0 (Jakub 12. 12.): tlačítko otevře ovládání klimatizace v rádiu, v sandboxu plochu Klimatizace
+    if (NAT) { if (!(NAT.open && NAT.open('climate'))) say('Aplikaci klimatizace v rádiu jsem nenašel – použij spodní lištu rádia nebo vyber aplikaci v Nastavení › Diagnostika vozidla'); }
+    else { say('Sandbox: v autě se otevře klimatizace rádia'); go(PAGES.find(p => p.id === 'down')); } }
+  else if (a === 'qd1') { const i = +b.dataset.i, c = QD[i]; if (!c) { openH('phone'); qfOpen('phone', i); return; } if (NAT && NAT.call) { if (!NAT.call(c.num)) say('Vytáčení se nepodařilo spustit'); } else say('Sandbox: v autě se vytočí ' + c.n); }
+  else if (a === 'app') { openH(null); if (NAT && NAT.launch) { if (!NAT.launch(b.dataset.p)) say('Aplikaci se nepodařilo spustit'); } else say('Sandbox: v autě se spustí ' + b.textContent); }
   else if (a === 'qd') { const i = +b.dataset.i, c = QD[i]; if (qdEd || !c) { qfOpen('phone', i); return; } if (NAT && NAT.call) { if (!NAT.call(c.num)) say('Vytáčení se nepodařilo spustit'); } else say('Sandbox: v autě se vytočí ' + c.n); }
   else if (a === 'qdEdit') { qdEd = !qdEd; qdDraw(); }
   else if (a === 'qdDel') { const f = b.closest('.qf'); QD[+f.dataset.i] = null; sv(QDK, QD); qdDraw(); f.classList.remove('on'); say('Smazáno'); }
@@ -2549,13 +2681,13 @@ let hqX = 0, hqY = 0;
 screen.addEventListener('pointerdown', e => { hqX = e.clientX; hqY = e.clientY; }, true);
 screen.addEventListener('click', e => {
   if (cur.id !== 'home' || editing || openW2 || Math.hypot(e.clientX - hqX, e.clientY - hqY) > 10) return;
-  if (e.target.closest('.hq, .dock, .hw, .hm-top, .hm-bars, #cross, #editbar, #sheet, #toast')) return;
+  if (e.target.closest('.hq, .dock, .hw, .hm-qd, .wg, #cross, #editbar, #sheet, #toast')) return;
   hqShow(!HQ.classList.contains('on'));
 });
 { let v0 = 14; if (NAT) { try { const i = JSON.parse(NAT.info()); RNG.vol[1] = i.volumeMax || 30; if (Number.isFinite(i.volume)) v0 = i.volume; for (const r of HP.querySelectorAll('[data-vol]')) r.max = RNG.vol[1]; } catch (e) { /* výchozí */ } } setV('vol', v0); setV('bri', 80); }
 // Klepnutí mimo okno ho zavře
 screen.addEventListener('pointerdown', e => { if (openW2 && cur.id === 'home' && !e.target.closest('.hw, .dock')) openH(null); }, true);
-globalThis.HOME = { perm: () => { const f = HP.querySelector('.hw[data-w="phone"] .qf.on'); if (f) { const E = f.elements, n = E.n.value, num = E.num.value; qfOpen('phone', +f.dataset.i); E.n.value = n; E.num.value = num; } }, close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2, shut: () => { if (openW2 && !HP.querySelector('.qf.on')) openH(null); } };
+globalThis.HOME = { apps: () => { if (openW2 !== 'apps') openH('apps'); }, perm: () => { const f = HP.querySelector('.hw[data-w="phone"] .qf.on'); if (f) { const E = f.elements, n = E.n.value, num = E.num.value; qfOpen('phone', +f.dataset.i); E.n.value = n; E.num.value = num; } }, close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2, shut: () => { if (openW2 && !HP.querySelector('.qf.on')) openH(null); } };
 // ===== 2.1: Navigace (plocha nahoře) – vypínač dole, po zapnutí okno přes volnou plochu s Mapy.com =====
 {
 const NP = world.querySelector('.page[data-id="up"] .nv');
@@ -3141,7 +3273,7 @@ const BGN = { kov: 'Kartáčovaný kov', grafit: 'Grafit', cerna: 'Černá' }, W
 const PGN = { home: 'Domů', up: 'Navigace', last: 'Poslední plocha' }, PRN = { auto: 'Automaticky', can: 'CAN (ISO 15765)', kwp: 'KWP (ISO 14230)' };
 function applySet() {
   // 4.8.0: volby, které potřebuje Android (start s rádiem, lišty, nabídka aktualizací)
-  if (NAT && NAT.setPrefs) try { NAT.setPrefs(JSON.stringify({ start: !!SET.start, bars0: !!SET.bars0, upd: !!SET.upd })); } catch (e) { /* starší aplikace */ }
+  if (NAT && NAT.setPrefs) try { NAT.setPrefs(JSON.stringify({ start: !!SET.start, bars0: !!SET.bars0, upd: !!SET.upd, bg: SET.bg })); } catch (e) { /* starší aplikace */ }
   const wall = document.getElementById('wall');
   wall.style.background = SET.bg === 'grafit' ? 'radial-gradient(120% 80% at 50% 0%,#2A323D,#0B0E12)' : SET.bg === 'cerna' ? '#000' : '';
   screen.style.setProperty('--wa', { light: .5, std: .72, solid: .9 }[SET.wa] || .72);
@@ -3231,7 +3363,7 @@ const WIN = {
     ['v', 'Mapový podklad', () => MAPY ? 'Mapy.com (klíč vložen)' : 'bez klíče Mapy.com'],
     ['h', 'AKTUALIZACE'], ['t', 'upd', 'Nabízet nové verze se změnami', 'Při startu rádia zkontroluje GitHub; ručně tlačítkem níže'], ['v', 'Verze', () => VER], ['b', 'Nová verze', 'Zkontrolovat', () => { if (NAT && NAT.checkUpdate) { NAT.checkUpdate(); say('Hledám novou verzi…'); } else say('Sandbox: novou verzi nabízí rádio po spuštění'); }]]],
   wdg: ['Widgety', 'Co je vidět na Domů', '#8C9BFF', [
-    ['h', 'DOMŮ'], ['t', 'wx', 'Počasí vedle hodin'], ['t', 'bars', 'Pás rychlost · spotřeba · dojezd'], ['t', 'logo', 'Logo Peugeot v pozadí'],
+    ['h', 'DOMŮ'], ['t', 'wx', 'Hodiny v rychloměru'], ['t', 'bars', 'Panel Jízda (km, rychlost, dojezd)'], ['t', 'logo', 'Panel Model 407'],
     ['h', 'RYCHLÝ PANEL'], ['t', 'hqKl', 'Ovládání klimatizace v panelu', 'Hlasitost a jas zůstávají vždy'],
     ['s', 'hqMs', 'Schovat panel po', [[2, '2 s'], [3, '3 s'], [5, '5 s']]],
     ['n', 'Spodní lišta: telefon, hudba, mapy, YouTube Music, rychlé nastavení, počasí.']]]
@@ -3366,6 +3498,7 @@ globalThis.meridianNative = (type, data) => {
   else if (type === 'media') { try { globalThis.MUS.set(JSON.parse(data)); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'share') { try { const j = JSON.parse(data); globalThis.ytShare(j.text, j.subject); } catch (e) { /* vadná zpráva */ } }
   else if (type === 'gps') { const [lat, lon, kmh, hdg] = String(data).split(',').map(Number); if (isFinite(lat) && isFinite(lon)) globalThis.GPSFIX = { lat, lon, kmh, hdg: isFinite(hdg) ? hdg : globalThis.CAR.hdg, t: Date.now() }; }
+  else if (type === 'apps') { if (editing) setEdit(false); go(PAGES.find(p => p.id === 'home')); globalThis.HOME.apps(); } // 5.3.0: horní lišta › Aplikace
   else if (type === 'home') { if (editing) setEdit(false); go(PAGES.find(p => p.id === 'home')); globalThis.HOME.close(); }
   else if (type === 'back') {
     if (editing) setEdit(false);
@@ -3394,6 +3527,7 @@ if (RAM) globalThis.MERIDIAN_SBX = {
   }, 1000); }
 // 4.8.0: hudba a sdílení z YouTube Music, které přišlo ještě před načtením stránky
 if (NAT && NAT.media) { try { globalThis.MUS.set(JSON.parse(NAT.media())); } catch (e) { /* starší aplikace */ } }
+if (NAT && NAT.takeGo) { try { if (NAT.takeGo() === 'apps') setTimeout(() => globalThis.meridianNative('apps', ''), 1200); } catch (e) { /* starší aplikace */ } } // 5.3.0
 if (NAT && NAT.takeShare) { try { const t = NAT.takeShare(); if (t) { const j = JSON.parse(t); setTimeout(() => globalThis.ytShare(j.text, j.subject), 1500); } } catch (e) { /* starší aplikace */ } }
 mark(); place();
 if (NAT && SET.obdAuto) setTimeout(obdGo, 1500);

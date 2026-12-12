@@ -12,6 +12,7 @@ import android.content.Intent
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        Bar.enable(context) // 5.3.0: rádio po startu služby přístupnosti maže – zapnout lištu znovu
         if (!context.getSharedPreferences("meridian_set", Context.MODE_PRIVATE).getBoolean("start", true)) return
         Drive.init(context)
         DriveService.start(context)

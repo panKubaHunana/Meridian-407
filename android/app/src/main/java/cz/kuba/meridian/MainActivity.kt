@@ -85,6 +85,7 @@ class MainActivity : Activity() {
         Updater.onStart(this)
         bridge.can.start()
         share(intent, false)
+        pendingGo = intent?.getStringExtra(EXTRA_GO)
     }
 
     /** 4.8.0: Sdílet → Meridian. Při studeném startu si text vyzvedne stránka (Bridge.takeShare), jinak hned zpráva "share". */
@@ -128,6 +129,8 @@ class MainActivity : Activity() {
     fun applyBars() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return // od Androidu 11 nastavení neexistuje
         if (checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != PackageManager.PERMISSION_GRANTED) return
+        // 5.3.0: vlastní horní lišta Meridianu (BarService) – schová jen horní lištu rádia, klimatizace zůstane.
+        if (Bar.wanted(this)) { Bar.enable(this); return }
         // 4.8.0: řídí volba Nastavení → Chování aplikace → Skrýt lišty rádia (bars0)
         val hide = getSharedPreferences("meridian_set", MODE_PRIVATE).getBoolean("bars0", true)
         try {
@@ -146,6 +149,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
+        Bar.enable(this) // 5.3.0: lišta Meridianu se zapne i při návratu do Meridianu
         bridge.background = false // 5.1.1: Meridian zase vpředu – plné obnovování
         // Poloha (GPS) a od Androidu 12 i Bluetooth (OBD adaptér) – zeptat se najednou.
         val need = mutableListOf<String>()
@@ -182,6 +186,8 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) bridge.push("home", "")
+        // 5.3.0: horní lišta Meridianu – Domů / Aplikace
+        intent.getStringExtra(EXTRA_GO)?.let { bridge.push(it, "") }
         share(intent, true)
     }
 
@@ -203,5 +209,7 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_GPS = 1
         @Volatile var pendingShare: String? = null
+        @Volatile var pendingGo: String? = null
+        const val EXTRA_GO = "meridian.go" // 5.3.0: "home" nebo "apps" z horní lišty
     }
 }

@@ -2,7 +2,6 @@ package cz.kuba.meridian
 
 import android.app.Activity
 import android.content.Context
-import android.app.ActivityOptions
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Rect
@@ -259,26 +258,24 @@ class Bridge(private val activity: Activity, @Volatile var web: WebView) {
     }
 
     /**
-     * 4.4.1: Mapy.com v plovoucím okně (freeform) přesně přes mapu Navigace.
-     * [fx], [fy], [fw], [fh] = obdélník v podílech okna WebView (0–1), ať nezáleží na měřítku.
-     * Vrací: "ok" | "noapp" (Mapy.com nejsou nainstalované) | "restart" (zapnuto, projeví se po restartu
-     * rádia) | "perm" (freeform vypnutý a Meridian ho nesmí zapnout sám) | "err:…".
+     * 4.4.1: Mapy.com v plovoucím okně (freeform) přesně přes mapu Navigace. Od 5.4.3 jen obal [navWin].
      */
     @JavascriptInterface
-    fun mapyFloat(fx: Double, fy: Double, fw: Double, fh: Double): String {
-        val intent = activity.packageManager.getLaunchIntentForPackage(MAPY) ?: return "noapp"
-        val cr = activity.contentResolver
-        val feature = activity.packageManager.hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT)
-        val on = Settings.Global.getInt(cr, "enable_freeform_support", 0) == 1 &&
-            Settings.Global.getInt(cr, "force_resizable_activities", 0) == 1
-        if (!feature && !on) {
-            // Stejné nastavení jako u Dashe; zapsat ho smí jen aplikace s WRITE_SECURE_SETTINGS (pm grant).
-            if (activity.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != PackageManager.PERMISSION_GRANTED) return "perm"
-            return try {
-                Settings.Global.putInt(cr, "enable_freeform_support", 1)
-                Settings.Global.putInt(cr, "force_resizable_activities", 1)
-                "restart"
-            } catch (e: Exception) { "perm" }
+    fun mapyFloat(fx: Double, fy: Double, fw: Double, fh: Double): String = navWin(MAPY, fx, fy, fw, fh)
+
+    /**
+     * 5.4.3: navigace [pkg] v plovoucím okně přes okno plochy Navigace – stejně jako Dash 3.3 (viz [NavWindow]).
+     * [fx], [fy], [fw], [fh] = obdélník v podílech okna WebView (0–1), ať nezáleží na měřítku.
+     * Vrací: "ok" | "noapp" | "restart" (okna jsem zapnul, projeví se po restartu rádia) | "full" (okna
+     * nejsou zapnutá a Meridian je nesmí zapnout – navigace se otevřela na celou obrazovku) | "err:…".
+     */
+    @JavascriptInterface
+    fun navWin(pkg: String, fx: Double, fy: Double, fw: Double, fh: Double): String {
+        val p = pkg.ifBlank { MAPY }
+        if (!NavWindow.installed(activity, p)) return "noapp"
+        if (!NavWindow.supported(activity) && NavWindow.hasPermission(activity)) {
+            val r = NavWindow.enable(activity)
+            if (r == "restart") return r
         }
         val loc = IntArray(2)
         web.getLocationOnScreen(loc)
@@ -287,19 +284,28 @@ class Bridge(private val activity: Activity, @Volatile var web: WebView) {
             (loc[0] + fx * w).toInt(), (loc[1] + fy * h).toInt(),
             (loc[0] + (fx + fw) * w).toInt(), (loc[1] + (fy + fh) * h).toInt()
         )
-        return try {
-            val opts = ActivityOptions.makeBasic().setLaunchBounds(r)
-            // Režim okna 5 = WINDOWING_MODE_FREEFORM (skryté API Androidu 10, proto přes reflexi;
-            // když ho systém nepustí, plovoucí okno zařídí už samotné hranice setLaunchBounds).
-            try {
-                ActivityOptions::class.java.getMethod("setLaunchWindowingMode", Int::class.javaPrimitiveType).invoke(opts, 5)
-            } catch (e: Throwable) { }
-            activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), opts.toBundle())
-            "ok"
-        } catch (e: Exception) {
-            "err:" + (e.message ?: e.javaClass.simpleName)
-        }
+        return NavWindow.open(activity, p, r)
     }
+
+    /** 5.4.3: schová okno navigace (Meridian dopředu, navigace běží dál) – vypínač nebo odchod z plochy. */
+    @JavascriptInterface
+    fun navHide() = NavWindow.hide(activity)
+
+    /** 5.4.3: navigace na celou obrazovku. */
+    @JavascriptInterface
+    fun navFull(pkg: String): Boolean = NavWindow.openFull(activity, pkg.ifBlank { MAPY })
+
+    /** 5.4.3: nainstalované navigační aplikace [{p, n}]. */
+    @JavascriptInterface
+    fun navApps(): String = NavWindow.apps(activity)
+
+    /** 5.4.3: stav oken a navigace pro Nastavení (JSON). */
+    @JavascriptInterface
+    fun navInfo(pkg: String): String = NavWindow.info(activity, pkg.ifBlank { MAPY })
+
+    /** 5.4.3: tlačítko Zapnout okna v Nastavení: "restart" | "perm" | "err:…". */
+    @JavascriptInterface
+    fun navEnable(): String = NavWindow.enable(activity)
 
     /**
      * 4.4.2: Uloží soubor (export do Excelu) do Stažené soubory/Meridian a nabídne sdílení – stejně jako Dash.

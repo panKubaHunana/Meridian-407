@@ -419,7 +419,6 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 #screen.sh .hw[data-w="music"] .prg{margin-top:12px}#screen.sh .hw[data-w="music"] .ctl{margin-top:4px}#screen.sh .hw[data-w="music"] .ctl button{width:58px;height:58px}#screen.sh .hw[data-w="music"] .ctl button.big{width:70px;height:70px}
 #screen.sh .hw[data-w="music"] .rg{margin-top:8px}
 /* Navigace */
-#screen.sh .nv-em{top:170px}
 #screen.sh .nv-w{height:calc(var(--sh) - 294px)}
 #screen.sh .nv-pw{top:calc(var(--sh) - 156px)}
 #screen.sh .nv-pl{top:calc(var(--sh) - 42px)}
@@ -645,8 +644,8 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .sr input:focus{box-shadow:inset 0 0 0 1.5px var(--c)}
 .sbt{height:48px;padding:0 18px;border:0;border-radius:15px;cursor:pointer;font:500 15px Inter,sans-serif;color:#EEF2F6;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 60%,transparent)}
 .sn{font-size:12.5px;color:#8E99A6;line-height:1.45;margin:8px 4px 0}
-#screen.no3d .hw:not(.on),#screen.no3d .sw2,#screen.no3d .hq:not(.on),#screen.no3d .nv-w{transform:translateY(30px) scale(.97)}
-#screen.no3d .st.open .sw2,#screen.no3d .nv.on .nv-w{transform:none}
+#screen.no3d .hw:not(.on),#screen.no3d .sw2,#screen.no3d .hq:not(.on){transform:translateY(30px) scale(.97)}
+#screen.no3d .st.open .sw2{transform:none}
 #screen.noanim *,#screen.noanim *::before,#screen.noanim *::after{transition-duration:0s!important;animation-duration:0s!important}
 .hm.nologo .hm-logo,.hm.nowx .hwn,.hm.nobars .hm-bars,.hm.nohqk .hq h5,.hm.nohqk .hq .fn,.hm.nohqk .hq .rw{display:none!important}
 /* ===== 3.0.1: rychlý panel na Domů – klepnutím do prázdné plochy (prémiový vzhled: kouřové sklo, kovový lem, kapslové posuvníky) ===== */
@@ -783,32 +782,26 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .nx.due{background:linear-gradient(160deg,rgba(255,176,32,.14),rgba(255,176,32,.03));box-shadow:inset 0 0 0 1.5px rgba(255,176,32,.6)}
 .nx svg{width:34px;height:34px;color:#A9D2FF;flex:none}.nx.due svg{color:#FFC86B}
 .nx b{display:block;font-size:17px;font-weight:500}.nx small{font-size:13px;color:#AEB8C5}
-/* ===== 2.1: plocha Navigace (nahoře) ===== */
+/* ===== 2.1: plocha Navigace (nahoře) – od 6.0 jako Dash 3.3: okno, do kterého se otevře navigace (freeform) ===== */
 .nv{position:absolute;inset:0;color:#E9EEF2;overflow:hidden}
 .nv .ph{pointer-events:auto}
-.nv-em{position:absolute;left:0;right:0;top:300px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.85,.2,1);text-shadow:0 2px 14px rgba(0,0,0,.6)}
-.nv-em svg{width:120px;height:120px;color:rgba(169,210,255,.35);filter:drop-shadow(0 0 18px rgba(61,155,255,.25))}
-.nv-em b{font-size:26px;font-weight:500}.nv-em span{font-size:15px;color:#9AA5B2}
-.nv.on .nv-em{opacity:0;transform:scale(.94)}
 .nv-w{position:absolute;left:24px;right:24px;top:112px;height:730px;border-radius:30px;overflow:hidden;z-index:3;background:rgba(8,12,18,.92);
-  box-shadow:inset 0 0 0 1px rgba(61,155,255,.55),0 0 34px rgba(61,155,255,.22),0 30px 60px rgba(0,0,0,.45);
-  opacity:0;transform:perspective(1300px) rotateX(16deg) translateY(80px) scale(.94);transform-origin:50% 100%;pointer-events:none;
-  transition:opacity .5s ease,transform .65s cubic-bezier(.2,.85,.2,1)}
-.nv.on .nv-w{opacity:1;transform:none;pointer-events:auto}
-.nv-w .mp{opacity:1;-webkit-mask:none;mask:none}
-.nv-w .car-m{left:50%;top:66%}
-.nv-w .lbl{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;background:rgba(10,14,20,.7);font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 30px 60px rgba(0,0,0,.45);transition:box-shadow .4s ease}
+.nv.on .nv-w{box-shadow:inset 0 0 0 2px rgba(61,155,255,.75),0 0 34px rgba(61,155,255,.22),0 30px 60px rgba(0,0,0,.45);cursor:pointer}
+.nv-em{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;transition:opacity .5s ease;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.nv-em svg{width:120px;height:120px;color:rgba(169,210,255,.35);filter:drop-shadow(0 0 18px rgba(61,155,255,.25));transition:color .4s}
+.nv.on .nv-em svg{color:rgba(61,155,255,.6)}
+.nv-em b{font-size:26px;font-weight:500}.nv-em .nv-t{font-size:15px;color:#9AA5B2;max-width:560px;line-height:1.45}
+.nv-em .nv-t.nv-st{color:#FFC14D}
+.nv.inf .nv-em{justify-content:flex-start;padding-top:28px}.nv.inf .nv-em>svg{display:none}
+.nv-full{display:none;align-items:center;gap:8px;margin-top:4px;padding:10px 16px;border:0;border-radius:16px;background:rgba(233,238,242,.10);color:#E9EEF2;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.nv-full svg{width:22px;height:22px}
+.nv.on .nv-full.on{display:flex}
+.nv-w .mp{opacity:0;-webkit-mask:none;mask:none;transition:opacity .5s}.nv-w .car-m{left:50%;top:66%;opacity:0}
+.nv-w .lbl{position:absolute;left:16px;top:14px;display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;background:rgba(10,14,20,.7);font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .nv-w .lbl i{width:9px;height:9px;border-radius:50%;background:#3DDC84;box-shadow:0 0 8px #3DDC84}
-.nv-w .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,12,18,.94);font-size:16px;color:#A9D2FF;gap:12px;transition:opacity .5s ease .9s;pointer-events:none}
-.nv.on .nv-w .ld{opacity:0}
-.nv-w .ld::before{content:"";width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(61,155,255,.25);border-top-color:#3D9BFF;animation:nvsp .8s linear infinite}
-@keyframes nvsp{to{transform:rotate(360deg)}}
-.nv-w .mp.my~.nt{display:none}
-.nv-w .nt{position:absolute;left:16px;right:16px;bottom:14px;font-size:12.5px;color:#9AA5B2;text-align:center;text-shadow:0 1px 6px #000}
-.nv-go{position:absolute;right:16px;top:14px;display:flex;align-items:center;gap:9px;padding:10px 18px 10px 14px;border:0;border-radius:16px;cursor:pointer;font:600 15px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;
-  color:#8DF0B5;background:rgba(10,20,16,.78);box-shadow:inset 0 0 0 1.5px #3DDC84,0 0 18px rgba(61,220,132,.35);transition:transform .2s}
-.nv-go:active{transform:scale(.95)}
-.nv-go svg{width:20px;height:20px}
+/* Sandbox / web: místo cizí aplikace náhled mapou Meridianu (v rádiu tu běží okno navigace) */
+.nv.on.web .nv-w .mp,.nv.on.web .nv-w .car-m{opacity:1}.nv.on.web .nv-w .lbl{display:flex}.nv.on.web .nv-em{opacity:0;pointer-events:none}
 .nv-i{position:absolute;left:16px;right:16px;bottom:16px;padding:16px 18px;border-radius:18px;background:rgba(10,14,20,.92);box-shadow:inset 0 0 0 1px rgba(255,179,0,.55);font-size:14px;line-height:1.5;color:#D8DEE6;
   opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:2}
 .nv-i.on{opacity:1;transform:none;pointer-events:auto}
@@ -1246,16 +1239,14 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 </template>
 <template id="tplNav">
 <div class="nv">
-  <header class="ph"><div><h1>NAVIGACE</h1><p class="sub">Mapy.com · <span class="nv-s">vypnuto</span></p></div></header>
-  <div class="nv-em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-    <b>Navigace je vypnutá</b><span>Zapni ji tlačítkem dole</span></div>
-  <div class="nv-w"><div class="mp" id="nvMap"><div class="mp-f"></div><div class="mp-t"></div><div class="mp-a"><img src="https://api.mapy.com/img/api/logo.svg" alt="Mapy.com" onerror="this.replaceWith(this.alt)"><span>© Seznam.cz a.s. a další</span></div></div>
+  <header class="ph"><div><h1>NAVIGACE</h1><p class="sub"><span class="nv-a">Mapy.com</span> · <span class="nv-s">vypnuto</span></p></div></header>
+  <div class="nv-w" data-n="w"><div class="mp" id="nvMap"><div class="mp-f"></div><div class="mp-t"></div><div class="mp-a"><img src="https://api.mapy.com/img/api/logo.svg" alt="Mapy.com" onerror="this.replaceWith(this.alt)"><span>© Seznam.cz a.s. a další</span></div></div>
     <div class="car-m" id="nvCar"><svg viewBox="0 0 44 44"><path d="M22 4l14 34-14-8-14 8z" fill="#4FC3FF" stroke="#E8F7FF" stroke-width="2" stroke-linejoin="round"/></svg></div>
-    <span class="lbl"><i></i>Mapy.com</span>
-    <button class="nv-go" type="button" data-n="go" aria-label="Navigovat v Mapy.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>NAVIGOVAT</button>
-    <div class="nv-i" data-n="i"></div>
-    <p class="nt">Mapa Meridianu. Tlačítkem NAVIGOVAT se sem otevře aplikace Mapy.com v plovoucím okně.</p>
-    <div class="ld">Spouštím Mapy.com…</div></div>
+    <span class="lbl"><i></i><span>Náhled – v rádiu tu poběží <span class="nv-a">Mapy.com</span> v okně</span></span>
+    <div class="nv-em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+      <b class="nv-h">Navigace je vypnutá</b><span class="nv-t">Zapni ji tlačítkem dole</span>
+      <button class="nv-full" type="button" data-n="full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Otevřít na celou obrazovku</button></div>
+    <div class="nv-i" data-n="i"></div></div>
   <button class="nv-pw" type="button" data-n="pw" aria-label="Zapnout / vypnout navigaci"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 5v10"/><path d="M9.5 8.8a10 10 0 1013 0"/></svg></button>
   <div class="nv-pl">VYPNUTO</div>
 </div>
@@ -1342,7 +1333,7 @@ const PAGES = [
 // Nastavení Meridianu (plocha Nastavení) – uložené v prohlížeči / v rádiu
 const SET_DEF = { bg: 'kov', wa: 'std', font: 'std', anim: true, fx3d: true, intro: true, secs: false, hqMs: 3, logo: true, wx: true, bars: true, hqKl: true,
   tripAuto: true, tripMin: .3, tripPurpose: false, fuelAsk: true, fuelPrice: 'l', fuelWarn: 15, svcWarn: 1500, svcDate: true, diagAuto: true, diagWarn: true, watch: true, coolWarn: 105, alarmSnd: true, alarmVol: .6,
-  obdName: 'Android-Vlink', obdAuto: true, obdProto: 'auto', obdInt: 1, start: true, startPage: 'home', bars0: true, winAuto: 0, homeAddr: '', workAddr: '', upd: true,
+  obdName: 'Android-Vlink', obdAuto: true, obdProto: 'auto', obdInt: 1, start: true, startPage: 'home', bars0: true, winAuto: 0, homeAddr: '', workAddr: '', navApp: 'cz.seznam.mapy', upd: true,
   xlsxRange: 'mesic', upAuto: true, upRepo: 'panKubaHunana/Meridian-data', callVia: 'sim' };
 const SET = globalThis.SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(localStorage.getItem('meridian.set.v1')) || {}; } catch { return {}; } })());
 const W = 768, CELL = 25; // rozestup buněk kříže v px
@@ -1426,7 +1417,7 @@ function go(p) {
   if (!p) return;
   if (openW) closeWidget();
   if (p !== cur) { prevPg = cur; moving(800); }
-  cur = p; if (p.id !== 'home' && globalThis.HOME) globalThis.HOME.hq(false); mark(); place(); gres.style.height = (cur.res || 0) * CY + 'px'; if (!editing) showCross(false); else { sel = null; renderAll(); }
+  cur = p; if (globalThis.NAVPG) globalThis.NAVPG(p.id); if (p.id !== 'home' && globalThis.HOME) globalThis.HOME.hq(false); mark(); place(); gres.style.height = (cur.res || 0) * CY + 'px'; if (!editing) showCross(false); else { sel = null; renderAll(); }
   document.getElementById('ename').textContent = cur.name;
   try { localStorage.setItem('meridian.page', cur.id); } catch {} // 4.8.0: „Po spuštění otevřít: Poslední plocha“
 }
@@ -3099,36 +3090,73 @@ function hAct(k, i) {
     qdCall(c); }
 }
 globalThis.HOME = { act: hAct, qdList: () => QD.slice(0, 4), apps: () => { if (openW2 !== 'apps') openH('apps'); }, perm: () => { const f = HP.querySelector('.hw[data-w="phone"] .qf.on'); if (f) { const E = f.elements, n = E.n.value, num = E.num.value; qfOpen('phone', +f.dataset.i); E.n.value = n; E.num.value = num; } }, close: () => openH(null), qs, hq: on => hqShow(on), open: () => openW2, shut: () => { if (openW2 && !HP.querySelector('.qf.on')) openH(null); } };
-// ===== 2.1: Navigace (plocha nahoře) – vypínač dole, po zapnutí okno přes volnou plochu s Mapy.com =====
+// ===== 2.1 / 6.0: Navigace (plocha nahoře) – převzato z Dash 3.3: vypínač dole otevře navigaci (Mapy.com nebo jinou
+// z Nastavení) jako plnohodnotnou aplikaci v plovoucím okně (freeform) přesně přes okno plochy. Odchod z plochy okno schová
+// (navigace běží dál), návrat ho po 450 ms znovu ukáže, klepnutí do okna ho ukáže hned. V sandboxu náhled mapou Meridianu.
 {
-const NP = world.querySelector('.page[data-id="up"] .nv');
-let navOn = false;
-function nav(on) {
-  navOn = on; NP.classList.toggle('on', on);
-  NP.querySelector('.nv-s').textContent = on ? 'zapnuto' : 'vypnuto';
-  NP.querySelector('.nv-pl').textContent = on ? 'ZAPNUTO' : 'VYPNUTO';
-  if (on) { cross.classList.remove('on'); ndraw(); }
+const NP = world.querySelector('.page[data-id="up"] .nv'), $n = q => NP.querySelector(q);
+const WIN = !!(NAT && NAT.navWin);
+NP.classList.toggle('web', !WIN);
+const NA = { 'cz.seznam.mapy': 'Mapy.com', 'com.google.android.apps.maps': 'Google Mapy', 'com.waze': 'Waze', 'com.sygic.aura': 'Sygic',
+  'app.organicmaps': 'Organic Maps', 'net.osmand.plus': 'OsmAnd+', 'net.osmand': 'OsmAnd', 'com.here.app.maps': 'HERE WeGo' };
+const app = () => SET.navApp || 'cz.seznam.mapy', appN = () => NA[app()] || app();
+let navOn = false, status = null, last = '', reT = 0, pg = cur.id;
+function ui() {
+  NP.classList.toggle('on', navOn);
+  for (const e of NP.querySelectorAll('.nv-a')) e.textContent = appN();
+  $n('.nv-s').textContent = navOn ? 'zapnuto' : 'vypnuto';
+  $n('.nv-pl').textContent = navOn ? 'ZAPNUTO' : 'VYPNUTO';
+  $n('.nv-h').textContent = !navOn ? 'Navigace je vypnutá' : last === 'full' ? appN() + ' běží na celou obrazovku' : last === 'restart' ? 'Čeká na restart rádia' : last && last !== 'ok' ? 'Okno se neotevřelo' : appN() + ' běží v okně';
+  const t = $n('.nv-t'); t.textContent = status || (navOn ? 'Klepnutím okno znovu ukážeš' : 'Zapni ji tlačítkem dole'); t.classList.toggle('nv-st', !!status);
+  $n('.nv-full').classList.toggle('on', !!status && WIN && last !== 'noapp');
 }
-function ndraw() { if (!navOn) return; const m = NP.querySelector('#nvMap'), w = m.clientWidth || 720, h = m.clientHeight || 730; mapDraw(m, NP.querySelector('#nvCar'), C.lat, C.lon, C.hdg, w / 2, h * .66, w, h); }
-// 4.4.1: NAVIGOVAT = aplikace Mapy.com v plovoucím okně přesně přes mapu (ne přes celou obrazovku)
-const NI = NP.querySelector('.nv-i');
-function info(h) { NI.innerHTML = h; NI.classList.toggle('on', !!h); clearTimeout(info.t); if (h) info.t = setTimeout(() => NI.classList.remove('on'), 20000); }
-function go() {
-  if (!NAT || !NAT.mapyFloat) { info(''); window.open('https://mapy.com/', '_blank'); say('Na webu se Mapy.com otevřou v nové záložce'); return; }
-  const r = NP.querySelector('.nv-w').getBoundingClientRect(), W0 = innerWidth, H0 = innerHeight;
-  const res = String(NAT.mapyFloat(r.left / W0, r.top / H0, r.width / W0, r.height / H0));
-  if (res === 'ok') { info(''); return; }
-  if (res === 'noapp') info('<b>Aplikace Mapy.com v rádiu není.</b> Nainstaluj ji z Obchodu Play a klepni znovu na NAVIGOVAT.');
-  else if (res === 'restart') info('<b>Plovoucí okna jsem zapnul.</b> Projeví se po restartu rádia: vypni a zapni zapalování, pak klepni znovu na NAVIGOVAT.');
-  else if (res === 'perm') info('<b>Chybí oprávnění pro plovoucí okna.</b> Jednou zadej z počítače:<br><code>adb shell settings put global enable_freeform_support 1</code><br><code>adb shell settings put global force_resizable_activities 1</code><br>Pak restartuj rádio (vypni a zapni zapalování).');
-  else info('<b>Mapy.com se nepodařilo otevřít.</b> ' + res.replace(/^err:/, '').replace(/[<>&]/g, ''));
+function ndraw() { if (!navOn || WIN || cur.id !== 'up') return; const m = $n('#nvMap'), w = m.clientWidth || 720, h = m.clientHeight || 730; mapDraw(m, $n('#nvCar'), C.lat, C.lon, C.hdg, w / 2, h * .66, w, h); }
+const NI = $n('.nv-i');
+function info(h) { NI.innerHTML = h; NI.classList.toggle('on', !!h); NP.classList.toggle('inf', !!h); clearTimeout(info.t); if (h) info.t = setTimeout(() => { NI.classList.remove('on'); NP.classList.remove('inf'); }, 20000); }
+const ADB = 'Jednou zadej z počítače:<br><code>adb shell settings put global enable_freeform_support 1</code><br><code>adb shell settings put global force_resizable_activities 1</code><br>Pak restartuj rádio (vypni a zapni zapalování).';
+// Otevře navigaci do okna plochy (8 px od okraje jako v Dashi)
+function open() {
+  if (!navOn) return;
+  if (!WIN) { ndraw(); return; }
+  if (cur.id !== 'up') return;
+  // Poloha okna podle rozvržení (ne podle právě animované plochy): odsazení v ploše × měřítko obrazovky; hotová plocha leží přesně na #screen
+  const el = $n('.nv-w'), sr = screen.getBoundingClientRect(), k = sr.width / (screen.offsetWidth || sr.width || 1), W0 = innerWidth, H0 = innerHeight;
+  const pgEl = el.closest('.page'); let x = 0, y = 0; for (let e = el; e && e !== pgEl && e !== screen; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  const L = sr.left + (x + 8) * k, T = sr.top + (y + 8) * k, Wd = (el.offsetWidth - 16) * k, Hd = (el.offsetHeight - 16) * k;
+  const res = String(NAT.navWin(app(), L / W0, T / H0, Wd / W0, Hd / H0));
+  last = res;
+  status = res === 'ok' ? null
+    : res === 'noapp' ? 'Aplikace ' + appN() + ' není v rádiu nainstalovaná – jinou vybereš v Nastavení › Chování aplikace'
+    : res === 'restart' ? 'Okna jsem zapnul – restartuj rádio (vypni a zapni zapalování)'
+    : res === 'full' ? 'Okna nejsou v rádiu zapnutá – ' + appN() + ' se otevřely na celou obrazovku'
+    : 'Okno se nepodařilo otevřít: ' + res.replace(/^err:/, '');
+  if (res === 'noapp') navOn = false;
+  info(res === 'full' ? '<b>Plovoucí okna nejsou zapnutá.</b> ' + ADB : '');
+  ui();
 }
+function toggle() {
+  clearTimeout(reT);
+  if (!navOn) { navOn = true; status = null; last = ''; ui(); open(); return; }
+  navOn = false; status = null; info(''); ui();
+  if (WIN) NAT.navHide();
+}
+// Přechod mezi plochami: odchod okno schová, návrat ho znovu ukáže (jen když se minule otevřelo v okně)
+globalThis.NAVPG = id => {
+  const was = pg; pg = id; clearTimeout(reT);
+  if (id === 'up') ui();
+  if (!navOn || !WIN || was === id) return;
+  if (was === 'up') NAT.navHide();
+  else if (id === 'up' && last === 'ok') reT = setTimeout(open, 450);
+};
 NP.addEventListener('click', e => {
-  if (e.target.closest('[data-n="pw"]')) { nav(!navOn); if (!navOn) info(''); }
-  else if (e.target.closest('[data-n="go"]')) go();
+  if (e.target.closest('[data-n="pw"]')) toggle();
+  else if (e.target.closest('[data-n="full"]')) { if (WIN && !NAT.navFull(app())) say(appN() + ' se nepodařilo otevřít'); }
   else if (e.target.closest('[data-n="i"]')) info('');
+  else if (e.target.closest('[data-n="w"]') && navOn) open();
 });
-setInterval(ndraw, 500);
+globalThis.NAVWIN = { names: NA, ui, on: () => navOn };
+ui();
+if (!WIN) setInterval(ndraw, 500);
 }
 // ===== 2.2: Kniha vozu (plocha vpravo) – kniha jízd, tankování, servis, export do Excelu =====
 {
@@ -3780,7 +3808,12 @@ const WIN = {
       ['v', 'Aplikace telefonu rádia (Bluetooth)', () => { try { return NAT.phoneName ? NAT.phoneName() || 'nenalezena' : '—'; } catch (e) { return '—'; } }],
       ['b', 'Bluetooth hovory vytáčí v', 'Vybrat', () => appPick('phone')]] : []),
     ['s', 'winAuto', 'Zavřít okna samy po', [[0, 'Nikdy'], [10, '10 s'], [30, '30 s']], 'Bez dotyku se okna zavřou; rozepsaný formulář zůstane'],
-    ['h', 'NAVIGACE'], ['i', 'homeAddr', 'Domů', 'Adresa pro widget Navigace, např. Ulice 1, Město'], ['i', 'workAddr', 'Práce', 'Navigace otevře aplikaci Mapy.com'],
+    ['h', 'NAVIGACE'],
+    ['s', 'navApp', 'Navigace v okně', navOpts(), 'Vypínač na ploše Navigace ji otevře v plovoucím okně přes plochu – stejně jako v Dashi'],
+    ...(NAT && NAT.navInfo ? [['v', 'Plovoucí okna', () => navTxt()],
+      ['b', 'Plovoucí okna (freeform)', 'Zapnout', () => { const r = String(NAT.navEnable()); say(r === 'restart' ? 'Okna zapnuta – restartuj rádio (vypni a zapni zapalování)' : r === 'perm' ? 'Chybí oprávnění – okna zapni jednou přes ADB (viz poznámka)' : 'Okna se nepodařilo zapnout: ' + r.replace(/^err:/, '')); setTimeout(() => { if (cw === 'beh') openS('beh'); }, 1500); }],
+      ['n', 'Bez oprávnění WRITE_SECURE_SETTINGS zadej jednou z počítače: adb shell settings put global enable_freeform_support 1 a adb shell settings put global force_resizable_activities 1, pak restartuj rádio.']] : []),
+    ['i', 'homeAddr', 'Domů', 'Adresa pro widget Navigace, např. Ulice 1, Město'], ['i', 'workAddr', 'Práce', 'Navigace otevře aplikaci Mapy.com'],
     ['v', 'Mapový podklad', () => MAPY ? 'Mapy.com (klíč vložen)' : 'bez klíče Mapy.com'],
     ['h', 'AKTUALIZACE'], ['t', 'upd', 'Nabízet nové verze se změnami', 'Při startu rádia zkontroluje GitHub; ručně tlačítkem níže'], ['v', 'Verze', () => VER], ['b', 'Nová verze', 'Zkontrolovat', () => { if (NAT && NAT.checkUpdate) { NAT.checkUpdate(); say('Hledám novou verzi…'); } else say('Sandbox: novou verzi nabízí rádio po spuštění'); }]]],
   wdg: ['Widgety', 'Co je vidět na Domů', '#8C9BFF', [
@@ -3889,6 +3922,16 @@ function canSave(share) {
     if (r.startsWith('ok:')) { globalThis.CANLOG_LAST = r.slice(3) + ' · ' + d.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }); if (!share) say('Uloženo do ' + r.slice(3)); if (cw === 'diag') openS('diag'); }
     else say('Uložení se nepovedlo: ' + r.slice(4));
   } catch (e) { say('Záznam rámců vyžaduje novější aplikaci Meridian'); }
+}
+// 6.0: volba navigace v okně a stav plovoucích oken (Nastavení › Chování aplikace › Navigace)
+function navOpts() {
+  const N = (globalThis.NAVWIN || {}).names || { 'cz.seznam.mapy': 'Mapy.com' };
+  let ps = Object.keys(N);
+  if (NAT && NAT.navApps) { try { const a = JSON.parse(NAT.navApps()).map(x => x.p); ps = ps.filter(p => a.includes(p) || p === (SET.navApp || 'cz.seznam.mapy') || p === 'cz.seznam.mapy'); } catch (e) { /* celý seznam */ } }
+  return ps.map(p => [p, N[p]]);
+}
+function navTxt() {
+  try { const j = JSON.parse(NAT.navInfo(SET.navApp || '')); return `${j.win}${j.ok ? ' ✓' : ''} · oprávnění ${j.perm ? 'ano' : 'ne'} · ${j.app} ${j.installed ? 'nainstalovaná' : 'chybí'} · Android ${j.android} (API ${j.api})`; } catch (e) { return '—'; }
 }
 function barTxt() {
   const N = globalThis.MeridianAndroid; if (!N || !N.barState) return 'vyžaduje Meridian 5.4.1';

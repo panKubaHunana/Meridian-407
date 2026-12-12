@@ -36,6 +36,13 @@
         <package android:name="cz.seznam.mapy" />
         <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="com.waze" />
+        <!-- 5.4.3: navigace v okně plochy Navigace (volba aplikace) -->
+        <package android:name="com.google.android.apps.maps" />
+        <package android:name="com.sygic.aura" />
+        <package android:name="app.organicmaps" />
+        <package android:name="net.osmand.plus" />
+        <package android:name="net.osmand" />
+        <package android:name="com.here.app.maps" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />

@@ -1067,7 +1067,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     <button class="dk" type="button" data-h="open" data-w="phone" style="--c:#3DDC84" aria-label="Telefon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
     <button class="dk" type="button" data-h="open" data-w="music" style="--c:#FF3B30" aria-label="YouTube Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M10.6 9.7v4.6l3.8-2.3z" fill="currentColor" stroke="none"/></svg></button>
     <button class="dk" type="button" data-h="open" data-w="maps" style="--c:#4FA3FF" aria-label="Navigace"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg></button>
-    <button class="dk" type="button" data-h="open" data-w="set" style="--c:#C9D2DD" aria-label="Rychlé nastavení"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+    <button class="dk" type="button" data-h="clima" style="--c:#2ED3C9" aria-label="Klimatizace rádia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5M3.6 10.6l3.4.9-.9 3.4M20.4 13.4l-3.4-.9.9-3.4M6.1 9.1l.9 3.4-3.4.9M17.9 14.9l-.9-3.4 3.4-.9"/></svg></button>
     <button class="dk" type="button" data-h="open" data-w="wx" style="--c:#FFC531" aria-label="Počasí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M9 2v1.5M3 8h1.5M4.8 3.8l1 1M13.2 3.8l-1 1"/><path d="M8 20h10a4 4 0 000-8 5 5 0 00-9.6-.8A4 4 0 008 20z" fill="currentColor" fill-opacity=".25"/></svg></button>
   </nav>
 </div>
@@ -2605,6 +2605,9 @@ HP.addEventListener('click', e => {
   else if (a === 'open') openH(b.dataset.w);
   else if (a === 'close') openH(null);
   else if (a === 'toast') say(b.dataset.t);
+  else if (a === 'clima') { openH(null); // 5.3.0 (Jakub 12. 12.): tlačítko otevře ovládání klimatizace v rádiu, v sandboxu plochu Klimatizace
+    if (NAT) { if (!(NAT.open && NAT.open('climate'))) say('Aplikaci klimatizace v rádiu jsem nenašel – použij spodní lištu rádia nebo vyber aplikaci v Nastavení › Diagnostika vozidla'); }
+    else { say('Sandbox: v autě se otevře klimatizace rádia'); go(PAGES.find(p => p.id === 'down')); } }
   else if (a === 'qd1') { const i = +b.dataset.i, c = QD[i]; if (!c) { openH('phone'); qfOpen('phone', i); return; } if (NAT && NAT.call) { if (!NAT.call(c.num)) say('Vytáčení se nepodařilo spustit'); } else say('Sandbox: v autě se vytočí ' + c.n); }
   else if (a === 'app') { openH(null); if (NAT && NAT.launch) { if (!NAT.launch(b.dataset.p)) say('Aplikaci se nepodařilo spustit'); } else say('Sandbox: v autě se spustí ' + b.textContent); }
   else if (a === 'qd') { const i = +b.dataset.i, c = QD[i]; if (qdEd || !c) { qfOpen('phone', i); return; } if (NAT && NAT.call) { if (!NAT.call(c.num)) say('Vytáčení se nepodařilo spustit'); } else say('Sandbox: v autě se vytočí ' + c.n); }

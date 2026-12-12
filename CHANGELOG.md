@@ -2,6 +2,11 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
+## 5.3.1 – 12. 12. 2026 (návrh: úpravy Domů po vyzkoušení v autě)
+- Domů: místo panelu Jízda jsou hodiny a počasí, rychloměr ukazuje větší rychlost a limit
+- Domů: rychlá volba vlevo je celá zelená
+- Domů: pět tlačítek dole je o kousek menší, panely jsou vyšší
+
 ## 5.3.0 – 12. 12. 2026 (návrh: Domů podle náčrtu, horní lišta Meridianu, odemčené plochy)
 - Domů: nové rozložení podle tvého náčrtu – rychloměr s hodinami, panel Jízda, Model 407 a rychlá volba vlevo
 - Horní lišta: vlastní lišta Meridianu se 6 tlačítky (Aplikace, Domů, předchozí a další skladba, Nastavení Androidu, Zpět) v barvě pozadí obrazovek

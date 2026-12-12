@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Meridian 5.3.0 – sandbox</title>
+<title>Meridian 5.3.1 – sandbox</title>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -840,7 +840,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .wxd svg{width:44px;height:44px;margin:6px auto;display:block}
 .wxd b{font-size:17px;font-weight:500}.wxd small{display:inline;color:#8D99AA;margin-left:4px}
 /* ===== 5.3.0: Domů podle náčrtu Jakuba (12. 12. 2026) ===== */
-.hm-qd{position:absolute;left:12px;top:16px;width:108px;height:calc(var(--sh) - 156px);display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:auto}
+.hm-qd{position:absolute;left:12px;top:16px;width:108px;height:calc(var(--sh) - 140px);display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:auto}
 .qd1{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;padding:0;cursor:pointer;color:#EEF2F6;font:500 13px Inter,sans-serif;width:108px}
 .qd1 .dk{width:80px;height:80px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .qd1 .dk b{position:relative;z-index:1;font-size:26px;font-weight:500;color:var(--c);text-shadow:0 0 10px color-mix(in srgb,var(--c) 60%,transparent)}
@@ -860,7 +860,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .hm-arc .ck{position:absolute;left:0;right:0;top:206px;display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .hm-arc .ck b{font-size:40px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;color:#EEF2F6}
 .hm-arc .ck span{font-size:13px;color:#AEB8C5;margin-top:6px}
-.hm-trip,.hm-car{position:absolute;border-radius:24px;padding:16px 18px;color:#EEF2F6;
+.hm-trip,.hm-cw,.hm-car{position:absolute;border-radius:24px;padding:16px 18px;color:#EEF2F6;
   background:linear-gradient(160deg,rgba(46,56,68,.55),rgba(12,16,21,.66));-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.38)}
 .hm-trip{left:134px;top:318px;width:328px;height:calc(var(--sh) - 458px);display:flex;flex-direction:column}
@@ -872,7 +872,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .hm-trip small{font-size:11px;font-weight:600;letter-spacing:.12em;color:#8F9AA7}
 .hm-trip b{font-size:32px;font-weight:300;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:4px}
 .hm-trip b small{font-size:14px;font-weight:400;letter-spacing:0;color:#AEB8C5;margin-left:5px}
-.hm-car{left:478px;top:16px;width:276px;height:calc(var(--sh) - 156px);display:flex;flex-direction:column}
+.hm-car{left:478px;top:16px;width:276px;height:calc(var(--sh) - 140px);display:flex;flex-direction:column}
 .hm-car h4{font-size:15px;letter-spacing:.32em;color:#E6EBF0;flex-direction:column;align-items:center;gap:3px}
 .hm-car h4 small{font-size:11.5px;font-weight:500;letter-spacing:.08em;color:#8F9AA7}
 .hm-car .cr{position:relative;flex:1;min-height:0;margin:10px auto 8px;aspect-ratio:439/973;max-width:100%}
@@ -887,9 +887,21 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
 .hm-car .cs li.wr i{background:#FF9A5C;box-shadow:0 0 8px #FF9A5C}.hm-car .cs li.wr b{color:#FF9A5C}
 .hm-car .cs li.on i{background:#3DDC84;box-shadow:0 0 8px #3DDC84}
 .hm-car .cs li.na i{background:#5D6772;box-shadow:none}.hm-car .cs li.na b{color:#8F9AA7;font-weight:400}
-.hm .dock{gap:30px}
-.hm.nowx .hm-arc .ck,.hm.nobars .hm-trip,.hm.nologo .hm-car{display:none}
-.hm .hm-qd,.hm .hm-car,.hm .hm-trip{transition:opacity .35s}
+.hm .dock{gap:34px;top:calc(var(--sh) - 110px)}
+.hm .dock .dk{width:86px;height:86px}.hm .dock .dk svg{width:32px;height:32px}
+/* 5.3.1: hodiny + počasí místo panelu Jízda; hodiny už nejsou v rychloměru */
+.hm-cw{left:134px;top:318px;width:328px;height:calc(var(--sh) - 442px);display:flex;flex-direction:column;justify-content:space-around;padding:14px 20px}
+.hm-cw .ck{display:flex;flex-direction:column;align-items:center}
+.hm-cw .ck b{font-size:72px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums;color:#F3F6F8;letter-spacing:-.01em}
+.hm-cw .ck span{font-size:14px;color:#AEB8C5;margin-top:6px}
+.hm-cw .wn{display:flex;align-items:center;justify-content:center;gap:14px;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;padding:12px 0 0;color:#EEF2F6;font:inherit;cursor:pointer;text-align:left}
+.hm-cw .wi{width:58px;height:58px;flex:none}.hm-cw .wi svg{width:100%;height:100%}
+.hm-cw .wt{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+.hm-cw .wt b{grid-row:span 2;font-size:40px;font-weight:300;line-height:1}
+.hm-cw .wt span{font-size:15px;color:#E6EBF0}.hm-cw .wt small{font-size:12px;color:#8F9AA7}
+.hm-arc .sp{top:104px}.hm-arc .sp b{font-size:84px}.hm-arc .sp i{left:50%;top:auto;bottom:-56px;margin-left:-19px;width:38px;height:38px;font-size:14px;line-height:30px}
+.hm.nowx .hm-cw .wn,.hm.nobars .hm-cw,.hm.nologo .hm-car{display:none}
+.hm .hm-qd,.hm .hm-car,.hm .hm-cw{transition:opacity .35s}
 .hw[data-w="apps"] .apl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px;max-height:calc(100% - 70px);overflow-y:auto;padding-bottom:6px}
 .hw[data-w="apps"] .tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:14px 6px;font-size:13px}
 .hw[data-w="apps"] .tile img,.hw[data-w="apps"] .tile i{width:56px;height:56px;border-radius:16px}
@@ -936,7 +948,7 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
     </div>
   </div>
   <div id="bar">
-    <span><b>Meridian 5.3.0</b> · sandbox · <span id="where">Domů</span></span>
+    <span><b>Meridian 5.3.1</b> · sandbox · <span id="where">Domů</span></span>
     <button id="bEdit" type="button">Upravit plochu</button>
     <button id="bSim" type="button">Simulace: jízda</button>
     <button id="bDiag" type="button">Diagnostika</button>
@@ -956,18 +968,12 @@ body.native #stage{padding:0;gap:0;justify-content:flex-start;align-items:flex-s
       <path class="arc" id="hmArc" d="M40.1 247A150 150 0 1 1 299.9 247" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
     </svg>
     <div class="sp"><b id="hmSpd">0</b><small>km/h</small><i id="hmLim">50</i></div>
+  </div>
+  <!-- 5.3.1 (Jakub 12. 12.): místo panelu Jízda hodiny + počasí -->
+  <div class="hm-cw" aria-label="Hodiny a počasí">
     <div class="ck"><b id="hmT">--:--</b><span id="hmD"></span></div>
+    <button class="wn" type="button" data-h="open" data-w="wx" aria-label="Počasí"><span class="wi" id="hmWi"></span><span class="wt"><b id="hmTemp">3°</b><span id="hmWd">Polojasno</span><small id="hmWp">Hradec Králové</small></span></button>
   </div>
-  <div class="hm-trip" aria-label="Jízda">
-    <h4>JÍZDA<span id="hmTripK">—</span></h4>
-    <div class="g4">
-      <div><small>UJETÉ KM</small><b id="hmTkm">—</b></div>
-      <div><small>PRŮM. RYCHLOST</small><b id="hmTavg">—</b></div>
-      <div><small>DOJEZD</small><b id="hmRange">—</b></div>
-      <div><small>MAX. RYCHLOST</small><b id="hmTmax">—</b></div>
-    </div>
-  </div>
-  <div class="hm-wxd" hidden><span class="wi" id="hmWi"></span><b id="hmTemp">3°</b><span id="hmWd">Polojasno</span><small id="hmWp">Hradec Králové</small></div>
   <div class="hm-car" aria-label="Model 407">
     <h4>MODEL 407<small>Peugeot 407 SW</small></h4>
     <div class="cr"><img src="assets/car_407sw_vert.png" alt="Peugeot 407 SW shora" draggable="false">
@@ -2489,14 +2495,6 @@ function hupd() {
   const arc = $h('#hmArc'); arc.style.strokeDashoffset = (100 - Math.min(100, v / 2)).toFixed(1); HP.querySelector('.hm-arc').style.setProperty('--ac', col);
   $h('#hmSpd').textContent = Math.round(v); $h('#hmLim').textContent = lim; $h('#hmLim').style.display = lim ? '' : 'none';
   $h('#hmSpd').style.color = lim && v > lim * 1.03 ? col : '';
-  // Jízda: rozjetá (Kniha jízd), jinak poslední dokončená; dojezd z CAN boxu
-  const BK = globalThis.BOOK, tr = BK && BK.trip && BK.trip(), all = BK && BK.get ? BK.get().trips || [] : [], t0 = tr || all[all.length - 1];
-  const hrs = t0 ? ((t0.mv > 0 ? t0.mv : (tr ? Date.now() : t0.e) - t0.s) / 36e5) : 0, n1 = x => x.toFixed(1).replace('.', ',');
-  $h('#hmTripK').textContent = tr ? 'aktuální' : t0 ? 'poslední' : 'zatím žádná';
-  $h('#hmTkm').innerHTML = t0 ? n1(t0.km) + '<small>km</small>' : '—';
-  $h('#hmTavg').innerHTML = t0 && hrs > .005 ? Math.round(t0.km / hrs) + '<small>km/h</small>' : '—';
-  $h('#hmTmax').innerHTML = t0 && t0.vx > 0 ? Math.round(t0.vx) + '<small>km/h</small>' : '—';
-  $h('#hmRange').innerHTML = C.range == null ? '—' : C.range + '<small>km</small>';
   // Model 407: dveře, ruční brzda, světla, výstrahy (CAN box)
   const can = !!C.can, od = can && C.doors ? Object.keys(C.doors).filter(k => C.doors[k]) : [], cs = HP.querySelector('.hm-car');
   for (const i of cs.querySelectorAll('.cr i')) i.className = !can ? 'na' : C.doors && C.doors[i.dataset.d] ? 'wr' : 'ok';
@@ -2531,7 +2529,7 @@ let qdEd = false, ytEd = false;
 // 5.3.0: rychlá volba vlevo na Domů = první 4 místa z okna Telefon (klepnutí vytočí, prázdné místo = nastavit)
 function qdDial() {
   const k = JSON.stringify(QD.slice(0, 4)); if (qdDial.k === k) return; qdDial.k = k;
-  $h('.hm-qd').innerHTML = QD.slice(0, 4).map((c, i) => `<button class="qd1${c ? '' : ' em'}" type="button" data-h="qd1" data-i="${i}" style="--c:${QC[i]}" aria-label="${c ? 'Volat ' + eh(c.n) : 'Nastavit rychlou volbu ' + (i + 1)}"><span class="dk"><b>${c ? eh(c.n.trim().charAt(0).toUpperCase() || i + 1) : '+'}</b></span><em>${c ? eh(c.n) : 'Volné'}</em></button>`).join('');
+  $h('.hm-qd').innerHTML = QD.slice(0, 4).map((c, i) => `<button class="qd1${c ? '' : ' em'}" type="button" data-h="qd1" data-i="${i}" style="--c:#3DDC84" aria-label="${c ? 'Volat ' + eh(c.n) : 'Nastavit rychlou volbu ' + (i + 1)}"><span class="dk"><b>${c ? eh(c.n.trim().charAt(0).toUpperCase() || i + 1) : '+'}</b></span><em>${c ? eh(c.n) : 'Volné'}</em></button>`).join('');
 }
 // 5.3.0: okno Aplikace (tlačítko vlevo na horní liště) – aplikace rádia, klepnutím spustíš
 const DEMO_APPS = ['Mapy.com', 'YouTube Music', 'Waze', 'Spotify', 'Chrome', 'Rádio', 'Bluetooth', 'Soubory', 'Galerie', 'Video', 'Nastavení', 'Kalkulačka'];
@@ -2542,8 +2540,8 @@ function appsDraw() {
   $h('.apl').innerHTML = list.map((a, i) => `<button class="tile" type="button" data-h="app" data-p="${eh(a.p)}">${a.i ? `<img src="data:image/png;base64,${a.i}" alt="">` : `<i style="--c:${QC[i % QC.length]}">${eh(a.n.charAt(0))}</i>`}<span>${eh(a.n)}</span></button>`).join('');
 }
 function qdDraw() {
-  $h('.qd').innerHTML = QD.map((c, i) => c ? `<button class="tile${qdEd ? ' qs1' : ''}" type="button" data-h="qd" data-i="${i}"><div class="av" style="--c:${QC[i]}">${eh(c.n.trim().charAt(0).toUpperCase() || i + 1)}</div>${eh(c.n)}<small>${eh(c.num)}</small></button>`
-    : `<button class="tile${qdEd ? ' qs1' : ''}" type="button" data-h="qd" data-i="${i}"><div class="av em2" style="--c:${QC[i]}">+</div><span class="em2">Volné místo</span><small>${qdEd ? 'klepni a nastav' : 'Upravit → nastavit'}</small></button>`).join('');
+  $h('.qd').innerHTML = QD.map((c, i) => c ? `<button class="tile${qdEd ? ' qs1' : ''}" type="button" data-h="qd" data-i="${i}"><div class="av" style="--c:#3DDC84">${eh(c.n.trim().charAt(0).toUpperCase() || i + 1)}</div>${eh(c.n)}<small>${eh(c.num)}</small></button>`
+    : `<button class="tile${qdEd ? ' qs1' : ''}" type="button" data-h="qd" data-i="${i}"><div class="av em2" style="--c:#3DDC84">+</div><span class="em2">Volné místo</span><small>${qdEd ? 'klepni a nastav' : 'Upravit → nastavit'}</small></button>`).join('');
   $h('.qdE').classList.toggle('on', qdEd); $h('.qdE').textContent = qdEd ? 'Hotovo' : 'Upravit';
   $h('.qdSub').textContent = qdEd ? 'Klepni na místo, které chceš nastavit' : 'Klepnutím vytočíš · Upravit = nastavit kontakty';
 }
@@ -2681,7 +2679,7 @@ let hqX = 0, hqY = 0;
 screen.addEventListener('pointerdown', e => { hqX = e.clientX; hqY = e.clientY; }, true);
 screen.addEventListener('click', e => {
   if (cur.id !== 'home' || editing || openW2 || Math.hypot(e.clientX - hqX, e.clientY - hqY) > 10) return;
-  if (e.target.closest('.hq, .dock, .hw, .hm-qd, .wg, #cross, #editbar, #sheet, #toast')) return;
+  if (e.target.closest('.hq, .dock, .hw, .hm-qd, .hm-cw .wn, .wg, #cross, #editbar, #sheet, #toast')) return;
   hqShow(!HQ.classList.contains('on'));
 });
 { let v0 = 14; if (NAT) { try { const i = JSON.parse(NAT.info()); RNG.vol[1] = i.volumeMax || 30; if (Number.isFinite(i.volume)) v0 = i.volume; for (const r of HP.querySelectorAll('[data-vol]')) r.max = RNG.vol[1]; } catch (e) { /* výchozí */ } } setV('vol', v0); setV('bri', 80); }
@@ -3363,7 +3361,7 @@ const WIN = {
     ['v', 'Mapový podklad', () => MAPY ? 'Mapy.com (klíč vložen)' : 'bez klíče Mapy.com'],
     ['h', 'AKTUALIZACE'], ['t', 'upd', 'Nabízet nové verze se změnami', 'Při startu rádia zkontroluje GitHub; ručně tlačítkem níže'], ['v', 'Verze', () => VER], ['b', 'Nová verze', 'Zkontrolovat', () => { if (NAT && NAT.checkUpdate) { NAT.checkUpdate(); say('Hledám novou verzi…'); } else say('Sandbox: novou verzi nabízí rádio po spuštění'); }]]],
   wdg: ['Widgety', 'Co je vidět na Domů', '#8C9BFF', [
-    ['h', 'DOMŮ'], ['t', 'wx', 'Hodiny v rychloměru'], ['t', 'bars', 'Panel Jízda (km, rychlost, dojezd)'], ['t', 'logo', 'Panel Model 407'],
+    ['h', 'DOMŮ'], ['t', 'wx', 'Počasí pod hodinami'], ['t', 'bars', 'Panel Hodiny a počasí'], ['t', 'logo', 'Panel Model 407'],
     ['h', 'RYCHLÝ PANEL'], ['t', 'hqKl', 'Ovládání klimatizace v panelu', 'Hlasitost a jas zůstávají vždy'],
     ['s', 'hqMs', 'Schovat panel po', [[2, '2 s'], [3, '3 s'], [5, '5 s']]],
     ['n', 'Spodní lišta: telefon, hudba, mapy, YouTube Music, rychlé nastavení, počasí.']]]

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Meridian 407</string>
-    <string name="bar_desc">Horní lišta Meridianu místo lišty rádia (čas, domů, zpět, hlasitost).</string>
+    <string name="bar_desc">Horní lišta Meridianu místo lišty rádia (aplikace, domů, skladby, nastavení, zpět).</string>
     <string name="bar_label">Meridian – horní lišta</string>
 </resources>

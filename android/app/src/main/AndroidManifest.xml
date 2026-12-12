@@ -96,7 +96,7 @@
             </intent-filter>
         </service>
 
-        <!-- Zkouška: vlastní horní lišta (služba přístupnosti smí kreslit i do pruhu lišty rádia). -->
+        <!-- 5.3.0: vlastní horní lišta (služba přístupnosti smí kreslit i do pruhu lišty rádia). -->
         <service
             android:name=".BarService"
             android:exported="true"

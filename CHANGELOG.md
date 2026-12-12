@@ -8,7 +8,6 @@
 - Počasí: načte se i bez aktuálního GPS podle poslední známé polohy, při chybě ukáže důvod a zkusí to znovu
 - Hlasitost: posuvník v rychlé nabídce ukazuje skutečnou hlasitost rádia a řekne, když ji rádio nepřijme
 - Plynulost: katalog widgetů se vykreslí celý, skryté plochy se neobnovují a animace běží jen na aktuální ploše
-- Neověřeno v autě: zda rádio přijme hlasitost z aplikace (hlasitost může řídit MCU rádia)
 
 ## 5.4.1 – 12. 12. 2026 (návrh: opravy z kontroly v autě)
 - Telefon: hovory přes SIM rádia mají obrazovku hovoru Meridianu – délka hovoru, červené sluchátko, přijetí příchozího a klávesnice

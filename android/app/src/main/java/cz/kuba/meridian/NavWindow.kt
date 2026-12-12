@@ -53,7 +53,17 @@ object NavWindow {
 
     /** Rádio umí okna freeform (vlastnost systému, nebo zapnuté nastavení – to platí až po restartu). */
     fun supported(c: Context): Boolean =
-        c.packageManager.hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT) || global(c, FREEFORM) != 0
+        c.packageManager.hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT) ||
+            (global(c, FREEFORM) != 0 && global(c, RESIZABLE) != 0 && !restartPending(c))
+
+    /** Čas startu rádia (ms). */
+    private fun bootAt(): Long = System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()
+
+    /** 6.0 (kontrola kódu): okna zapnutá z Meridianu platí až po restartu rádia – do té doby nehlásit „podporováno“. */
+    fun restartPending(c: Context): Boolean {
+        val at = c.getSharedPreferences("meridian_set", Context.MODE_PRIVATE).getLong("nav_enable_boot", 0L)
+        return at != 0L && kotlin.math.abs(at - bootAt()) < 60_000L
+    }
 
     fun installed(c: Context, pkg: String): Boolean = c.packageManager.getLaunchIntentForPackage(pkg) != null
 
@@ -63,6 +73,7 @@ object NavWindow {
         return try {
             Settings.Global.putInt(c.contentResolver, FREEFORM, 1)
             Settings.Global.putInt(c.contentResolver, RESIZABLE, 1)
+            c.getSharedPreferences("meridian_set", Context.MODE_PRIVATE).edit().putLong("nav_enable_boot", bootAt()).apply()
             "restart"
         } catch (e: Exception) {
             "err:" + (e.message ?: e.javaClass.simpleName)

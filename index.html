@@ -1405,7 +1405,7 @@ function far() {
     s.classList.toggle('far', f);
     if (was && !f) woke = true;
   }
-  if (woke && typeof globalThis.REFRESH === 'function') try { globalThis.REFRESH(); } catch (e) { /* */ } // 6.0: plocha se ukáže s čerstvými daty
+  if (woke && typeof globalThis.REFRESH === 'function') { clearTimeout(far.t); far.t = setTimeout(() => { try { globalThis.REFRESH(); } catch (e) { /* */ } }, 850); } // 6.0: čerstvá data až po animaci přechodu
 }
 function moving(ms) { MV_UNTIL = Math.max(MV_UNTIL, Date.now() + ms); screen.classList.add('mv'); clearTimeout(moving.t); moving.t = setTimeout(() => screen.classList.remove('mv'), ms); }
 function mark() {
@@ -3040,7 +3040,7 @@ const RNG = { vol: [0, 30], bri: [10, 100] }, val = { vol: 14, bri: 80 }, HQ = $
 // rádio vrátí, co opravdu nastavilo, a posuvník pak ukáže skutečnou hlasitost
 let VOLR = null, volQ = null, volTm = 0, volSent = null;
 function volFlush() {
-  clearTimeout(volTm); volTm = 0; if (volQ == null) return; const v = volQ; volQ = null; if (v === volSent) return; volSent = v;
+  clearTimeout(volTm); volTm = 0; if (volQ == null) return; const v = volQ; volQ = null; volSent = v; // 6.0: posílá se vždy (knoflík rádia mohl hlasitost mezitím změnit)
   try { if (NAT.setVolume2) { const R = JSON.parse(NAT.setVolume2(v)); R.want = v; VOLR = R; if (Number.isFinite(R.v) && R.v !== v) { setV('vol', R.v, true); volSent = R.v; } } else NAT.setVolume(v); } catch (e) { /* rádio nepřijalo */ }
 }
 function setV(k, v, show) {
@@ -3124,7 +3124,7 @@ const NA = { 'cz.seznam.mapy': 'Mapy.com', 'com.google.android.apps.maps': 'Goog
   'app.organicmaps': 'Organic Maps', 'net.osmand.plus': 'OsmAnd+', 'net.osmand': 'OsmAnd', 'com.here.app.maps': 'HERE WeGo' };
 const app = () => SET.navApp || 'cz.seznam.mapy', appN = () => NA[app()] || app();
 let navOn = false, status = null, last = '', reT = 0, pg = cur.id;
-function ui() {
+function nvUi() {
   NP.classList.toggle('on', navOn);
   for (const e of NP.querySelectorAll('.nv-a')) e.textContent = appN();
   $n('.nv-s').textContent = navOn ? 'zapnuto' : 'vypnuto';
@@ -3135,10 +3135,10 @@ function ui() {
 }
 function ndraw() { if (!navOn || WIN || cur.id !== 'up') return; const m = $n('#nvMap'), w = m.clientWidth || 720, h = m.clientHeight || 730; mapDraw(m, $n('#nvCar'), C.lat, C.lon, C.hdg, w / 2, h * .66, w, h); }
 const NI = $n('.nv-i');
-function info(h) { NI.innerHTML = h; NI.classList.toggle('on', !!h); NP.classList.toggle('inf', !!h); clearTimeout(info.t); if (h) info.t = setTimeout(() => { NI.classList.remove('on'); NP.classList.remove('inf'); }, 20000); }
+function nvInfo(h) { NI.innerHTML = h; NI.classList.toggle('on', !!h); NP.classList.toggle('inf', !!h); clearTimeout(nvInfo.t); if (h) nvInfo.t = setTimeout(() => { NI.classList.remove('on'); NP.classList.remove('inf'); }, 20000); }
 const ADB = 'Jednou zadej z počítače:<br><code>adb shell settings put global enable_freeform_support 1</code><br><code>adb shell settings put global force_resizable_activities 1</code><br>Pak restartuj rádio (vypni a zapni zapalování).';
 // Otevře navigaci do okna plochy (8 px od okraje jako v Dashi)
-function open() {
+function nvOpen() {
   if (!navOn) return;
   if (!WIN) { ndraw(); return; }
   if (cur.id !== 'up') return;
@@ -3147,38 +3147,40 @@ function open() {
   const pgEl = el.closest('.page'); let x = 0, y = 0; for (let e = el; e && e !== pgEl && e !== screen; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
   const L = sr.left + (x + 8) * k, T = sr.top + (y + 8) * k, Wd = (el.offsetWidth - 16) * k, Hd = (el.offsetHeight - 16) * k;
   const res = String(NAT.navWin(app(), L / W0, T / H0, Wd / W0, Hd / H0));
-  last = res;
+  last = res; shown = res === 'ok' || res === 'full';
   status = res === 'ok' ? null
     : res === 'noapp' ? 'Aplikace ' + appN() + ' není v rádiu nainstalovaná – jinou vybereš v Nastavení › Chování aplikace'
     : res === 'restart' ? 'Okna jsem zapnul – restartuj rádio (vypni a zapni zapalování)'
     : res === 'full' ? 'Okna nejsou v rádiu zapnutá – ' + appN() + ' se otevřely na celou obrazovku'
     : 'Okno se nepodařilo otevřít: ' + res.replace(/^err:/, '');
   if (res === 'noapp') navOn = false;
-  info(res === 'full' ? '<b>Plovoucí okna nejsou zapnutá.</b> ' + ADB : '');
-  ui();
+  nvInfo(res === 'full' ? '<b>Plovoucí okna nejsou zapnutá.</b> ' + ADB : '');
+  nvUi();
 }
-function toggle() {
+function nvToggle() {
   clearTimeout(reT);
-  if (!navOn) { navOn = true; status = null; last = ''; ui(); open(); return; }
-  navOn = false; status = null; info(''); ui();
-  if (WIN) NAT.navHide();
+  if (!navOn) { navOn = true; status = null; last = ''; nvUi(); nvOpen(); return; }
+  navOn = false; status = null; nvInfo(''); nvUi();
+  if (WIN) { shown = false; NAT.navHide(); }
 }
 // Přechod mezi plochami: odchod okno schová, návrat ho znovu ukáže (jen když se minule otevřelo v okně)
+// 6.0 (kontrola kódu): podle toho, jestli je okno opravdu ukázané – ne podle zapamatované plochy (start na jiné ploše, úvod)
+let shown = false;
 globalThis.NAVPG = id => {
-  const was = pg; pg = id; clearTimeout(reT);
-  if (id === 'up') ui();
-  if (!navOn || !WIN || was === id) return;
-  if (was === 'up') NAT.navHide();
-  else if (id === 'up' && last === 'ok') reT = setTimeout(open, 450);
+  pg = id; clearTimeout(reT);
+  if (id === 'up') nvUi();
+  if (!navOn || !WIN) return;
+  if (id !== 'up') { if (shown) { shown = false; NAT.navHide(); } }
+  else if (last === 'ok' && !shown) reT = setTimeout(nvOpen, 450);
 };
 NP.addEventListener('click', e => {
-  if (e.target.closest('[data-n="pw"]')) toggle();
+  if (e.target.closest('[data-n="pw"]')) nvToggle();
   else if (e.target.closest('[data-n="full"]')) { if (WIN && !NAT.navFull(app())) say(appN() + ' se nepodařilo otevřít'); }
-  else if (e.target.closest('[data-n="i"]')) info('');
-  else if (e.target.closest('[data-n="w"]') && navOn) open();
+  else if (e.target.closest('[data-n="i"]')) nvInfo('');
+  else if (e.target.closest('[data-n="w"]') && navOn) nvOpen();
 });
-globalThis.NAVWIN = { names: NA, ui, on: () => navOn };
-ui();
+globalThis.NAVWIN = { names: NA, ui: nvUi, on: () => navOn };
+nvUi();
 if (!WIN) setInterval(ndraw, 500);
 }
 // ===== 2.2: Kniha vozu (plocha vpravo) – kniha jízd, tankování, servis, export do Excelu =====

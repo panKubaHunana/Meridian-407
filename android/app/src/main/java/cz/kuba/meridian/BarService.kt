@@ -188,7 +188,7 @@ class BarView(private val svc: BarService) : View(svc) {
                 val s = maxOf(860.16f / img.width, 795.2f / img.height)
                 val iw = img.width * s; val ih = img.height * s
                 val left = -46.08f + (860.16f - iw) / 2
-                val top = HEIGHT - 42.6f + (795.2f - ih) / 2
+                val top = BarService.HEIGHT - 42.6f + (795.2f - ih) / 2
                 c.drawBitmap(img, null, RectF(left, top, left + iw, top + ih), p)
             }
             else -> { // grafit (nebo tapeta chybí)

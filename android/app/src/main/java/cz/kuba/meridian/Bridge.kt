@@ -42,9 +42,54 @@ class Bridge(private val activity: Activity, @Volatile var web: WebView) {
     fun volume(): Int = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
 
     @JavascriptInterface
-    fun setVolume(v: Int) {
-        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-        audio.setStreamVolume(AudioManager.STREAM_MUSIC, v.coerceIn(0, max), 0)
+    fun setVolume(v: Int) { setVolume2(v) }
+
+    /**
+     * 5.4.2 (z auta: posuvník Hlasitost v rychlé nabídce hlasitost nezměnil): nastaví hlasitost a vrátí, co rádio opravdu má.
+     * Když rádio přímé nastavení ignoruje, zkusí ji po krocích ubrat / přidat jako tlačítka hlasitosti (adjustVolume).
+     * JSON {v: skutečná hlasitost, max, how: "set" | "step" | "none"}.
+     */
+    @JavascriptInterface
+    fun setVolume2(v: Int): String {
+        val S = AudioManager.STREAM_MUSIC
+        val max = audio.getStreamMaxVolume(S)
+        val want = v.coerceIn(0, max)
+        val before = audio.getStreamVolume(S)
+        var how = "none"
+        try { audio.setStreamVolume(S, want, 0) } catch (e: Exception) { }
+        var now = audio.getStreamVolume(S)
+        if (now == want) how = "set"
+        else {
+            // Rádio s hlasitostí v MCU: krok po kroku jako fyzická tlačítka (s ukazatelem hlasitosti rádia)
+            var n = 0
+            while (now != want && n < max + 2) {
+                val dir = if (want > now) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER
+                try { audio.adjustStreamVolume(S, dir, if (n == 0) AudioManager.FLAG_SHOW_UI else 0) } catch (e: Exception) { break }
+                val nx = audio.getStreamVolume(S)
+                if (nx == now) { try { audio.adjustVolume(dir, 0) } catch (e: Exception) { }; if (audio.getStreamVolume(S) == now) break }
+                now = audio.getStreamVolume(S); n++
+            }
+            if (now != before) how = "step"
+        }
+        return JSONObject().put("v", now).put("max", max).put("how", how).put("from", before).toString()
+    }
+
+    /**
+     * 5.4.2 (z auta: Počasí zůstalo na „Načítám“): poslední známá poloha z kteréhokoli zdroje rádia (GPS, síť, pasivní),
+     * když GPS zrovna nemá fix. "lat,lon,stáří v ms" nebo "".
+     */
+    @JavascriptInterface
+    @android.annotation.SuppressLint("MissingPermission")
+    fun lastPos(): String {
+        return try {
+            val m = activity.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+            var best: android.location.Location? = null
+            for (p in m.allProviders) {
+                val l = try { m.getLastKnownLocation(p) } catch (e: Exception) { null } ?: continue
+                if (best == null || l.time > best.time) best = l
+            }
+            best?.let { "${it.latitude},${it.longitude},${System.currentTimeMillis() - it.time}" } ?: ""
+        } catch (e: Exception) { "" }
     }
 
     /** Jas obrazovky Meridianu v procentech (10–100). Platí, dokud je Meridian vpředu. */

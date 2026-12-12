@@ -199,8 +199,9 @@ class BarView(private val svc: BarService) : View(svc) {
     private var downAt = 0L
     private var bg = "kov"
 
-    // 5.3.1 (Jakub 12. 12.): černé provedení – Aplikace · Domů · Předchozí · Další vlevo, Nastavení Androidu · Zpět vpravo (rozestup 96 px)
-    private val btn = floatArrayOf(64f, 160f, 256f, 352f, 608f, 704f)
+    // 5.3.1 (Jakub 12. 12.): černé provedení – Aplikace · Domů · Předchozí · Další · Nastavení Androidu · Zpět
+    // 5.4.2 (Jakub 12. 12.): všech 6 tlačítek rovnoměrně po celé šířce lišty (rozestup 128 px, bez mezery uprostřed)
+    private val btn = floatArrayOf(64f, 192f, 320f, 448f, 576f, 704f)
     private val r = 44f
 
     init { setLayerType(LAYER_TYPE_SOFTWARE, null); reload() } // software kvůli stínům (setShadowLayer)

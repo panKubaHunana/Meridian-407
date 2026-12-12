@@ -2,10 +2,13 @@
 
 Číslování: X.Y.Z – Z = detaily, Y = dokončená celá plocha, X = nová verze.
 
-## 5.4.2 – 12. 12. 2026 (návrh: klimatizace jen zobrazení)
+## 5.4.2 – 12. 12. 2026 (návrh: klimatizace jen zobrazení, opravy z auta)
 - Klimatizace: tlačítko Ovládat v rádiu zrušeno – klimatizaci ovládáš tlačítky pod rádiem, Meridian ukazuje její stav z CAN boxu
-- Záznam rámců: nové značky pro klimatizaci (A/C, teplota, ventilátor, recirkulace, AUTO, zadní sklo)
-- Nastavení: z Diagnostiky vozidla zmizel výběr aplikace klimatizace a záznam povelů
+- Počasí: načte se i bez aktuálního GPS (poslední známá poloha), při chybě ukáže důvod a samo to zkusí znovu
+- Rychlá nabídka: Hlasitost zkusí i krokování jako tlačítka rádia a ukáže skutečnou hlasitost rádia
+- Úprava plochy: katalog Přidat widget se v rádiu vykreslí celý
+- Horní lišta: 6 tlačítek rovnoměrně po celé šířce; záznam rámců má značky pro klimatizaci
+- Neověřeno v autě: zda rádio přijme hlasitost z aplikace (hlasitost může řídit MCU rádia)
 
 ## 5.4.1 – 12. 12. 2026 (návrh: opravy z kontroly v autě)
 - Telefon: hovory přes SIM rádia mají obrazovku hovoru Meridianu – délka hovoru, červené sluchátko, přijetí příchozího a klávesnice

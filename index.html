@@ -2714,7 +2714,7 @@ function draw() {
   }
   const fanTxt = !K.on ? 'Vypnuto' : K.auto ? 'Automatický režim' : 'Ruční režim';
   const src = !NAT ? '' : KCAN() ? ' · stav z CAN boxu (neověřeno)' : ' · stav z CAN boxu zatím nepřišel';
-  $k('.kl-st span').textContent = (NAT && !KCAN() ? 'Ovládej v rádiu nebo panelem v autě' : fanTxt) + ' · venku ' + outT() + src;
+  $k('.kl-st span').textContent = (NAT && !KCAN() ? 'Ovládáš tlačítky pod rádiem' : fanTxt) + ' · venku ' + outT() + src;
   for (const [g, k] of [['g-face', 'face'], ['g-feet', 'feet'], ['g-wind', 'wind']]) air.querySelector('.' + g).classList.toggle('off', !K[k] || !K.on);
   const lvl = K.auto ? 3 : K.fan;
   air.style.setProperty('--sp', (2.6 - lvl * .22).toFixed(2) + 's');
